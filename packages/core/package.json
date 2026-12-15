@@ -141,7 +141,7 @@
     "@types/d3-time-format": "^4.0.3",
     "jsdom": "^31.0.1",
     "motion": "^14.14.0",
-    "preact": "^11.2.0",
+    "preact": "^11.3.0",
     "preact-render-to-string": "^6.8.3",
     "tsup": "^9.0.0",
     "vitest": "^5.1.2"
