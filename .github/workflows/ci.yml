@@ -126,6 +126,10 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build documentation
         run: pnpm docs:build
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Test documentation gallery
+        run: pnpm test:docs
 
   bundle-size:
     name: Bundle sizes

@@ -1,0 +1,15 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": ["packages/docs/.preactpress/theme/Layout.tsx"],
+        "createdAt": "2026-12-15T17:20:21.242Z",
+        "reason": "Existing docs sidebar current-page marker, left in place; the gallery work only tightened the header at 360px."
+      }
+    ]
+  }
+}

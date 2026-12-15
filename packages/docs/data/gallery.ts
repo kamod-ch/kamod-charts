@@ -6,7 +6,7 @@ export type GalleryExample = {
   description: string;
   kind: ChartKind;
   href: string;
-  tags: Array<
+  tags: readonly (
     | "basic"
     | "series"
     | "colors"
@@ -17,10 +17,10 @@ export type GalleryExample = {
     | "sizeKey"
     | "categoryKey"
     | "referenceAreas"
-  >;
+  )[];
 };
 
-export const galleryExamples: GalleryExample[] = [
+export const galleryExamples = [
   {
     id: "line-basic",
     title: "Revenue over time",
@@ -253,4 +253,11 @@ export const galleryExamples: GalleryExample[] = [
     href: "/examples/monitoring",
     tags: ["responsive", "series"],
   },
-];
+] as const satisfies readonly GalleryExample[];
+
+export type GalleryExampleId = (typeof galleryExamples)[number]["id"];
+
+const galleryIdList: readonly GalleryExampleId[] = galleryExamples.map((example) => example.id);
+if (new Set(galleryIdList).size !== galleryIdList.length) {
+  throw new Error("Gallery example ids must be unique.");
+}

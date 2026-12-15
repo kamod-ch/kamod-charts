@@ -1,0 +1,504 @@
+import { AreaChart } from "@kamod-ch/charts/area";
+import { BarChart } from "@kamod-ch/charts/bar";
+import { DonutChart } from "@kamod-ch/charts/donut";
+import { LineChart } from "@kamod-ch/charts/line";
+import { PieChart } from "@kamod-ch/charts/pie";
+import { ScatterChart } from "@kamod-ch/charts/scatter";
+import type { BarDatumContext } from "@kamod-ch/charts";
+import type { JSX } from "preact";
+import {
+  acquisitionChannels,
+  cashflowLedger,
+  productMix,
+  shipmentWeeks,
+} from "../../data/bar-datasets";
+import {
+  chartColors,
+  conversionPoints,
+  emptyMetrics,
+  halfYearMetrics,
+  monthlyMetrics,
+  trafficSources,
+  weeklyDeployments,
+} from "../../data/datasets";
+import { halfYearProgress, revenueSegments, storageQuota } from "../../data/donut-datasets";
+import type { GalleryExampleId } from "../../data/gallery";
+import { formatNumber } from "../../data/formatters";
+import { airCargoLanes, airCargoRegions } from "../../data/scatter-datasets";
+import { carrierCapacityMix, regionalParcelVolumes } from "../../data/pie-datasets";
+import { HistogramLatencyExample } from "../examples/HistogramLatencyExample";
+
+const palette = [
+  chartColors.primary,
+  chartColors.secondary,
+  chartColors.tertiary,
+  chartColors.quaternary,
+];
+
+const frame = {
+  height: 180,
+  initialWidth: 420,
+  responsive: true as const,
+};
+
+function signedFill(context: BarDatumContext<{ period: string; balance: number }>): string {
+  return context.value >= 0 ? "var(--chart-1)" : "var(--chart-3)";
+}
+
+const monitoringSamples = [
+  { minute: "0", cpu: 22, ram: 48, net: 12 },
+  { minute: "5", cpu: 31, ram: 51, net: 18 },
+  { minute: "10", cpu: 28, ram: 49, net: 15 },
+  { minute: "15", cpu: 41, ram: 55, net: 27 },
+  { minute: "20", cpu: 36, ram: 53, net: 21 },
+];
+
+function MonitoringGalleryPreview(): JSX.Element {
+  return (
+    <div class="grid gap-2" data-kamod-monitoring-gallery="">
+      <LineChart
+        data={monitoringSamples}
+        xKey="minute"
+        xScale="point"
+        series={[{ key: "cpu", label: "CPU %", color: chartColors.primary }]}
+        height={72}
+        initialWidth={420}
+        responsive
+        title="CPU"
+        description="Fixed CPU samples for the gallery card."
+      />
+      <LineChart
+        data={monitoringSamples}
+        xKey="minute"
+        xScale="point"
+        series={[{ key: "ram", label: "RAM %", color: chartColors.secondary }]}
+        height={72}
+        initialWidth={420}
+        responsive
+        title="Memory"
+        description="Fixed memory samples for the gallery card."
+      />
+      <LineChart
+        data={monitoringSamples}
+        xKey="minute"
+        xScale="point"
+        series={[{ key: "net", label: "Network", color: chartColors.tertiary }]}
+        height={72}
+        initialWidth={420}
+        responsive
+        title="Network"
+        description="Fixed network samples for the gallery card."
+      />
+    </div>
+  );
+}
+
+export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
+  "line-basic": () => (
+    <LineChart
+      {...frame}
+      data={halfYearMetrics}
+      xKey="month"
+      xScale="point"
+      series={[{ key: "revenue", label: "Revenue", color: chartColors.primary }]}
+      showGrid
+      tooltip
+      title="Revenue over time"
+    />
+  ),
+  "line-multi": () => (
+    <LineChart
+      {...frame}
+      data={halfYearMetrics}
+      xKey="month"
+      xScale="point"
+      series={[
+        { key: "revenue", label: "Revenue", color: chartColors.primary },
+        { key: "costs", label: "Costs", color: chartColors.secondary },
+      ]}
+      showGrid
+      showLegend
+      tooltip
+      curve="monotoneX"
+      title="Revenue vs costs"
+    />
+  ),
+  "area-basic": () => (
+    <AreaChart
+      {...frame}
+      data={monthlyMetrics.slice(0, 8)}
+      xKey="month"
+      xScale="point"
+      series={[{ key: "revenue", label: "Revenue", color: chartColors.primary }]}
+      showGrid
+      outline
+      opacity={0.28}
+      curve="monotoneX"
+      title="Usage area"
+    />
+  ),
+  "area-stacked": () => (
+    <AreaChart
+      {...frame}
+      data={halfYearMetrics}
+      xKey="month"
+      xScale="point"
+      series={[
+        { key: "revenue", label: "Revenue", color: chartColors.primary },
+        { key: "costs", label: "Costs", color: chartColors.secondary },
+      ]}
+      showGrid
+      stacked
+      outline
+      tooltip
+      title="Stacked costs"
+    />
+  ),
+  "area-gradient": () => (
+    <AreaChart
+      {...frame}
+      data={monthlyMetrics.slice(0, 8)}
+      xKey="month"
+      xScale="point"
+      series={[{ key: "revenue", label: "Revenue", color: chartColors.primary }]}
+      fill={{ type: "gradient", fromOpacity: 0.4, toOpacity: 0 }}
+      title="Gradient fill"
+    />
+  ),
+  "area-markers": () => (
+    <AreaChart
+      {...frame}
+      data={halfYearMetrics}
+      xKey="month"
+      xScale="point"
+      series={[{ key: "revenue", label: "Revenue", color: chartColors.primary }]}
+      showPoints
+      outline
+      tooltip
+      title="Markers on"
+    />
+  ),
+  "bar-sized-vertical": () => (
+    <BarChart
+      {...frame}
+      data={weeklyDeployments}
+      xKey="day"
+      series={[{ key: "deploys", label: "Deploys", color: chartColors.primary }]}
+      maxBarSize={32}
+      radius={6}
+      showGrid
+      title="Daily deploy volume"
+      description="Vertical bars limited to 32px width with rounded corners."
+    />
+  ),
+  "bar-horizontal-labels": () => (
+    <BarChart
+      {...frame}
+      data={acquisitionChannels}
+      xKey="channel"
+      series={[{ key: "signups", label: "Signups", color: chartColors.primary }]}
+      orientation="horizontal"
+      radius={4}
+      showGrid
+      title="Acquisition channels"
+      description="Horizontal layout keeps lengthy category names readable."
+    />
+  ),
+  "bar-grouped-legend": () => (
+    <BarChart
+      {...frame}
+      data={productMix}
+      xKey="segment"
+      series={[
+        { key: "units", id: "units", label: "Units shipped", color: chartColors.primary },
+        { key: "returns", id: "returns", label: "Returns", color: chartColors.secondary },
+      ]}
+      grouped
+      showLegend
+      tooltip
+      radius={4}
+      title="Product mix by segment"
+      description="Grouped bars with legend toggles."
+    />
+  ),
+  "bar-stacked": () => (
+    <BarChart
+      {...frame}
+      data={shipmentWeeks}
+      xKey="week"
+      series={[
+        { key: "onTime", label: "On time", color: chartColors.primary },
+        { key: "late", label: "Late", color: chartColors.secondary },
+        { key: "damaged", label: "Damaged", color: chartColors.tertiary },
+      ]}
+      stacked
+      tooltip
+      radius={4}
+      title="Shipment outcome mix"
+      description="Stacked segments per carrier week."
+    />
+  ),
+  "bar-signed-fill": () => (
+    <BarChart
+      {...frame}
+      data={cashflowLedger}
+      xKey="period"
+      series={[
+        {
+          key: "balance",
+          label: "Net cashflow",
+          color: chartColors.primary,
+          fill: signedFill,
+        },
+      ]}
+      valueLabels={{
+        position: "outside",
+        format: (value) => (value >= 0 ? `+${value}` : String(value)),
+      }}
+      tooltip
+      radius={4}
+      title="Monthly net cashflow"
+      description="Explicit plus or minus prefixes; color does not replace the sign."
+    />
+  ),
+  "bar-value-labels": () => (
+    <BarChart
+      {...frame}
+      data={weeklyDeployments}
+      xKey="day"
+      series={[{ key: "deploys", label: "Deploys", color: chartColors.primary }]}
+      valueLabels={{
+        position: "outside",
+        offset: 8,
+        color: "currentColor",
+        format: (value) => (value == null ? null : `${formatNumber(value)} deploys`),
+      }}
+      radius={4}
+      showGrid
+      title="Deploy count labels"
+      description="Outside labels with compact number formatting."
+    />
+  ),
+  "bar-stacked-compact": () => (
+    <BarChart
+      data={productMix}
+      xKey="segment"
+      series={[
+        { key: "units", label: "Units", color: chartColors.primary },
+        { key: "returns", label: "Returns", color: chartColors.secondary },
+      ]}
+      stacked
+      showLegend
+      tooltip={{ mode: "nearest" }}
+      radius={3}
+      height={168}
+      initialWidth={420}
+      responsive
+      showGrid
+      title="Units and returns"
+      description="Compact stacked tile with legend and nearest tooltips."
+    />
+  ),
+  "bar-carrier-mtd": () => (
+    <BarChart
+      {...frame}
+      data={shipmentWeeks}
+      xKey="week"
+      series={[
+        { key: "onTime", label: "On time", color: chartColors.primary },
+        { key: "late", label: "Late", color: chartColors.secondary },
+      ]}
+      grouped
+      showLegend
+      tooltip
+      radius={4}
+      referenceAreas={[
+        {
+          id: "mtd-window",
+          x1: "W01",
+          x2: "W03",
+          label: "MTD window",
+          fill: "var(--chart-reference-area)",
+          fillOpacity: 0.4,
+        },
+      ]}
+      title="Carrier SLA review"
+      description="Month-to-date category band behind grouped shipment bars."
+    />
+  ),
+  "pie-basic": () => (
+    <PieChart
+      {...frame}
+      data={trafficSources}
+      valueKey="value"
+      labelKey="name"
+      colors={palette}
+      showLegend
+      tooltip
+      title="Regional parcel share"
+    />
+  ),
+  "pie-donut": () => (
+    <PieChart
+      {...frame}
+      data={trafficSources}
+      valueKey="value"
+      labelKey="name"
+      colors={palette}
+      innerRadius={42}
+      labels="outside"
+      title="Acquisition mix"
+    />
+  ),
+  "pie-rose": () => (
+    <PieChart
+      {...frame}
+      data={regionalParcelVolumes}
+      valueKey="value"
+      labelKey="name"
+      colors={palette}
+      rose
+      labels="outside"
+      title="Regional volumes"
+    />
+  ),
+  "pie-carrier": () => (
+    <PieChart
+      {...frame}
+      data={carrierCapacityMix}
+      valueKey="parcels"
+      labelKey="lane"
+      colors={[chartColors.primary, chartColors.tertiary, chartColors.secondary]}
+      innerRadius={36}
+      labels="none"
+      showLegend
+      title="Hub capacity"
+      centerContent={<span class="text-xs font-semibold">79%</span>}
+    />
+  ),
+  "donut-revenue": () => (
+    <DonutChart
+      {...frame}
+      data={revenueSegments}
+      valueKey="revenue"
+      labelKey="product"
+      colors={palette}
+      tooltip
+      showLegend
+      title="Revenue split"
+    />
+  ),
+  "donut-kpi": () => (
+    <DonutChart
+      {...frame}
+      data={storageQuota}
+      valueKey="gigabytes"
+      labelKey="label"
+      colors={[chartColors.primary, chartColors.quaternary]}
+      labels="none"
+      showTotal={false}
+      centerContent="68%"
+      title="Storage utilization"
+    />
+  ),
+  "donut-half": () => (
+    <DonutChart
+      {...frame}
+      data={halfYearProgress}
+      valueKey="amount"
+      labelKey="quarter"
+      colors={[chartColors.primary, chartColors.secondary]}
+      variant="half"
+      labels="none"
+      tooltip
+      showLegend
+      title="Half-year progress"
+    />
+  ),
+  "scatter-basic": () => (
+    <ScatterChart
+      {...frame}
+      data={conversionPoints}
+      xKey="visitors"
+      xScale="linear"
+      series={[{ key: "conversion", label: "Conversion", color: chartColors.primary }]}
+      showGrid
+      tooltip
+      title="Basic scatter"
+    />
+  ),
+  "scatter-bubble": () => (
+    <ScatterChart
+      {...frame}
+      data={conversionPoints}
+      xKey="visitors"
+      xScale="linear"
+      series={[{ key: "conversion", label: "Conversion", color: chartColors.primary }]}
+      sizeKey="visitors"
+      pointRadiusRange={[4, 14]}
+      showGrid
+      tooltip
+      title="Sized bubbles"
+    />
+  ),
+  "scatter-cargo": () => (
+    <ScatterChart
+      {...frame}
+      data={airCargoLanes}
+      xKey="transitDays"
+      xScale="linear"
+      series={[{ key: "rateUsdPerKg", label: "Rate", color: chartColors.primary }]}
+      sizeKey="tonnage"
+      categoryKey="region"
+      categories={[...airCargoRegions]}
+      showGrid
+      showLegend
+      tooltip
+      title="Air cargo lanes"
+    />
+  ),
+  "line-empty": () => (
+    <LineChart
+      {...frame}
+      data={emptyMetrics}
+      xKey="month"
+      xScale="point"
+      series={[{ key: "revenue", label: "Revenue" }]}
+      title="Empty state"
+    />
+  ),
+  "line-responsive": () => (
+    <LineChart
+      {...frame}
+      data={halfYearMetrics}
+      xKey="month"
+      xScale="point"
+      series={[{ key: "revenue", label: "Revenue", color: chartColors.primary }]}
+      showGrid
+      tooltip
+      title="Responsive line"
+    />
+  ),
+  "bar-colors": () => (
+    <BarChart
+      {...frame}
+      data={weeklyDeployments}
+      xKey="day"
+      series={[
+        { key: "deploys", label: "Deploys", color: chartColors.primary },
+        { key: "failures", label: "Failures", color: chartColors.quaternary },
+      ]}
+      showGrid
+      showLegend
+      radius={4}
+      title="Custom palette"
+    />
+  ),
+  "histogram-latency": () => <HistogramLatencyExample />,
+  "monitoring-demo": () => <MonitoringGalleryPreview />,
+};
+
+export function GalleryPreview({ id }: { id: GalleryExampleId }): JSX.Element {
+  const Preview = galleryPreviews[id];
+  return <Preview />;
+}

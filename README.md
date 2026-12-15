@@ -55,7 +55,7 @@ Import the chart theme once in your application entry point or global stylesheet
 import "@kamod-ch/charts/theme.css";
 ```
 
-> `preact` is a peer dependency. The package is ESM-only and requires Preact 10.29 or newer.
+> `preact` is a peer dependency. The package is ESM-only and requires Preact 11.0.1 or newer.
 
 ## Quick start
 
@@ -182,10 +182,11 @@ Static imports such as `@kamod-ch/charts/line` remain motion-free. See the [moti
 
 ## Requirements
 
-- Preact `>= 10.29.2`
+- Preact `>= 11.0.1`
+- Public scale helpers still expose `d3-scale` types. `@types/d3-scale` and `@types/d3-shape` are dependencies so a consumer typecheck does not need `skipLibCheck`.
 - An ESM-capable bundler such as Vite or Rolldown
 - Node.js `>= 20` for development tooling
-- Optional: `@kamod-ch/motion` and `motion` for the motion entry point
+- Optional: `@kamod-ch/motion` `>= 0.2.0` and `motion` `>= 14.4.0` for the motion entry point
 
 For supported browsers, see [`docs/browser-support.md`](docs/browser-support.md).
 
@@ -197,7 +198,10 @@ This repository is a pnpm workspace. The publishable package lives in `packages/
 pnpm install
 pnpm check
 pnpm docs:dev
+pnpm smoke:consumer
 ```
+
+`pnpm smoke:consumer` packs the local build and installs that tarball into temporary npm projects. It typechecks and server-renders a month-label `LineChart` with `xScale="point"` on Preact 11.0.1 and 11.2.0, then typechecks the optional motion entry with `@kamod-ch/motion` and `motion` in a separate project. Chart declaration files are checked with `skipLibCheck` off. The stylesheet import uses a local `declare module "*.css"` shim because `theme.css` is not a TypeScript module. Temporary directories are removed when the script finishes.
 
 Useful commands:
 

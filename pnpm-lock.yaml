@@ -236,6 +236,12 @@ importers:
 
   packages/core:
     dependencies:
+      '@types/d3-scale':
+        specifier: ^4.0.9
+        version: 4.0.9
+      '@types/d3-shape':
+        specifier: ^3.2.0
+        version: 3.2.0
       d3-array:
         specifier: ^3.2.5
         version: 3.2.5
@@ -256,8 +262,8 @@ importers:
         version: 4.1.1
     devDependencies:
       '@kamod-ch/motion':
-        specifier: ^0.1.0
-        version: 0.1.0(motion@14.14.0)(preact@11.2.0)
+        specifier: ^0.2.0
+        version: 0.2.0(motion@14.14.0)(preact@11.2.0)
       '@testing-library/dom':
         specifier: ^10.4.2
         version: 10.4.2
@@ -273,12 +279,6 @@ importers:
       '@types/d3-interpolate':
         specifier: ^3.0.4
         version: 3.0.4
-      '@types/d3-scale':
-        specifier: ^4.0.9
-        version: 4.0.9
-      '@types/d3-shape':
-        specifier: ^3.2.0
-        version: 3.2.0
       '@types/d3-time-format':
         specifier: ^4.0.3
         version: 4.0.3
@@ -313,8 +313,8 @@ importers:
         specifier: ^2.0.0
         version: 2.0.0(preact@11.2.0)
       '@kamod-ch/motion':
-        specifier: ^0.1.0
-        version: 0.1.0(motion@14.14.0)(preact@11.2.0)
+        specifier: ^0.2.0
+        version: 0.2.0(motion@14.14.0)(preact@11.2.0)
       '@kamod-ch/themes':
         specifier: ^0.2.2
         version: 0.2.2(@preact/signals@2.11.4(preact@11.2.0))(preact@11.2.0)
@@ -713,12 +713,12 @@ packages:
     peerDependencies:
       preact: '>=11'
 
-  '@kamod-ch/motion@0.1.0':
-    resolution: {integrity: sha512-2JL+SIjrW0pncJ7wwFTY+w84hBEvJSAry0LgSCnjtdAfx/p8EefFpNpmgWizkTaRRc0EhnCfUaDHUL2Sy6YPHQ==}
+  '@kamod-ch/motion@0.2.0':
+    resolution: {integrity: sha512-qe2XHxW5pe6LGkqUV2DEeseMwTlc8508kcXlSEbadv3YAa1j58hztFseXlizWlrVpGPM64Z/+oNusCFqUefCxw==}
     engines: {node: '>=20'}
     peerDependencies:
-      motion: ^13.1.1
-      preact: ^10.29.8
+      motion: ^14.3.0
+      preact: ^11.0.0
 
   '@kamod-ch/preactpress@3.3.0':
     resolution: {integrity: sha512-FRMlDOq0JmTrFTYRh9eso5Wk2vHqU8yTTMKbtosgklgGYt43hm427seJG0G12OcKxmI+TO0IyByZAWKXddRaiA==}
@@ -3417,7 +3417,7 @@ snapshots:
     dependencies:
       preact: 11.2.0(preact-render-to-string@6.8.3)
 
-  '@kamod-ch/motion@0.1.0(motion@14.14.0)(preact@11.2.0)':
+  '@kamod-ch/motion@0.2.0(motion@14.14.0)(preact@11.2.0)':
     dependencies:
       motion: 14.14.0
       preact: 11.2.0(preact-render-to-string@6.8.3)

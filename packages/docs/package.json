@@ -22,7 +22,7 @@
     "@kamod-ch/brand": "^0.4.0",
     "@kamod-ch/charts": "workspace:*",
     "@kamod-ch/icons": "^2.0.0",
-    "@kamod-ch/motion": "^0.1.0",
+    "@kamod-ch/motion": "^0.2.0",
     "@kamod-ch/themes": "^0.2.2",
     "@kamod-ch/ui": "^2.2.0",
     "@preact/signals": "^2.11.4",
