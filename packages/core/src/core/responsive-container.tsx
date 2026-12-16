@@ -70,7 +70,8 @@ export const ResponsiveContainer = ({
 
       cancelFrame(frameRef.current);
       frameRef.current = requestFrame(() => {
-        setMeasuredWidth(clampDimension(nextWidth));
+        const next = Math.round(clampDimension(nextWidth));
+        setMeasuredWidth((current) => (current === next ? current : next));
       });
     });
 

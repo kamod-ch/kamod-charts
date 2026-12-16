@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { XAxis, YAxis } from "../axes";
 import { Chart, resolveChartSize } from "../core";
-import { getPointerPosition } from "../interaction";
 import {
   Grid,
   Legend,
@@ -14,6 +13,7 @@ import { useChartMotionContext } from "../animation/slots";
 import { inferCombinedNumericDomain, ScatterSeries as StaticScatterSeries } from "../series";
 import { CartesianActiveCrosshair, CartesianActiveOverlay } from "./cartesian-active-layers";
 import { resolvePlotAreaFromSize } from "./cartesian-interaction";
+import { resolvePointerPlot } from "./chart-pointer";
 import { createScatterCategoryContext, isScatterDatumActiveHidden } from "./scatter-model";
 import {
   buildScatterInteractionCandidates,
@@ -198,9 +198,6 @@ export const ScatterChart = <TDatum,>({
       ? activeIndex
       : null;
   const scatterPoint = activeCandidate ? toScatterPointContext(activeCandidate.point, true) : null;
-  const scatterPlotPosition = activeCandidate
-    ? { plotX: activeCandidate.plotX, plotY: activeCandidate.plotY }
-    : null;
 
   useEffect(() => {
     if (
@@ -269,12 +266,11 @@ export const ScatterChart = <TDatum,>({
         onPointerMove={
           tooltipEnabled
             ? (event) => {
-                const size = {
-                  width: event.currentTarget.viewBox.baseVal.width || fallbackWidth,
-                  height: event.currentTarget.viewBox.baseVal.height || chartHeight,
-                };
-                const nextPlot = resolvePlotAreaFromSize(size.width, size.height);
-                const position = getPointerPosition(event, nextPlot);
+                const { plot: nextPlot, position } = resolvePointerPlot(
+                  event,
+                  fallbackWidth,
+                  chartHeight,
+                );
                 const hit = findNearestScatterCandidate(
                   buildScatterInteractionCandidates({
                     data,
@@ -362,7 +358,6 @@ export const ScatterChart = <TDatum,>({
               tooltip={tooltip}
               defaultMode="nearest"
               scatterPoint={scatterPoint}
-              scatterPlotPosition={scatterPlotPosition}
               format={format}
             />
           </>
@@ -461,7 +456,6 @@ export const ScatterChart = <TDatum,>({
                 yDomain={yDomain}
                 tooltip={tooltip}
                 defaultMode="nearest"
-                scatterPlotPosition={scatterPlotPosition}
               />
             </>
           ),

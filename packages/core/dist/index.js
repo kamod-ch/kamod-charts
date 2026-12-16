@@ -1,28 +1,28 @@
-export { DonutChart } from './chunk-BNXWYINP.js';
-export { ScatterChart } from './chunk-LPKP7B4V.js';
+export { DonutChart } from './chunk-C7HB6XED.js';
+export { ScatterChart } from './chunk-R6ODRNWC.js';
 import { downsampleMinMaxSegmented } from './chunk-D72UBQ3Y.js';
 export { bisectDate, downsampleByStride, downsampleMinMax, downsampleMinMaxSegmented, getLargeDatasetWarning, shouldReduceMarkers } from './chunk-D72UBQ3Y.js';
-export { DataTable, buildChartDescription } from './chunk-EFMOXP3B.js';
+export { DataTable, buildChartDescription } from './chunk-DK5SXY4O.js';
 export { defaultChartAnimate, interpolateValue, prefersReducedMotion, resolveChartAnimate, shouldAnimate, useReducedMotion } from './chunk-TWTY7ZW5.js';
-export { AreaChart } from './chunk-FYE4SUZA.js';
-export { BarChart } from './chunk-44OHY4CS.js';
-import { LineChart } from './chunk-KDDZ42VQ.js';
-export { LineChart } from './chunk-KDDZ42VQ.js';
-import './chunk-X2UIPUHF.js';
-export { ChartFormatProvider, createChartDateFormatter, createChartNumberFormatter, useChartFormat } from './chunk-OJFCUX3F.js';
-export { PieChart } from './chunk-TXDKJTWC.js';
-import './chunk-HNE4BAQJ.js';
+export { AreaChart } from './chunk-4H4OFSW2.js';
+export { BarChart } from './chunk-646C35W4.js';
+import { LineChart } from './chunk-C3EU7FGJ.js';
+export { LineChart } from './chunk-C3EU7FGJ.js';
+import './chunk-5FY5VRVZ.js';
+export { ChartFormatProvider, createChartDateFormatter, createChartNumberFormatter, useChartFormat } from './chunk-UERKGUAN.js';
+export { PieChart } from './chunk-IBIAU4DV.js';
+import './chunk-PN7UMBRB.js';
 import './chunk-3PNPI7XX.js';
-export { AreaSeries, BarSeries, DEFAULT_INNER_RADIUS_RATIO, DEFAULT_PIE_ACTIVE_OFFSET, FULL_PIE_END_ANGLE, FULL_PIE_START_ANGLE, HALF_PIE_CENTER_Y_RATIO, HALF_PIE_END_ANGLE, HALF_PIE_START_ANGLE, LineSeries, MAX_INNER_RADIUS_RATIO, PieSeries, ScatterSeries, StackedAreaSeries, StackedLineSeries, computeOutsideLabelGeometry, computeOutsideLabelGutter, computeRoseOuterRadius, layoutPieLabels, normalizePieData, normalizePieValue, normalizeRoseScale, resolveNextActiveIndexAfterHide, resolvePieLabelOptions, resolvePieLayout, resolvePieOuterRadius, resolvePieRoseOptions, resolveRoseMinRadius } from './chunk-WR2AQQNK.js';
-import { inferContinuousXDomainFromData, createTrailingTimeWindowDomain, clampXViewportDomain, isContinuousCartesianXScale, CartesianXBrush, resolveSynchronizedXExtents, resolveControlledChartXDomain } from './chunk-IY37GGZF.js';
-export { CartesianXBrush, Crosshair, Grid, Legend, LiveRegion, ReferenceArea, ReferenceLine, ReferencePoint, ReferenceSegment, Tooltip, calculateTooltipPlacement, clampTooltipPosition, clampXViewportDomain, createTrailingTimeWindowDomain, inferContinuousXDomainFromData, intersectContinuousXDomains, isContinuousCartesianXScale, normalizeChartXDomain, panXViewportDomain, resolveControlledChartXDomain, resolveSynchronizedXExtents, unionContinuousXDomains, viewBoxToContainerPixels, zoomXViewportDomain } from './chunk-IY37GGZF.js';
-export { getStackedSeriesValueAt, getStackedValues, inferCombinedNumericDomain, inferGroupedDomain, inferStackedDomain, stackedLayerToCartesianPoints } from './chunk-2XB2YGK6.js';
+export { AreaSeries, BarSeries, DEFAULT_INNER_RADIUS_RATIO, DEFAULT_PIE_ACTIVE_OFFSET, FULL_PIE_END_ANGLE, FULL_PIE_START_ANGLE, HALF_PIE_CENTER_Y_RATIO, HALF_PIE_END_ANGLE, HALF_PIE_START_ANGLE, LineSeries, MAX_INNER_RADIUS_RATIO, PieSeries, ScatterSeries, StackedAreaSeries, StackedLineSeries, computeOutsideLabelGeometry, computeOutsideLabelGutter, computeRoseOuterRadius, layoutPieLabels, normalizePieData, normalizePieValue, normalizeRoseScale, resolveNextActiveIndexAfterHide, resolvePieLabelOptions, resolvePieLayout, resolvePieOuterRadius, resolvePieRoseOptions, resolveRoseMinRadius } from './chunk-XMPRG22V.js';
+import { inferContinuousXDomainFromData, createTrailingTimeWindowDomain, clampXViewportDomain, isContinuousCartesianXScale, CartesianXBrush, resolveSynchronizedXExtents, resolveControlledChartXDomain } from './chunk-R4WLUXKJ.js';
+export { CartesianXBrush, Crosshair, Grid, Legend, LiveRegion, ReferenceArea, ReferenceLine, ReferencePoint, ReferenceSegment, Tooltip, calculateTooltipPlacement, clampTooltipPosition, clampXViewportDomain, createTrailingTimeWindowDomain, inferContinuousXDomainFromData, intersectContinuousXDomains, isContinuousCartesianXScale, normalizeChartXDomain, panXViewportDomain, resolveControlledChartXDomain, resolveSynchronizedXExtents, unionContinuousXDomains, viewBoxToContainerPixels, zoomXViewportDomain } from './chunk-R4WLUXKJ.js';
+export { getStackedSeriesValueAt, getStackedValues, inferCombinedNumericDomain, inferGroupedDomain, inferStackedDomain, stackedLayerToCartesianPoints } from './chunk-4M6ULFDD.js';
 export { createChartKeyboardHandler, findNearestPoint, findNearestProjectedPoint, findNearestProjectedX, getNearestIndexByX, getPointerPosition } from './chunk-2MJ5L2DJ.js';
 export { barKey, domainKey, pointKey, sliceKey, uniquifyKeys } from './chunk-YLMQXC4X.js';
-export { XAxis, YAxis, estimateTickLabelWidth, formatTick, getScalePosition, getTicks, inferNumericTickFormatSpecifier, prepareAxisTicks, truncateTickLabel, useAxisScale } from './chunk-HRXJGBEG.js';
-export { createBandScale, createLinearScale, createPointScale, createTimeScale, ensureNumericDomain, includeZero, inferCategoricalDomain, inferNumericDomain, inferTimeDomain, toNumber } from './chunk-OW3LJL35.js';
-import { normalizeAccessor } from './chunk-PAPTSWWZ.js';
-export { Chart, ChartProvider, ChartRoot, ChartSurface, PlotArea, ResponsiveContainer, calculatePlotArea, clampDimension, createPlotClipPathId, defaultChartMargin, defaultEmptyState, normalizeAccessor, normalizeMargin, readAccessor, resolveChartSize, useChartContext } from './chunk-PAPTSWWZ.js';
+export { XAxis, YAxis, estimateTickLabelWidth, formatTick, getScalePosition, getTicks, inferNumericTickFormatSpecifier, prepareAxisTicks, truncateTickLabel, useAxisScale } from './chunk-4TKFZE5V.js';
+export { createBandScale, createLinearScale, createPointScale, createTimeScale, ensureNumericDomain, includeZero, inferCategoricalDomain, inferNumericDomain, inferTimeDomain, toNumber } from './chunk-M3FNGP6D.js';
+import { normalizeAccessor } from './chunk-AGIEAXZI.js';
+export { Chart, ChartProvider, ChartRoot, ChartSurface, PlotArea, ResponsiveContainer, calculatePlotArea, clampDimension, createPlotClipPathId, defaultChartMargin, defaultEmptyState, normalizeAccessor, normalizeMargin, readAccessor, resolveChartSize, useChartContext } from './chunk-AGIEAXZI.js';
 import { useMemo, useState, useCallback, useRef, useEffect } from 'preact/hooks';
 import { jsx, jsxs } from 'preact/jsx-runtime';
 
@@ -222,10 +222,26 @@ var Sparkline = ({
 };
 
 // src/charts/cartesian-sync.ts
-var toTimestamp = (value) => {
-  if (value == null) {
-    return null;
+var categoryKey = (value) => {
+  if (typeof value === "string") {
+    return value;
   }
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return String(value);
+  }
+  return null;
+};
+var finiteNumber = (value) => {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return value;
+  }
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+};
+var timestamp = (value) => {
   if (value instanceof Date) {
     const time = value.getTime();
     return Number.isNaN(time) ? null : time;
@@ -239,30 +255,68 @@ var toTimestamp = (value) => {
   }
   return null;
 };
-var findNearestDatumIndexByX = (data, xKey, targetX, options) => {
-  if (targetX == null || data.length === 0) {
-    return null;
-  }
-  const targetTime = toTimestamp(targetX);
-  const readX = normalizeAccessor(xKey);
+var firstClosest = (data, read, measure, target, maxDistance) => {
   let bestIndex = null;
   let bestDistance = Infinity;
-  for (const [index, datum] of data.entries()) {
-    const xValue = readX(datum, index);
-    const candidateTime = options?.xScale === "time" || targetTime != null ? toTimestamp(xValue) : null;
-    const distance = candidateTime != null && targetTime != null ? Math.abs(candidateTime - targetTime) : xValue === targetX ? 0 : Infinity;
+  for (let index = 0; index < data.length; index += 1) {
+    const candidate = measure(read(data[index], index));
+    if (candidate == null) {
+      continue;
+    }
+    const distance = Math.abs(candidate - target);
     if (distance < bestDistance) {
       bestDistance = distance;
       bestIndex = index;
     }
   }
-  if (bestIndex == null || !Number.isFinite(bestDistance)) {
-    return null;
-  }
-  if (options?.maxDeltaMs != null && targetTime != null && bestDistance > options.maxDeltaMs) {
+  if (bestIndex == null || maxDistance != null && bestDistance > maxDistance) {
     return null;
   }
   return bestIndex;
+};
+var findNearestDatumIndexByX = (data, xKey, targetX, options) => {
+  if (targetX == null || data.length === 0) {
+    return null;
+  }
+  const readX = normalizeAccessor(xKey);
+  const read = (datum, index) => readX(datum, index);
+  const scale = options?.xScale;
+  if (scale === "point" || scale === "band") {
+    const targetKey = categoryKey(targetX);
+    if (targetKey == null) {
+      return null;
+    }
+    for (let index = 0; index < data.length; index += 1) {
+      if (categoryKey(read(data[index], index)) === targetKey) {
+        return index;
+      }
+    }
+    return null;
+  }
+  if (scale === "linear") {
+    const target = finiteNumber(targetX);
+    if (target == null) {
+      return null;
+    }
+    return firstClosest(data, read, finiteNumber, target, null);
+  }
+  if (scale === "time") {
+    const target = timestamp(targetX);
+    if (target == null) {
+      return null;
+    }
+    return firstClosest(data, read, timestamp, target, options?.maxDeltaMs ?? null);
+  }
+  const targetTime = timestamp(targetX);
+  if (targetTime != null) {
+    return firstClosest(data, read, timestamp, targetTime, options?.maxDeltaMs ?? null);
+  }
+  for (let index = 0; index < data.length; index += 1) {
+    if (read(data[index], index) === targetX) {
+      return index;
+    }
+  }
+  return null;
 };
 var useSynchronizedCartesianSelection = ({
   initialXValue = null,
@@ -272,7 +326,7 @@ var useSynchronizedCartesianSelection = ({
   const suppressEmitRef = useRef(false);
   const setXValueFromParent = useCallback((next) => {
     suppressEmitRef.current = true;
-    setXValue(next);
+    setXValue((current) => Object.is(current, next) ? current : next);
     queueMicrotask(() => {
       suppressEmitRef.current = false;
     });
@@ -293,11 +347,12 @@ var useSynchronizedCartesianSelection = ({
       const handleActiveChange = (selection) => {
         if (!suppressEmitRef.current) {
           if (selection.activeIndex == null) {
-            setXValue(null);
+            setXValue((current) => current == null ? current : null);
           } else {
             const datum = data[selection.activeIndex];
             if (datum != null) {
-              setXValue(readX(datum, selection.activeIndex) ?? null);
+              const next = readX(datum, selection.activeIndex) ?? null;
+              setXValue((current) => Object.is(current, next) ? current : next);
             }
           }
         }
@@ -379,10 +434,27 @@ var bisectLeft = (times, value) => {
   }
   return low;
 };
+var bisectRight = (times, value) => {
+  let low = 0;
+  let high = times.length;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (times[mid] <= value) {
+      low = mid + 1;
+    } else {
+      high = mid;
+    }
+  }
+  return low;
+};
 var TimeSeriesBuffer = class {
   options;
   items = [];
   times = [];
+  /** Oldest timestamp removed from the front by capacity or retention. */
+  evictedTime = null;
+  /** Newest timestamp removed from the front by capacity or retention. */
+  newestEvicted = null;
   constructor(options) {
     this.options = {
       duplicatePolicy: "reject",
@@ -403,6 +475,12 @@ var TimeSeriesBuffer = class {
   get oldestTime() {
     return this.times.length > 0 ? this.times[0] : null;
   }
+  get oldestEvictedTime() {
+    return this.evictedTime;
+  }
+  get newestEvictedTime() {
+    return this.newestEvicted;
+  }
   /** Returns the internal ordered snapshot (new array reference). */
   toArray() {
     return [...this.items];
@@ -410,6 +488,8 @@ var TimeSeriesBuffer = class {
   clear() {
     this.items = [];
     this.times = [];
+    this.evictedTime = null;
+    this.newestEvicted = null;
   }
   append(batch) {
     const stats = {
@@ -419,13 +499,17 @@ var TimeSeriesBuffer = class {
       replaced: 0
     };
     for (const item of batch) {
-      const outcome = this.appendOne(item);
-      stats[outcome] += 1;
+      stats[this.insert(item)] += 1;
     }
     this.trim();
     return stats;
   }
   appendOne(item) {
+    const outcome = this.insert(item);
+    this.trim();
+    return outcome;
+  }
+  insert(item) {
     const time = this.options.readTime(item);
     if (!Number.isFinite(time)) {
       return "rejected";
@@ -470,8 +554,8 @@ var TimeSeriesBuffer = class {
   }
   viewTrailing(windowMs, endMs) {
     const end = endMs ?? this.newestTime;
-    if (end == null || this.items.length === 0) {
-      const anchor = endMs ?? Date.now();
+    if (end == null) {
+      const anchor = Date.now();
       return {
         items: [],
         domain: [new Date(anchor - windowMs), new Date(anchor)],
@@ -479,10 +563,18 @@ var TimeSeriesBuffer = class {
       };
     }
     const start = end - Math.max(1, windowMs);
+    if (this.items.length === 0) {
+      return {
+        items: [],
+        domain: [new Date(start), new Date(end)],
+        clippedStart: this.evictedTime != null && this.evictedTime < start
+      };
+    }
     const startIndex = bisectLeft(this.times, start);
-    const clippedStart = startIndex > 0 || this.oldestTime != null && this.oldestTime < start;
+    const endIndex = bisectRight(this.times, end);
+    const clippedStart = startIndex > 0 || this.evictedTime != null && this.evictedTime < start;
     return {
-      items: this.items.slice(startIndex),
+      items: this.items.slice(startIndex, endIndex),
       domain: [new Date(start), new Date(end)],
       clippedStart
     };
@@ -503,30 +595,84 @@ var TimeSeriesBuffer = class {
   }
   trim() {
     const { capacity, retentionMs } = this.options;
-    while (this.items.length > capacity) {
-      this.items.shift();
-      this.times.shift();
-    }
+    let removeCount = Math.max(0, this.items.length - capacity);
     if (retentionMs != null && this.newestTime != null) {
       const minTime = this.newestTime - retentionMs;
-      while (this.oldestTime != null && this.oldestTime < minTime) {
-        this.items.shift();
-        this.times.shift();
+      while (removeCount < this.times.length && this.times[removeCount] < minTime) {
+        removeCount += 1;
       }
     }
+    if (removeCount === 0) {
+      return;
+    }
+    this.evictedTime ??= this.times[0];
+    this.newestEvicted = this.times[removeCount - 1];
+    this.items.splice(0, removeCount);
+    this.times.splice(0, removeCount);
   }
 };
 var defaultWindowMs = 5 * 6e4;
+var createBrowserScheduler = () => {
+  const jobs = /* @__PURE__ */ new Map();
+  let nextId = 1;
+  return {
+    now: () => typeof performance !== "undefined" && typeof performance.now === "function" ? performance.now() : 0,
+    request: (callback, delayMs) => {
+      if (typeof window === "undefined") {
+        return 0;
+      }
+      const id = nextId++;
+      if (delayMs <= 0 && typeof requestAnimationFrame === "function") {
+        const nativeId2 = requestAnimationFrame(() => {
+          jobs.delete(id);
+          callback();
+        });
+        jobs.set(id, { kind: "frame", nativeId: nativeId2 });
+        return id;
+      }
+      if (typeof setTimeout !== "function") {
+        return 0;
+      }
+      const nativeId = setTimeout(() => {
+        jobs.delete(id);
+        callback();
+      }, delayMs);
+      jobs.set(id, { kind: "timer", nativeId });
+      return id;
+    },
+    cancel: (id) => {
+      const job = jobs.get(id);
+      if (!job) {
+        return;
+      }
+      jobs.delete(id);
+      if (job.kind === "frame" && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(job.nativeId);
+        return;
+      }
+      if (typeof clearTimeout === "function") {
+        clearTimeout(job.nativeId);
+      }
+    }
+  };
+};
 var useTimeSeriesBuffer = ({
   windowMs = defaultWindowMs,
   maxUpdateFps = 30,
   now = () => Date.now(),
+  scheduler,
   ...bufferOptions
 }) => {
   const bufferRef = useRef(null);
   if (bufferRef.current == null) {
     bufferRef.current = new TimeSeriesBuffer(bufferOptions);
   }
+  const schedulerRef = useRef(null);
+  if (schedulerRef.current == null) {
+    schedulerRef.current = scheduler ?? createBrowserScheduler();
+  }
+  const settingsRef = useRef({ windowMs, maxUpdateFps, now });
+  settingsRef.current = { windowMs, maxUpdateFps, now };
   const [mode, setMode] = useState("live");
   const [view, setView] = useState({
     data: [],
@@ -535,10 +681,23 @@ var useTimeSeriesBuffer = ({
   });
   const [historyTruncated, setHistoryTruncated] = useState(false);
   const pauseAnchorRef = useRef(null);
-  const rafRef = useRef(null);
-  const lastFlushRef = useRef(0);
+  const pendingRef = useRef(null);
+  const lastFlushRef = useRef(null);
   const modeRef = useRef(mode);
   modeRef.current = mode;
+  const cancelPending = useCallback(() => {
+    if (pendingRef.current == null) {
+      return;
+    }
+    schedulerRef.current?.cancel(pendingRef.current);
+    pendingRef.current = null;
+  }, []);
+  const readTruncated = useCallback((anchor) => {
+    const buffer = bufferRef.current;
+    const start = anchor - settingsRef.current.windowMs;
+    const evicted = buffer.newestEvictedTime;
+    return evicted != null && evicted >= start && evicted <= anchor;
+  }, []);
   const applyView = useCallback((trailing) => {
     setView({
       data: trailing.items,
@@ -547,80 +706,83 @@ var useTimeSeriesBuffer = ({
     });
   }, []);
   const flushVisual = useCallback(() => {
-    rafRef.current = null;
     const buffer = bufferRef.current;
-    const endMs = modeRef.current === "paused" && pauseAnchorRef.current != null ? pauseAnchorRef.current : buffer.newestTime ?? now();
-    const trailing = buffer.viewTrailing(windowMs, endMs);
-    applyView(trailing);
-    if (modeRef.current === "paused" && pauseAnchorRef.current != null) {
-      const oldest = buffer.oldestTime;
-      setHistoryTruncated(oldest != null && pauseAnchorRef.current - windowMs < oldest);
-    } else {
-      setHistoryTruncated(false);
-    }
-    lastFlushRef.current = performance.now();
-  }, [applyView, now, windowMs]);
+    const anchor = pauseAnchorRef.current;
+    const paused = modeRef.current === "paused" && anchor != null;
+    const endMs = paused ? anchor : buffer.newestTime ?? settingsRef.current.now();
+    applyView(buffer.viewTrailing(settingsRef.current.windowMs, endMs));
+    setHistoryTruncated(paused ? readTruncated(anchor) : false);
+    lastFlushRef.current = schedulerRef.current?.now() ?? 0;
+  }, [applyView, readTruncated]);
   const scheduleFlush = useCallback(() => {
-    if (modeRef.current !== "live") {
+    if (modeRef.current !== "live" || pendingRef.current != null) {
       return;
     }
-    if (rafRef.current != null) {
+    const clock = schedulerRef.current;
+    if (!clock) {
       return;
     }
-    const minInterval = 1e3 / Math.max(1, maxUpdateFps);
-    rafRef.current = requestAnimationFrame(() => {
-      rafRef.current = null;
-      const elapsed = performance.now() - lastFlushRef.current;
-      if (lastFlushRef.current > 0 && elapsed < minInterval) {
+    const minInterval = 1e3 / Math.max(1, settingsRef.current.maxUpdateFps);
+    const elapsed = lastFlushRef.current == null ? minInterval : clock.now() - lastFlushRef.current;
+    const delay = elapsed < minInterval ? minInterval - elapsed : 0;
+    const id = clock.request(() => {
+      pendingRef.current = null;
+      if (modeRef.current !== "live") {
+        return;
+      }
+      const latest = schedulerRef.current;
+      const interval = 1e3 / Math.max(1, settingsRef.current.maxUpdateFps);
+      const age = lastFlushRef.current == null ? interval : (latest?.now() ?? 0) - lastFlushRef.current;
+      if (age < interval) {
+        scheduleFlush();
         return;
       }
       flushVisual();
-    });
-  }, [flushVisual, maxUpdateFps]);
-  useEffect(
-    () => () => {
-      if (rafRef.current != null) {
-        cancelAnimationFrame(rafRef.current);
-      }
-    },
-    []
-  );
+    }, delay);
+    if (id !== 0) {
+      pendingRef.current = id;
+    }
+  }, [flushVisual]);
+  useEffect(() => cancelPending, [cancelPending]);
   const append = useCallback(
     (batch) => {
       const stats = bufferRef.current.append(batch);
-      if (modeRef.current === "live") {
-        const inVitest = typeof process !== "undefined" && process.env.VITEST || typeof import.meta !== "undefined" && import.meta.env?.VITEST;
-        if (inVitest) {
-          flushVisual();
-        } else {
-          scheduleFlush();
-        }
+      const anchor = pauseAnchorRef.current;
+      if (modeRef.current === "paused" && anchor != null) {
+        setHistoryTruncated(readTruncated(anchor));
+        return stats;
       }
+      scheduleFlush();
       return stats;
     },
-    [flushVisual, scheduleFlush]
+    [readTruncated, scheduleFlush]
   );
   const pause = useCallback(() => {
-    pauseAnchorRef.current = bufferRef.current?.newestTime ?? now();
+    cancelPending();
+    pauseAnchorRef.current = bufferRef.current?.newestTime ?? settingsRef.current.now();
+    modeRef.current = "paused";
     setMode("paused");
     flushVisual();
-  }, [flushVisual, now]);
+  }, [cancelPending, flushVisual]);
   const resumeLive = useCallback(() => {
+    cancelPending();
     pauseAnchorRef.current = null;
+    modeRef.current = "live";
     setMode("live");
-    setHistoryTruncated(false);
     flushVisual();
-  }, [flushVisual]);
+  }, [cancelPending, flushVisual]);
   const clear = useCallback(() => {
+    cancelPending();
     bufferRef.current.clear();
     pauseAnchorRef.current = null;
     setHistoryTruncated(false);
+    const stamp = settingsRef.current.now();
     applyView({
       items: [],
-      domain: [new Date(now() - windowMs), new Date(now())],
+      domain: [new Date(stamp - settingsRef.current.windowMs), new Date(stamp)],
       clippedStart: false
     });
-  }, [applyView, now, windowMs]);
+  }, [applyView, cancelPending]);
   return {
     view,
     mode,

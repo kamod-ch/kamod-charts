@@ -21,7 +21,7 @@ export const useSynchronizedCartesianSelection = ({
 
   const setXValueFromParent = useCallback((next: string | number | Date | null) => {
     suppressEmitRef.current = true;
-    setXValue(next);
+    setXValue((current) => (Object.is(current, next) ? current : next));
     queueMicrotask(() => {
       suppressEmitRef.current = false;
     });
@@ -49,11 +49,12 @@ export const useSynchronizedCartesianSelection = ({
       const handleActiveChange = (selection: CartesianActiveSelection) => {
         if (!suppressEmitRef.current) {
           if (selection.activeIndex == null) {
-            setXValue(null);
+            setXValue((current) => (current == null ? current : null));
           } else {
             const datum = data[selection.activeIndex];
             if (datum != null) {
-              setXValue(readX(datum, selection.activeIndex) ?? null);
+              const next = readX(datum, selection.activeIndex) ?? null;
+              setXValue((current) => (Object.is(current, next) ? current : next));
             }
           }
         }

@@ -130,6 +130,7 @@ export const ChartRoot = <TDatum,>({
               role={role}
               width={size.width}
               height={size.height}
+              plotArea={plotArea}
               class={className}
               style={style}
               tabIndex={tabIndex}

@@ -191,7 +191,11 @@ export const findNearestCartesianIndexByX = <TDatum>({
   }
 
   if (xIndex) {
-    return findNearestIndexOnXIndex(xIndex, plotX);
+    const query = xIndex.space === "unit" ? plotX / plotWidth : plotX;
+    if (!Number.isFinite(query)) {
+      return null;
+    }
+    return findNearestIndexOnXIndex(xIndex, query);
   }
 
   const { xScale } = createCartesianScales({

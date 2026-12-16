@@ -9,12 +9,21 @@ import {
 
 export type TimeSeriesBufferMode = "live" | "paused";
 
+/** Clock and one-shot timer used to coalesce visual refreshes. */
+export interface TimeSeriesVisualScheduler {
+  now: () => number;
+  request: (callback: () => void, delayMs: number) => number;
+  cancel: (id: number) => void;
+}
+
 export interface UseTimeSeriesBufferOptions<T> extends TimeSeriesBufferOptions<T> {
   /** Trailing window for live follow (default 5 minutes). */
   windowMs?: number;
   /** Max visual refresh rate while live (default 30 fps). */
   maxUpdateFps?: number;
   now?: () => number;
+  /** Replaces animation frames and timeouts. Tests pass a manual clock. */
+  scheduler?: TimeSeriesVisualScheduler;
 }
 
 export interface TimeSeriesBufferView<T> {
@@ -30,22 +39,81 @@ export interface UseTimeSeriesBufferResult<T> {
   resumeLive: () => void;
   append: (batch: readonly T[]) => TimeSeriesAppendStats;
   clear: () => void;
-  /** True when the frozen pause anchor is older than retained history. */
+  /**
+   * True when retention or capacity discarded a sample that belonged to the
+   * frozen pause window. A series that simply starts inside the window stays false.
+   */
   historyTruncated: boolean;
 }
 
 const defaultWindowMs = 5 * 60_000;
 
+const createBrowserScheduler = (): TimeSeriesVisualScheduler => {
+  const jobs = new Map<number, { kind: "frame" | "timer"; nativeId: number }>();
+  let nextId = 1;
+  return {
+    now: () =>
+      typeof performance !== "undefined" && typeof performance.now === "function"
+        ? performance.now()
+        : 0,
+    request: (callback, delayMs) => {
+      if (typeof window === "undefined") {
+        return 0;
+      }
+      const id = nextId++;
+      if (delayMs <= 0 && typeof requestAnimationFrame === "function") {
+        const nativeId = requestAnimationFrame(() => {
+          jobs.delete(id);
+          callback();
+        });
+        jobs.set(id, { kind: "frame", nativeId });
+        return id;
+      }
+      if (typeof setTimeout !== "function") {
+        return 0;
+      }
+      const nativeId = setTimeout(() => {
+        jobs.delete(id);
+        callback();
+      }, delayMs) as unknown as number;
+      jobs.set(id, { kind: "timer", nativeId });
+      return id;
+    },
+    cancel: (id) => {
+      const job = jobs.get(id);
+      if (!job) {
+        return;
+      }
+      jobs.delete(id);
+      if (job.kind === "frame" && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(job.nativeId);
+        return;
+      }
+      if (typeof clearTimeout === "function") {
+        clearTimeout(job.nativeId);
+      }
+    },
+  };
+};
+
 export const useTimeSeriesBuffer = <T>({
   windowMs = defaultWindowMs,
   maxUpdateFps = 30,
   now = () => Date.now(),
+  scheduler,
   ...bufferOptions
 }: UseTimeSeriesBufferOptions<T>): UseTimeSeriesBufferResult<T> => {
   const bufferRef = useRef<TimeSeriesBuffer<T> | null>(null);
   if (bufferRef.current == null) {
     bufferRef.current = new TimeSeriesBuffer(bufferOptions);
   }
+  const schedulerRef = useRef<TimeSeriesVisualScheduler | null>(null);
+  if (schedulerRef.current == null) {
+    schedulerRef.current = scheduler ?? createBrowserScheduler();
+  }
+
+  const settingsRef = useRef({ windowMs, maxUpdateFps, now });
+  settingsRef.current = { windowMs, maxUpdateFps, now };
 
   const [mode, setMode] = useState<TimeSeriesBufferMode>("live");
   const [view, setView] = useState<TimeSeriesBufferView<T>>({
@@ -55,10 +123,25 @@ export const useTimeSeriesBuffer = <T>({
   });
   const [historyTruncated, setHistoryTruncated] = useState(false);
   const pauseAnchorRef = useRef<number | null>(null);
-  const rafRef = useRef<number | null>(null);
-  const lastFlushRef = useRef(0);
+  const pendingRef = useRef<number | null>(null);
+  const lastFlushRef = useRef<number | null>(null);
   const modeRef = useRef(mode);
   modeRef.current = mode;
+
+  const cancelPending = useCallback(() => {
+    if (pendingRef.current == null) {
+      return;
+    }
+    schedulerRef.current?.cancel(pendingRef.current);
+    pendingRef.current = null;
+  }, []);
+
+  const readTruncated = useCallback((anchor: number) => {
+    const buffer = bufferRef.current!;
+    const start = anchor - settingsRef.current.windowMs;
+    const evicted = buffer.newestEvictedTime;
+    return evicted != null && evicted >= start && evicted <= anchor;
+  }, []);
 
   const applyView = useCallback((trailing: TimeSeriesTrailingView<T>) => {
     setView({
@@ -69,92 +152,90 @@ export const useTimeSeriesBuffer = <T>({
   }, []);
 
   const flushVisual = useCallback(() => {
-    rafRef.current = null;
     const buffer = bufferRef.current!;
-    const endMs =
-      modeRef.current === "paused" && pauseAnchorRef.current != null
-        ? pauseAnchorRef.current
-        : (buffer.newestTime ?? now());
-    const trailing = buffer.viewTrailing(windowMs, endMs);
-    applyView(trailing);
-    if (modeRef.current === "paused" && pauseAnchorRef.current != null) {
-      const oldest = buffer.oldestTime;
-      setHistoryTruncated(oldest != null && pauseAnchorRef.current - windowMs < oldest);
-    } else {
-      setHistoryTruncated(false);
-    }
-    lastFlushRef.current = performance.now();
-  }, [applyView, now, windowMs]);
+    const anchor = pauseAnchorRef.current;
+    const paused = modeRef.current === "paused" && anchor != null;
+    const endMs = paused ? anchor : (buffer.newestTime ?? settingsRef.current.now());
+    applyView(buffer.viewTrailing(settingsRef.current.windowMs, endMs));
+    setHistoryTruncated(paused ? readTruncated(anchor) : false);
+    lastFlushRef.current = schedulerRef.current?.now() ?? 0;
+  }, [applyView, readTruncated]);
 
   const scheduleFlush = useCallback(() => {
-    if (modeRef.current !== "live") {
+    if (modeRef.current !== "live" || pendingRef.current != null) {
       return;
     }
-    if (rafRef.current != null) {
+    const clock = schedulerRef.current;
+    if (!clock) {
       return;
     }
-    const minInterval = 1000 / Math.max(1, maxUpdateFps);
-    rafRef.current = requestAnimationFrame(() => {
-      rafRef.current = null;
-      const elapsed = performance.now() - lastFlushRef.current;
-      if (lastFlushRef.current > 0 && elapsed < minInterval) {
+    const minInterval = 1000 / Math.max(1, settingsRef.current.maxUpdateFps);
+    const elapsed = lastFlushRef.current == null ? minInterval : clock.now() - lastFlushRef.current;
+    const delay = elapsed < minInterval ? minInterval - elapsed : 0;
+    const id = clock.request(() => {
+      pendingRef.current = null;
+      if (modeRef.current !== "live") {
+        return;
+      }
+      const latest = schedulerRef.current;
+      const interval = 1000 / Math.max(1, settingsRef.current.maxUpdateFps);
+      const age =
+        lastFlushRef.current == null ? interval : (latest?.now() ?? 0) - lastFlushRef.current;
+      if (age < interval) {
+        scheduleFlush();
         return;
       }
       flushVisual();
-    });
-  }, [flushVisual, maxUpdateFps]);
+    }, delay);
+    if (id !== 0) {
+      pendingRef.current = id;
+    }
+  }, [flushVisual]);
 
-  useEffect(
-    () => () => {
-      if (rafRef.current != null) {
-        cancelAnimationFrame(rafRef.current);
-      }
-    },
-    [],
-  );
+  useEffect(() => cancelPending, [cancelPending]);
 
   const append = useCallback(
     (batch: readonly T[]) => {
       const stats = bufferRef.current!.append(batch);
-      if (modeRef.current === "live") {
-        const inVitest =
-          (typeof process !== "undefined" && process.env.VITEST) ||
-          (typeof import.meta !== "undefined" &&
-            (import.meta as { env?: { VITEST?: boolean } }).env?.VITEST);
-        if (inVitest) {
-          flushVisual();
-        } else {
-          scheduleFlush();
-        }
+      const anchor = pauseAnchorRef.current;
+      if (modeRef.current === "paused" && anchor != null) {
+        setHistoryTruncated(readTruncated(anchor));
+        return stats;
       }
+      scheduleFlush();
       return stats;
     },
-    [flushVisual, scheduleFlush],
+    [readTruncated, scheduleFlush],
   );
 
   const pause = useCallback(() => {
-    pauseAnchorRef.current = bufferRef.current?.newestTime ?? now();
+    cancelPending();
+    pauseAnchorRef.current = bufferRef.current?.newestTime ?? settingsRef.current.now();
+    modeRef.current = "paused";
     setMode("paused");
     flushVisual();
-  }, [flushVisual, now]);
+  }, [cancelPending, flushVisual]);
 
   const resumeLive = useCallback(() => {
+    cancelPending();
     pauseAnchorRef.current = null;
+    modeRef.current = "live";
     setMode("live");
-    setHistoryTruncated(false);
     flushVisual();
-  }, [flushVisual]);
+  }, [cancelPending, flushVisual]);
 
   const clear = useCallback(() => {
+    cancelPending();
     bufferRef.current!.clear();
     pauseAnchorRef.current = null;
     setHistoryTruncated(false);
+    const stamp = settingsRef.current.now();
     applyView({
       items: [],
-      domain: [new Date(now() - windowMs), new Date(now())],
+      domain: [new Date(stamp - settingsRef.current.windowMs), new Date(stamp)],
       clippedStart: false,
     });
-  }, [applyView, now, windowMs]);
+  }, [applyView, cancelPending]);
 
   return {
     view,

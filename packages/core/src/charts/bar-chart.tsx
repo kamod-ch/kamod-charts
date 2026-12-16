@@ -7,6 +7,7 @@ import { Grid, Legend, ReferenceArea, ReferenceLine } from "../primitives";
 import { inferGroupedDomain, inferStackedDomain } from "../series";
 import { CartesianActiveCrosshair, CartesianActiveOverlay } from "./cartesian-active-layers";
 import type { CartesianActivePoint } from "./cartesian-interaction";
+import { readChartPlotArea } from "../core/chart-layout";
 import { resolvePlotAreaFromSize } from "./cartesian-interaction";
 import {
   findDefinedBar,
@@ -202,70 +203,73 @@ export const BarChart = <TDatum,>({
             : undefined
         }
         onPointerLeave={tooltipEnabled ? () => activateBar(null, "pointer") : undefined}
-        onKeyDown={createChartKeyboardHandler({
-          pointCount: data.length,
-          seriesCount: Math.max(visibleSeries.length, 1),
-          activeIndex: activeIndex ?? 0,
-          activeSeriesIndex: resolvedSeriesIndex,
-          onChange: (state) => {
-            const plot = resolvePlotAreaFromSize(width ?? fallbackWidth, chartHeight);
-            const bars = resolveBarGeometry({
-              data,
-              series: visibleSeries,
-              xKey,
-              yDomain,
-              stacked,
-              grouped,
-              horizontal: isHorizontal,
-              minBarSize,
-              maxBarSize,
-              plotWidth: plot.width,
-              plotHeight: plot.height,
-            });
-            const stepped = stepDefinedBar(
-              bars,
-              state.activeIndex,
-              state.activeSeriesIndex,
-              state.activeIndex - (activeIndex ?? 0),
-              state.activeSeriesIndex - resolvedSeriesIndex,
-              data.length,
-              visibleSeries.length,
-            );
-            if (!stepped) {
-              activateBar(null, "keyboard");
-              return;
-            }
-            setActiveSeriesIndex(stepped.seriesIndex);
-            activateBar(
-              findDefinedBar(bars, stepped.index, stepped.seriesIndex) ?? null,
-              "keyboard",
-            );
-          },
-          onSelect: (state) => {
-            if (!onBarClick || !activeSeries) {
-              return;
-            }
-            const plot = resolvePlotAreaFromSize(width ?? fallbackWidth, chartHeight);
-            const bars = resolveBarGeometry({
-              data,
-              series: visibleSeries,
-              xKey,
-              yDomain,
-              stacked,
-              grouped,
-              horizontal: isHorizontal,
-              minBarSize,
-              maxBarSize,
-              plotWidth: plot.width,
-              plotHeight: plot.height,
-            });
-            const bar = findDefinedBar(bars, state.activeIndex, state.activeSeriesIndex);
-            if (bar && bar.value != null) {
-              onBarClick(bar.datum, bar.seriesId, bar.index, bar.value);
-            }
-          },
-          onEscape: () => activateBar(null, "keyboard"),
-        })}
+        onKeyDown={(event) => {
+          const plot =
+            readChartPlotArea(event.currentTarget) ??
+            resolvePlotAreaFromSize(width ?? fallbackWidth, chartHeight);
+          createChartKeyboardHandler({
+            pointCount: data.length,
+            seriesCount: Math.max(visibleSeries.length, 1),
+            activeIndex: activeIndex ?? 0,
+            activeSeriesIndex: resolvedSeriesIndex,
+            onChange: (state) => {
+              const bars = resolveBarGeometry({
+                data,
+                series: visibleSeries,
+                xKey,
+                yDomain,
+                stacked,
+                grouped,
+                horizontal: isHorizontal,
+                minBarSize,
+                maxBarSize,
+                plotWidth: plot.width,
+                plotHeight: plot.height,
+              });
+              const stepped = stepDefinedBar(
+                bars,
+                state.activeIndex,
+                state.activeSeriesIndex,
+                state.activeIndex - (activeIndex ?? 0),
+                state.activeSeriesIndex - resolvedSeriesIndex,
+                data.length,
+                visibleSeries.length,
+              );
+              if (!stepped) {
+                activateBar(null, "keyboard");
+                return;
+              }
+              setActiveSeriesIndex(stepped.seriesIndex);
+              activateBar(
+                findDefinedBar(bars, stepped.index, stepped.seriesIndex) ?? null,
+                "keyboard",
+              );
+            },
+            onSelect: (state) => {
+              if (!onBarClick || !activeSeries) {
+                return;
+              }
+              const bars = resolveBarGeometry({
+                data,
+                series: visibleSeries,
+                xKey,
+                yDomain,
+                stacked,
+                grouped,
+                horizontal: isHorizontal,
+                minBarSize,
+                maxBarSize,
+                plotWidth: plot.width,
+                plotHeight: plot.height,
+              });
+              const bar = findDefinedBar(bars, state.activeIndex, state.activeSeriesIndex);
+              if (bar && bar.value != null) {
+                onBarClick(bar.datum, bar.seriesId, bar.index, bar.value);
+              }
+            },
+            onEscape: () => activateBar(null, "keyboard"),
+          })(event);
+        }}
         overlay={
           <>
             {showLegend ? (

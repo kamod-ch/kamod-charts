@@ -10,10 +10,12 @@ import {
   splitChartSvgProps,
   type ChartSurfaceSvgOptions,
 } from "./chart-svg-props";
-import type { ChartAccessibilityOptions, ChartSize } from "./types";
+import type { ChartAccessibilityOptions, ChartRect, ChartSize } from "./types";
+import { chartPlotAttribute } from "./chart-layout";
 
 export interface ChartSurfaceProps
   extends ChartAccessibilityOptions, ChartSize, ChartSurfaceSvgOptions {
+  plotArea?: ChartRect;
   children?: ComponentChildren;
   class?: string;
   style?: CSSProperties | string;
@@ -32,6 +34,7 @@ export const ChartSurface = ({
   role = "img",
   width,
   height,
+  plotArea,
   class: className,
   style,
   tabIndex,
@@ -63,6 +66,14 @@ export const ChartSurface = ({
       focusable={presentation.focusable}
       data-kamod-chart-surface=""
       {...dataAttributes}
+      {...(plotArea
+        ? {
+            [chartPlotAttribute.x]: plotArea.x,
+            [chartPlotAttribute.y]: plotArea.y,
+            [chartPlotAttribute.width]: plotArea.width,
+            [chartPlotAttribute.height]: plotArea.height,
+          }
+        : {})}
       tabIndex={tabIndex}
       onKeyDown={composeSvgEventHandlers(onKeyDown, events.onKeyDown)}
       onPointerMove={composeSvgEventHandlers(onPointerMove, events.onPointerMove)}

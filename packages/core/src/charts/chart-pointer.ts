@@ -1,3 +1,4 @@
+import { readChartPlotArea } from "../core/chart-layout";
 import type { ChartPointerClientEvent } from "../interaction";
 import { getPointerPosition } from "../interaction";
 import { resolvePlotAreaFromSize } from "./cartesian-interaction";
@@ -7,6 +8,11 @@ export const resolvePointerPlot = (
   fallbackWidth: number,
   height: number,
 ) => {
+  const stamped = readChartPlotArea(event.currentTarget);
+  if (stamped) {
+    return { plot: stamped, position: getPointerPosition(event, stamped) };
+  }
+
   const target = event.currentTarget;
   const surface =
     target instanceof SVGSVGElement && target.hasAttribute("data-kamod-chart-surface")

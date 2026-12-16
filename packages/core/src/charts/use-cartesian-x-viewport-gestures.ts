@@ -8,6 +8,7 @@ import {
   zoomXViewportDomain,
   type ChartXViewportDomain,
 } from "./x-viewport";
+import { readChartPlotArea } from "../core/chart-layout";
 import { invertPlotXToComparable, panDomainByPlotDelta } from "./x-viewport-coordinates";
 import { resolvePointerPlot } from "./chart-pointer";
 
@@ -143,22 +144,15 @@ export const useCartesianXViewportGestures = <TDatum>({
     setIsPanning(false);
   }, []);
 
-  const panByPlotDelta = useCallback(
-    (deltaPlotPx: number, domain: ChartXViewportDomain, reason: XViewportChangeReason) => {
-      if (!extents) {
-        return;
-      }
-      scheduleDomain(panDomainByPlotDelta(domain, deltaPlotPx, plotWidth, extents, xScale), reason);
-    },
-    [extents, plotWidth, scheduleDomain, xScale],
-  );
-
   const onPointerDown = useCallback(
     (event: TargetedPointerEvent<SVGSVGElement>) => {
       if (!enabled || !baseDomain || event.button !== 0 || plotWidth <= 0) {
         return;
       }
-      const { position } = resolvePointerPlot(event, fallbackWidth, chartHeight);
+      const { plot, position } = resolvePointerPlot(event, fallbackWidth, chartHeight);
+      if (plot.width <= 0) {
+        return;
+      }
       panRef.current = {
         pointerId: event.pointerId,
         startPlotX: position.plotX,
@@ -176,14 +170,17 @@ export const useCartesianXViewportGestures = <TDatum>({
       if (!pan || pan.pointerId !== event.pointerId) {
         return;
       }
-      const { position } = resolvePointerPlot(event, fallbackWidth, chartHeight);
+      const { plot, position } = resolvePointerPlot(event, fallbackWidth, chartHeight);
       const delta = position.plotX - pan.startPlotX;
-      if (Math.abs(delta) < 1) {
+      if (!extents || plot.width <= 0 || Math.abs(delta) < 1) {
         return;
       }
-      panByPlotDelta(delta, pan.startDomain, "pan");
+      scheduleDomain(
+        panDomainByPlotDelta(pan.startDomain, delta, plot.width, extents, xScale),
+        "pan",
+      );
     },
-    [chartHeight, fallbackWidth, panByPlotDelta],
+    [chartHeight, extents, fallbackWidth, scheduleDomain, xScale],
   );
 
   const onPointerUp = useCallback(
@@ -230,15 +227,18 @@ export const useCartesianXViewportGestures = <TDatum>({
       if (wheelMode === "focus" && !isFocused) {
         return;
       }
+      const { plot, position } = resolvePointerPlot(event, fallbackWidth, chartHeight);
+      if (plot.width <= 0) {
+        return;
+      }
       event.preventDefault();
-      const { position } = resolvePointerPlot(event, fallbackWidth, chartHeight);
       const anchor =
         invertPlotXToComparable(position.plotX, {
           data,
           xKey,
           xScale,
           xDomain: baseDomain,
-          plotWidth,
+          plotWidth: plot.width,
         }) ??
         (baseDomain[0] instanceof Date
           ? (baseDomain[0] as Date).getTime()
@@ -289,14 +289,17 @@ export const useCartesianXViewportGestures = <TDatum>({
       if (!event.altKey) {
         return false;
       }
-      if (event.key === "ArrowLeft") {
+      const keyboardPlotWidth = readChartPlotArea(event.currentTarget)?.width ?? plotWidth;
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        if (keyboardPlotWidth <= 0) {
+          return true;
+        }
         event.preventDefault();
-        panByPlotDelta(-plotWidth * 0.08, baseDomain, "keyboard");
-        return true;
-      }
-      if (event.key === "ArrowRight") {
-        event.preventDefault();
-        panByPlotDelta(plotWidth * 0.08, baseDomain, "keyboard");
+        const delta = (event.key === "ArrowLeft" ? -1 : 1) * keyboardPlotWidth * 0.08;
+        scheduleDomain(
+          panDomainByPlotDelta(baseDomain, delta, keyboardPlotWidth, extents, xScale),
+          "keyboard",
+        );
         return true;
       }
       if (event.key === "+" || event.key === "=") {
@@ -324,17 +327,7 @@ export const useCartesianXViewportGestures = <TDatum>({
       }
       return false;
     },
-    [
-      baseDomain,
-      cancelPan,
-      enabled,
-      extents,
-      panByPlotDelta,
-      plotWidth,
-      resetViewport,
-      scheduleDomain,
-      xScale,
-    ],
+    [baseDomain, cancelPan, enabled, extents, plotWidth, resetViewport, scheduleDomain, xScale],
   );
 
   const svgProps = useMemo(

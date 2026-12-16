@@ -54,8 +54,21 @@ interface SparklineProps<TDatum> {
 /** Compact line preset — same LineChart layout/scales, minimal chrome. */
 declare const Sparkline: <TDatum>({ data, valueKey, xKey, xScale, xDomain, width, height, label, trendSummary, connectNulls, curve, color, class: className, }: SparklineProps<TDatum>) => JSX.Element;
 
-/** Nearest row index by X value (time/numeric). Returns null when no row within maxDeltaMs. */
-declare const findNearestDatumIndexByX: <TDatum>(data: readonly TDatum[], xKey: DataAccessor<TDatum, string | number | Date | null | undefined>, targetX: string | number | Date | null | undefined, options?: {
+type SyncX = string | number | Date | null | undefined;
+/**
+ * Row index for a shared X selection.
+ *
+ * `point` and `band` match the canonical category exactly (string, or the
+ * decimal form of a finite number). They never call `Date.parse`.
+ * `linear` uses numeric distance and ignores `maxDeltaMs`.
+ * `time` uses finite timestamps and `maxDeltaMs`.
+ * Equal distances keep the earliest row. Invalid rows are skipped.
+ *
+ * When `xScale` is omitted, strings that `Date.parse` accepts are still
+ * compared as timestamps. Year labels such as "2026" therefore snap to the
+ * nearest parsed year; pass `point` or `band` for categories.
+ */
+declare const findNearestDatumIndexByX: <TDatum>(data: readonly TDatum[], xKey: DataAccessor<TDatum, SyncX>, targetX: SyncX, options?: {
     maxDeltaMs?: number;
     xScale?: ChartCartesianScaleKind;
 }) => number | null;
@@ -129,22 +142,33 @@ interface TimeSeriesAppendStats {
 interface TimeSeriesTrailingView<T> {
     items: readonly T[];
     domain: readonly [Date, Date];
-    /** True when older samples exist before the window start (trimmed or outside window). */
+    /**
+     * True when a sample older than the inclusive window start is still stored,
+     * or was evicted by capacity or retention. False for an empty buffer, after
+     * `clear()`, and when every evicted sample still falls inside the window.
+     */
     clippedStart: boolean;
 }
 declare class TimeSeriesBuffer<T> {
     private readonly options;
     private items;
     private times;
+    /** Oldest timestamp removed from the front by capacity or retention. */
+    private evictedTime;
+    /** Newest timestamp removed from the front by capacity or retention. */
+    private newestEvicted;
     constructor(options: TimeSeriesBufferOptions<T>);
     get size(): number;
     get newestTime(): number | null;
     get oldestTime(): number | null;
+    get oldestEvictedTime(): number | null;
+    get newestEvictedTime(): number | null;
     /** Returns the internal ordered snapshot (new array reference). */
     toArray(): readonly T[];
     clear(): void;
     append(batch: readonly T[]): TimeSeriesAppendStats;
     appendOne(item: T): keyof TimeSeriesAppendStats;
+    private insert;
     viewTrailing(windowMs: number, endMs?: number): TimeSeriesTrailingView<T>;
     private findDuplicateIndex;
     private insertAt;
@@ -152,12 +176,20 @@ declare class TimeSeriesBuffer<T> {
 }
 
 type TimeSeriesBufferMode = "live" | "paused";
+/** Clock and one-shot timer used to coalesce visual refreshes. */
+interface TimeSeriesVisualScheduler {
+    now: () => number;
+    request: (callback: () => void, delayMs: number) => number;
+    cancel: (id: number) => void;
+}
 interface UseTimeSeriesBufferOptions<T> extends TimeSeriesBufferOptions<T> {
     /** Trailing window for live follow (default 5 minutes). */
     windowMs?: number;
     /** Max visual refresh rate while live (default 30 fps). */
     maxUpdateFps?: number;
     now?: () => number;
+    /** Replaces animation frames and timeouts. Tests pass a manual clock. */
+    scheduler?: TimeSeriesVisualScheduler;
 }
 interface TimeSeriesBufferView<T> {
     data: readonly T[];
@@ -171,10 +203,13 @@ interface UseTimeSeriesBufferResult<T> {
     resumeLive: () => void;
     append: (batch: readonly T[]) => TimeSeriesAppendStats;
     clear: () => void;
-    /** True when the frozen pause anchor is older than retained history. */
+    /**
+     * True when retention or capacity discarded a sample that belonged to the
+     * frozen pause window. A series that simply starts inside the window stays false.
+     */
     historyTruncated: boolean;
 }
-declare const useTimeSeriesBuffer: <T>({ windowMs, maxUpdateFps, now, ...bufferOptions }: UseTimeSeriesBufferOptions<T>) => UseTimeSeriesBufferResult<T>;
+declare const useTimeSeriesBuffer: <T>({ windowMs, maxUpdateFps, now, scheduler, ...bufferOptions }: UseTimeSeriesBufferOptions<T>) => UseTimeSeriesBufferResult<T>;
 
 type ChartFormatContextValue = ChartFormatOptions;
 declare const ChartFormatProvider: ({ value, children, }: {
@@ -224,4 +259,4 @@ declare const histogramBinsToBarData: (result: HistogramBinsResult) => Array<{
 }>;
 
 export { CartesianActiveSelection, CartesianXBrushOptions, ChartCartesianScaleKind, ChartFormatOptions, ChartFormatProvider, ChartXViewportDomain, DataAccessor, LineChartProps, LineChartWithXBrush, LineCurve, Sparkline, TimeSeriesBuffer, XViewportChangeReason, computeHistogramBins, createChartDateFormatter, createChartNumberFormatter, findNearestDatumIndexByX, formatHistogramBinInterval, histogramBinsToBarData, useChartFormat, useSynchronizedCartesianSelection, useSynchronizedCartesianXDomain, useTimeSeriesBuffer };
-export type { ComputeHistogramBinsOptions, HistogramBin, HistogramBinsResult, SparklineProps, TimeSeriesAppendStats, TimeSeriesBufferMode, TimeSeriesBufferOptions, TimeSeriesBufferView, TimeSeriesDuplicatePolicy, TimeSeriesOutOfOrderPolicy, TimeSeriesTrailingView, UseTimeSeriesBufferOptions, UseTimeSeriesBufferResult };
+export type { ComputeHistogramBinsOptions, HistogramBin, HistogramBinsResult, SparklineProps, TimeSeriesAppendStats, TimeSeriesBufferMode, TimeSeriesBufferOptions, TimeSeriesBufferView, TimeSeriesDuplicatePolicy, TimeSeriesOutOfOrderPolicy, TimeSeriesTrailingView, TimeSeriesVisualScheduler, UseTimeSeriesBufferOptions, UseTimeSeriesBufferResult };

@@ -25,6 +25,7 @@ declare const ChartProvider: preact.Provider<ChartContextValue<unknown> | null>;
 declare const useChartContext: <TDatum>() => ChartContextValue<TDatum>;
 
 interface ChartSurfaceProps extends ChartAccessibilityOptions, ChartSize, ChartSurfaceSvgOptions {
+    plotArea?: ChartRect;
     children?: ComponentChildren;
     class?: string;
     style?: CSSProperties | string;
@@ -33,7 +34,7 @@ interface ChartSurfaceProps extends ChartAccessibilityOptions, ChartSize, ChartS
     onPointerMove?: PointerEventHandler<SVGSVGElement>;
     onPointerLeave?: PointerEventHandler<SVGSVGElement>;
 }
-declare const ChartSurface: ({ id, title, description, labelledBy, describedBy, role, width, height, class: className, style, tabIndex, onKeyDown, onPointerMove, onPointerLeave, svgRef, svgProps, children, }: ChartSurfaceProps) => preact.JSX.Element;
+declare const ChartSurface: ({ id, title, description, labelledBy, describedBy, role, width, height, plotArea, class: className, style, tabIndex, onKeyDown, onPointerMove, onPointerLeave, svgRef, svgProps, children, }: ChartSurfaceProps) => preact.JSX.Element;
 
 declare const createPlotClipPathId: (rootId: string) => string;
 

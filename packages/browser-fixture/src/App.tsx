@@ -3,6 +3,7 @@ import { BenchmarkFixture, parseBenchmarkParams } from "./BenchmarkFixture";
 import { SyncFixture } from "./SyncFixture";
 import { ViewportFixture } from "./ViewportFixture";
 import { BrushFixture } from "./BrushFixture";
+import { GeometryFixture } from "./GeometryFixture";
 import { StreamingFixture } from "./StreamingFixture";
 import { MonitoringFixture } from "./MonitoringFixture";
 
@@ -22,8 +23,12 @@ export const App = () => {
     return <BrushFixture />;
   }
 
+  if (page === "geometry") {
+    return <GeometryFixture />;
+  }
+
   if (page === "streaming") {
-    return <StreamingFixture />;
+    return <StreamingFixture scripted={params.get("source") === "scripted"} />;
   }
 
   if (page === "monitoring") {

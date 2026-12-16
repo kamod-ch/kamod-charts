@@ -1,7 +1,6 @@
 import type { ChartCartesianScaleKind, DataAccessor } from "../core";
 import type { NumericDomain } from "../scales";
 import { buildCartesianXIndex, type CartesianXIndex } from "./cartesian-x-index";
-import { resolvePlotAreaFromSize } from "./cartesian-interaction";
 import type { ChartXViewportDomain } from "./x-viewport";
 
 export type CartesianLayoutModel = {
@@ -17,8 +16,8 @@ export const buildCartesianLayoutModel = <TDatum>({
   xScale,
   xDomain,
   yDomain,
-  width,
-  height,
+  width: _width,
+  height: _height,
   primarySeriesKey,
 }: {
   data: readonly TDatum[];
@@ -30,7 +29,6 @@ export const buildCartesianLayoutModel = <TDatum>({
   height: number;
   primarySeriesKey?: DataAccessor<TDatum, number | null | undefined>;
 }): CartesianLayoutModel => {
-  const plot = resolvePlotAreaFromSize(width, height);
   const xIndex =
     primarySeriesKey != null
       ? buildCartesianXIndex({
@@ -39,14 +37,15 @@ export const buildCartesianLayoutModel = <TDatum>({
           xScale,
           xDomain,
           yDomain,
-          plotWidth: plot.width,
+          plotWidth: 1,
           seriesKey: primarySeriesKey,
+          coordinates: "unit",
         })
       : null;
 
   return {
-    plotWidth: plot.width,
-    plotHeight: plot.height,
+    plotWidth: 0,
+    plotHeight: 0,
     yDomain,
     xIndex,
   };

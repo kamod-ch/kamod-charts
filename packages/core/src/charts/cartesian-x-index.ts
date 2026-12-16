@@ -12,6 +12,8 @@ export interface CartesianXIndex {
   indices: readonly number[];
   /** Projected x positions matching `indices`. */
   xs: readonly number[];
+  /** `unit` positions are fractions of the plot width. `plot` positions are pixels. */
+  space: "plot" | "unit";
 }
 
 export const buildCartesianXIndex = <TDatum>({
@@ -22,6 +24,7 @@ export const buildCartesianXIndex = <TDatum>({
   yDomain,
   plotWidth,
   seriesKey,
+  coordinates = "plot",
 }: {
   data: readonly TDatum[];
   xKey?: DataAccessor<TDatum, string | number | Date | null | undefined>;
@@ -30,8 +33,11 @@ export const buildCartesianXIndex = <TDatum>({
   yDomain: NumericDomain;
   plotWidth: number;
   seriesKey: DataAccessor<TDatum, number | null | undefined>;
+  /** `unit` ignores pixel width and projects into 0..1. */
+  coordinates?: "plot" | "unit";
 }): CartesianXIndex | null => {
-  if (data.length === 0 || plotWidth <= 0) {
+  const unit = coordinates === "unit";
+  if (data.length === 0 || (!unit && plotWidth <= 0)) {
     return null;
   }
 
@@ -42,7 +48,7 @@ export const buildCartesianXIndex = <TDatum>({
     xScale: xScaleKind,
     xDomain,
     yDomain,
-    xRange: [0, plotWidth],
+    xRange: unit ? [0, 1] : [0, plotWidth],
     yRange: [1, 0],
   });
   const readX = normalizeAccessor(xKey ?? indexAccessor);
@@ -64,6 +70,7 @@ export const buildCartesianXIndex = <TDatum>({
   return {
     indices: entries.map((entry) => entry.index),
     xs: entries.map((entry) => entry.x),
+    space: unit ? "unit" : "plot",
   };
 };
 
