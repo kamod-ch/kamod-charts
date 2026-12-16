@@ -139,10 +139,10 @@
     "@types/d3-scale": "^4.0.9",
     "@types/d3-shape": "^3.2.0",
     "@types/d3-time-format": "^4.0.3",
-    "jsdom": "^31.0.1",
+    "jsdom": "~31.0.1",
     "motion": "^14.14.0",
     "preact": "^11.3.0",
-    "preact-render-to-string": "^6.8.3",
+    "preact-render-to-string": "^6.8.4",
     "tsup": "^9.0.0",
     "vitest": "^5.1.2"
   },

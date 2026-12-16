@@ -25,15 +25,15 @@
     "@kamod-ch/motion": "^0.1.0",
     "@kamod-ch/themes": "^0.2.2",
     "@kamod-ch/ui": "^2.2.0",
-    "@preact/signals": "^2.11.4",
+    "@preact/signals": "^2.12.0",
     "motion": "^14.14.0",
     "preact": "^11.3.0"
   },
   "devDependencies": {
-    "@kamod-ch/preactpress": "^3.3.2",
+    "@kamod-ch/preactpress": "^3.3.3",
     "@tailwindcss/vite": "^4.3.5",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "vite": "^8.4.2"
+    "vite": "^8.4.4"
   }
 }
