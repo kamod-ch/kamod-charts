@@ -20,6 +20,7 @@
     "format:check": "oxfmt --check .",
     "test": "pnpm -r --filter !@kamod-ch/charts-docs test && node --test scripts/bench-measurement.test.mjs",
     "test:browser": "playwright test",
+    "test:docs": "playwright test -c playwright.docs.config.ts",
     "test:browser:install": "playwright install chromium",
     "test:exports": "pnpm build && node scripts/test-package-exports.mjs",
     "size:report": "pnpm build && node scripts/bundle-size-report.mjs",

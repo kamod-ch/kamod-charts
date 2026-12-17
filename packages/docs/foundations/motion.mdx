@@ -51,8 +51,9 @@ points. Animation starts after hydration, so markup does not drift.
 ## Bundle impact
 
 `@kamod-ch/charts/line` and the root entry do not import `@kamod-ch/motion`.
-`@kamod-ch/charts/motion` is an optional subpath. `@kamod-ch/motion` and
-`motion` are optional peers.
+`@kamod-ch/charts/motion` is an optional subpath. `@kamod-ch/motion` 0.2
+and `motion` 14.4 are optional peers. Version 0.1 of `@kamod-ch/motion` peers
+Motion 13 and cannot be installed with this package.
 
 Measured from `pnpm size:report`:
 

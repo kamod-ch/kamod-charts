@@ -205,9 +205,14 @@ const Layout: FunctionalComponent<LayoutProps> = ({ site, themeConfig, routePath
       </a>
 
       <header class="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
-        <div class="mx-auto flex h-[var(--docs-header-height)] max-w-[90rem] items-center gap-3 px-4 sm:px-6 lg:px-8">
-          <a href={withBase(site.base, "/")} class="shrink-0" aria-label={site.title}>
-            <KamodProductLogo label={site.title} base={site.base} suffix="Charts" />
+        <div class="mx-auto flex h-[var(--docs-header-height)] min-w-0 max-w-[90rem] items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8">
+          <a href={withBase(site.base, "/")} class="min-w-0 shrink" aria-label={site.title}>
+            <KamodProductLogo
+              label={site.title}
+              base={site.base}
+              suffix="Charts"
+              class="max-w-full max-sm:[&_.kamod-logo__suffix]:hidden"
+            />
           </a>
           <nav class="ml-4 hidden items-center gap-1 lg:flex" aria-label="Primary">
             {nav.map((item) => {
@@ -230,7 +235,7 @@ const Layout: FunctionalComponent<LayoutProps> = ({ site, themeConfig, routePath
             })}
           </nav>
 
-          <div class="ml-auto flex items-center gap-2">
+          <div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
             <Button variant="outline" size="icon" class="hit-target" asChild>
               <a
                 href="https://github.com/kamod-ch/kamod-charts"
