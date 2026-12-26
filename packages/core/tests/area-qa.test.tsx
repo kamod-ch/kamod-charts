@@ -104,7 +104,7 @@ describe("Area chart release QA", () => {
       const markup = renderToString(
         <AreaChart
           {...baseProps}
-          data={[]}
+          data={[] as Datum[]}
           series={[{ key: "revenue", id: "revenue" }]}
           title="Empty"
           description="No rows"

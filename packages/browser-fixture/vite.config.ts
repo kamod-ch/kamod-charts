@@ -11,6 +11,34 @@ export default defineConfig({
         "../core/src/export/png-entry.ts",
       ),
       "@kamod-ch/charts/export": resolve(import.meta.dirname, "../core/src/export/index.ts"),
+      "@kamod-ch/charts/treemap": resolve(
+        import.meta.dirname,
+        "../core/src/charts/treemap-chart.tsx",
+      ),
+      "@kamod-ch/charts/waterfall": resolve(
+        import.meta.dirname,
+        "../core/src/charts/waterfall-chart.tsx",
+      ),
+      "@kamod-ch/charts/candlestick": resolve(
+        import.meta.dirname,
+        "../core/src/charts/candlestick-chart.tsx",
+      ),
+      "@kamod-ch/charts/sankey": resolve(
+        import.meta.dirname,
+        "../core/src/charts/sankey-chart.tsx",
+      ),
+      "@kamod-ch/charts/sunburst": resolve(
+        import.meta.dirname,
+        "../core/src/charts/sunburst-chart.tsx",
+      ),
+      "@kamod-ch/charts/box-plot": resolve(
+        import.meta.dirname,
+        "../core/src/charts/box-plot-chart.tsx",
+      ),
+      "@kamod-ch/charts/calendar-heatmap": resolve(
+        import.meta.dirname,
+        "../core/src/charts/calendar-heatmap-chart.tsx",
+      ),
       "@kamod-ch/charts/bar-chart": resolve(
         import.meta.dirname,
         "../core/src/charts/bar-chart.tsx",

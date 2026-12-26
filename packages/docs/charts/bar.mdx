@@ -86,3 +86,9 @@ Vertical bars (default) use a categorical X axis and numeric Y axis. Horizontal 
 Reference areas always use semantic coordinates: `x1` / `x2` refer to category keys and `y1` / `y2` to numeric values. BarChart maps them to the visible axes when `orientation="horizontal"`.
 
 Reference lines follow the same axis mapping as LineChart: `referenceLine.y` is a numeric threshold on vertical charts (or a category string on horizontal charts).
+
+## Stack groups
+
+`stacked` still means one group. `series[].stackId` names a group. Series with the same id share a positive baseline and a separate negative baseline. Series without an id stay beside those groups. A `null` value is a gap and does not move either baseline. `0` stays on the current baseline.
+
+A category with values `5`, `-2`, `3`, and `-4` in one group spans `-6` to `8`. Neighboring groups are not added together. A stack cannot mix units. The tooltip shows the individual value and the stack bounds, for example `3 [5–8]`.

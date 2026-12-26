@@ -49,12 +49,15 @@ export const getStackedValues = <TDatum>(
 export const inferStackedDomain = <TDatum>(
   data: readonly TDatum[],
   series: readonly StackSeries<TDatum>[],
+  sourceIndices?: readonly number[],
 ): NumericDomain => {
   let min = 0;
   let max = 0;
   const accessors = series.map((entry) => normalizeAccessor(entry.value));
 
-  for (const [index, datum] of data.entries()) {
+  for (let position = 0; position < data.length; position += 1) {
+    const datum = data[position]!;
+    const index = sourceIndices?.[position] ?? position;
     let positive = 0;
     let negative = 0;
 
@@ -82,18 +85,92 @@ export const inferStackedDomain = <TDatum>(
 export const inferGroupedDomain = <TDatum>(
   data: readonly TDatum[],
   series: readonly StackSeries<TDatum>[],
+  sourceIndices?: readonly number[],
 ): NumericDomain => {
   let min = 0;
   let max = 0;
 
   for (const entry of series) {
     const read = normalizeAccessor(entry.value);
-    for (const [index, datum] of data.entries()) {
+    for (let position = 0; position < data.length; position += 1) {
+      const datum = data[position]!;
+      const index = sourceIndices?.[position] ?? position;
       const raw = read(datum, index);
       if (typeof raw === "number" && Number.isFinite(raw)) {
         min = Math.min(min, raw);
         max = Math.max(max, raw);
       }
+    }
+  }
+
+  if (min === max) {
+    return [min - 1, max + 1];
+  }
+
+  return [min, max];
+};
+
+export interface SignedStackPoint {
+  y0: number;
+  y1: number;
+  value: number | null;
+  /** False for null, NaN, and Infinity. Zero stays defined and does not move the baseline. */
+  defined: boolean;
+}
+
+/**
+ * Stack finite values with separate positive and negative baselines.
+ * Missing values do not become zero and do not move either baseline.
+ */
+export const getSignedStackValues = <TDatum>(
+  data: readonly TDatum[],
+  series: readonly StackSeries<TDatum>[],
+): SignedStackPoint[][] => {
+  const readers = series.map((entry) => normalizeAccessor(entry.value));
+  const positive = data.map(() => 0);
+  const negative = data.map(() => 0);
+
+  return series.map((_entry, seriesIndex) =>
+    data.map((datum, index) => {
+      const raw = readers[seriesIndex]?.(datum, index);
+      const defined = typeof raw === "number" && Number.isFinite(raw);
+      if (!defined) {
+        return { y0: 0, y1: 0, value: null, defined: false };
+      }
+
+      if (raw > 0) {
+        const y0 = positive[index] ?? 0;
+        const y1 = y0 + raw;
+        positive[index] = y1;
+        return { y0, y1, value: raw, defined: true };
+      }
+
+      if (raw < 0) {
+        const y0 = negative[index] ?? 0;
+        const y1 = y0 + raw;
+        negative[index] = y1;
+        return { y0, y1, value: raw, defined: true };
+      }
+
+      const y0 = positive[index] ?? 0;
+      return { y0, y1: y0, value: 0, defined: true };
+    }),
+  );
+};
+
+export const signedStackExtent = (
+  layers: readonly (readonly SignedStackPoint[])[],
+): NumericDomain => {
+  let min = 0;
+  let max = 0;
+
+  for (const layer of layers) {
+    for (const point of layer) {
+      if (!point.defined) {
+        continue;
+      }
+      min = Math.min(min, point.y0, point.y1);
+      max = Math.max(max, point.y0, point.y1);
     }
   }
 

@@ -1,0 +1,64 @@
+---
+title: Composed Chart
+description: Combine bar, area, and line series on one shared cartesian frame.
+---
+
+import { Badge } from "@kamod-ch/ui";
+import {
+  ComposedDualDemo,
+  ComposedExamples,
+  ComposedHeroDemo,
+} from "../components/examples/ComposedExamples";
+import { PropsTable } from "../components/shared/PropsTable";
+import { commonCartesianProps, composedSpecificProps } from "../data/props";
+
+<p class="not-prose mb-4 text-sm text-muted-foreground">Charts / Composed Chart</p>
+
+<div class="not-prose mb-6 flex flex-wrap gap-2">
+  <Badge variant="outline">Preact native</Badge>
+  <Badge variant="outline">Bar, area, and line</Badge>
+  <Badge variant="outline">Shared domain</Badge>
+</div>
+
+## Overview
+
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <ComposedHeroDemo />
+</div>
+
+<p>
+  <code>ComposedChart</code> draws areas, then bars, then lines. A reference mark follows the
+  series, then the focus crosshair and the shared axis tooltip. Import it from{" "}
+  <code>@kamod-ch/charts/composed</code>.
+</p>
+
+<p>
+  With a bar series and no <code>xScale</code>, the axis is a band and line and area marks use the
+  band center. On a linear or time axis, each bar series needs <code>barSize</code> in pixels. A
+  point axis cannot host bars.
+</p>
+
+## Two y axes
+
+<p>
+  Pass <code>yAxes</code> with stable ids. A series or y reference opts into an axis with{" "}
+  <code>yAxisId</code>. The left axis is the primary grid. The right axis has its own domain,
+  <code>includeZero</code>, unit, and number format. Tooltip, live region, table cells, and bar
+  labels use that format. The table keeps the raw number on <code>data-kamod-chart-raw</code>.
+  Omitting <code>yAxes</code> keeps the single-axis chart.
+</p>
+
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <ComposedDualDemo />
+</div>
+
+## Example
+
+<ComposedExamples />
+
+## Props
+
+<PropsTable
+  rows={[...commonCartesianProps, ...composedSpecificProps]}
+  caption="ComposedChart props"
+/>

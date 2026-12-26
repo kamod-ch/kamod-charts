@@ -1,7 +1,7 @@
 import { CartesianPoint } from '../index.js';
 import { KeyboardEventHandler } from 'preact';
 import { ChartRect } from '../core/index.js';
-import '../domain-BWwIEiBj.js';
+import '../domain-DRh9lbdv.js';
 
 type CartesianHitResult = {
     index: number;

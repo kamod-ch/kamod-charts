@@ -1,0 +1,16 @@
+---
+title: Devjobs dashboard
+description: Synthetic recruiting weeks with calls, applications, and conversion rate.
+---
+
+import { DevjobsDashboard } from "../components/examples/DevjobsDashboard";
+
+# Devjobs dashboard
+
+Local synthetic data only. KW 50 is 1,800 calls, 81 applications, and 4.5%. A week with no calls leaves the rate empty. The overall rate is the sum of applications divided by the sum of calls. Daily bars for a selected week add up to that week.
+
+<DevjobsDashboard />
+
+```tsx
+const rate = calls === 0 ? null : applications / calls;
+```

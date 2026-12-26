@@ -3,8 +3,9 @@ import { useCallback, useMemo, useState } from "preact/hooks";
 import { CartesianXBrush } from "../primitives/cartesian-x-brush";
 import { downsampleMinMaxSegmented } from "../performance/downsample-min-max-segmented";
 import { normalizeAccessor, type DataAccessor } from "../core";
+import { AreaChart } from "./area-chart";
 import { LineChart } from "./line-chart";
-import type { CartesianXBrushOptions, LineChartProps } from "./types";
+import type { AreaChartProps, CartesianXBrushOptions, LineChartProps } from "./types";
 import {
   clampXViewportDomain,
   createTrailingTimeWindowDomain,
@@ -58,7 +59,10 @@ export type LineChartWithXBrushProps<TDatum> = LineChartProps<TDatum> & {
   xBrush: boolean | CartesianXBrushOptions;
 };
 
-export const LineChartWithXBrush = <TDatum,>({
+type DetailChart<TDatum> = (props: LineChartProps<TDatum>) => import("preact").JSX.Element;
+
+const XBrushFrame = <TDatum,>({
+  Detail,
   xBrush,
   xDomain: xDomainProp,
   onXViewportChange,
@@ -70,7 +74,7 @@ export const LineChartWithXBrush = <TDatum,>({
   initialWidth,
   responsive,
   ...rest
-}: LineChartWithXBrushProps<TDatum>) => {
+}: LineChartWithXBrushProps<TDatum> & { Detail: DetailChart<TDatum> }) => {
   const brush = resolveBrushOptions(xBrush);
   const overviewHeight = brush.overviewHeight ?? defaultOverviewHeight;
   const overviewBudget = brush.overviewPointBudget ?? defaultOverviewBudget;
@@ -142,7 +146,7 @@ export const LineChartWithXBrush = <TDatum,>({
 
   if (!isContinuousCartesianXScale(xScale) || !extents || !windowDomain) {
     return (
-      <LineChart
+      <Detail
         data={data}
         xKey={xKey}
         xScale={xScale}
@@ -158,8 +162,11 @@ export const LineChartWithXBrush = <TDatum,>({
   }
 
   return (
-    <div data-kamod-line-chart-with-x-brush="">
-      <LineChart
+    <div
+      data-kamod-chart-with-x-brush=""
+      data-kamod-line-chart-with-x-brush={Detail === LineChart ? "" : undefined}
+    >
+      <Detail
         data={data}
         xKey={xKey}
         xScale={xScale}
@@ -193,3 +200,18 @@ export const LineChartWithXBrush = <TDatum,>({
     </div>
   );
 };
+
+export const LineChartWithXBrush = <TDatum,>(props: LineChartWithXBrushProps<TDatum>) => (
+  <XBrushFrame Detail={LineChart} {...props} />
+);
+
+export type AreaChartWithXBrushProps<TDatum> = AreaChartProps<TDatum> & {
+  xBrush: boolean | CartesianXBrushOptions;
+};
+
+export const AreaChartWithXBrush = <TDatum,>(props: AreaChartWithXBrushProps<TDatum>) => (
+  <XBrushFrame
+    Detail={AreaChart as DetailChart<TDatum>}
+    {...(props as LineChartWithXBrushProps<TDatum>)}
+  />
+);

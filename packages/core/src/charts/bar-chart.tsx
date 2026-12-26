@@ -2,12 +2,14 @@ import { useMemo, useState } from "preact/hooks";
 import { useChartMotionContext } from "../animation/slots";
 import { XAxis, YAxis } from "../axes";
 import { Chart, resolveChartSize, useChartContext } from "../core";
+import type { ChartSvgProps } from "../core/chart-svg-props";
 import { createChartKeyboardHandler } from "../interaction";
 import { Grid, Legend, ReferenceArea, ReferenceLine } from "../primitives";
 import { inferGroupedDomain, inferStackedDomain } from "../series";
+import { barStackGroupsFor, domainForBarStackGroups } from "./stack-groups";
 import { CartesianActiveCrosshair, CartesianActiveOverlay } from "./cartesian-active-layers";
 import type { CartesianActivePoint } from "./cartesian-interaction";
-import { readChartPlotArea } from "../core/chart-layout";
+import { calculatePlotArea, normalizeMargin, readChartPlotArea } from "../core/chart-layout";
 import { resolvePlotAreaFromSize } from "./cartesian-interaction";
 import {
   findDefinedBar,
@@ -16,9 +18,15 @@ import {
   stepDefinedBar,
   type BarGeometry,
 } from "./bar-geometry";
-import { BarMarks as StaticBarMarks } from "./bar-marks";
+import { BarMarks as StaticBarMarks, useSharedBarGeometry } from "./bar-marks";
 import { resolveBarReferenceAreaProps } from "./bar-reference-area";
 import { resolvePointerPlot } from "./chart-pointer";
+import {
+  isCartesianLegendInteractive,
+  reportBarViewportIgnored,
+  stampSeriesIdentity,
+  useControlledHiddenSeries,
+} from "./cartesian-controlled";
 import { getSeriesId } from "./series-identity";
 import { isTooltipEnabled, resolveTooltipOptions } from "./tooltip-options";
 import { useCartesianIntlAxisTicks } from "./cartesian-axis-formatters";
@@ -62,6 +70,13 @@ export const BarChart = <TDatum,>({
   format,
   activeIndex: controlledActiveIndex,
   onActiveChange,
+  hiddenSeriesIds: controlledHiddenSeriesIds,
+  onHiddenSeriesChange,
+  xDomain: xDomainProp,
+  yAutoscale,
+  xViewportInteraction,
+  plotForeground,
+  legend,
   svgRef,
   svgProps,
   defs,
@@ -73,9 +88,22 @@ export const BarChart = <TDatum,>({
 }: BarChartProps<TDatum>) => {
   const motion = useChartMotionContext();
   const BarMarks = (motion.slots.BarMarks ?? StaticBarMarks) as typeof StaticBarMarks;
-  const [hiddenSeries, setHiddenSeries] = useState<readonly string[]>([]);
-  const visibleSeries = series.filter(
-    (entry, index) => !entry.hidden && !hiddenSeries.includes(getSeriesId(entry, index)),
+  const { hiddenSeries, toggle: toggleHiddenSeries } = useControlledHiddenSeries(
+    controlledHiddenSeriesIds,
+    onHiddenSeriesChange,
+  );
+  reportBarViewportIgnored({
+    xDomain: xDomainProp,
+    yAutoscale,
+    xViewportInteraction,
+  });
+  const stampedSeries = useMemo(() => stampSeriesIdentity(series), [series]);
+  const visibleSeries = useMemo(
+    () =>
+      stampedSeries
+        .filter(({ entry }) => !entry.hidden && !hiddenSeries.includes(entry.id))
+        .map(({ entry }) => entry),
+    [hiddenSeries, stampedSeries],
   );
   const [internalActiveIndex, setInternalActiveIndex] = useState<number | null>(null);
   const activeIndex =
@@ -86,13 +114,41 @@ export const BarChart = <TDatum,>({
     }
   };
   const [activeSeriesIndex, setActiveSeriesIndex] = useState(0);
-  const stackSeries = visibleSeries.map((entry, index) => ({
-    id: getSeriesId(entry, index),
-    value: entry.key,
-  }));
+  const stackSeries = useMemo(
+    () =>
+      visibleSeries.map((entry) => ({
+        id: entry.id,
+        value: entry.key,
+      })),
+    [visibleSeries],
+  );
+  const stackPlan = useMemo(() => {
+    const diagnosed = barStackGroupsFor(
+      stampedSeries.map(({ entry }) => ({
+        id: entry.id,
+        stackId: entry.stackId,
+        unit: entry.unit,
+      })),
+      stacked,
+    );
+    const visible = barStackGroupsFor(
+      visibleSeries.map((entry) => ({
+        id: entry.id,
+        stackId: entry.stackId,
+        unit: entry.unit,
+      })),
+      stacked,
+    );
+    return { error: diagnosed.error ?? visible.error, groups: visible.groups };
+  }, [stacked, stampedSeries, visibleSeries]);
   const inferredYDomain = useMemo(
-    () => (stacked ? inferStackedDomain(data, stackSeries) : inferGroupedDomain(data, stackSeries)),
-    [data, stacked, stackSeries],
+    () =>
+      stackPlan.groups
+        ? domainForBarStackGroups(data, visibleSeries, stackPlan.groups)
+        : stacked
+          ? inferStackedDomain(data, stackSeries)
+          : inferGroupedDomain(data, stackSeries),
+    [data, stackPlan.groups, stacked, stackSeries, visibleSeries],
   );
   const yDomain = yDomainProp ?? inferredYDomain;
   const isHorizontal = orientation === "horizontal";
@@ -109,6 +165,57 @@ export const BarChart = <TDatum,>({
     responsive,
     aspectRatio,
   }).height;
+  const layoutPlot = useMemo(
+    () => calculatePlotArea({ width: fallbackWidth, height: chartHeight }, normalizeMargin(margin)),
+    [chartHeight, fallbackWidth, margin],
+  );
+  const cachedBars = useMemo(
+    () =>
+      resolveBarGeometry({
+        data,
+        series: visibleSeries,
+        xKey,
+        yDomain,
+        stacked,
+        grouped,
+        stackGroups: stackPlan.groups ?? undefined,
+        horizontal: isHorizontal,
+        minBarSize,
+        maxBarSize,
+        plotWidth: layoutPlot.width,
+        plotHeight: layoutPlot.height,
+      }),
+    [
+      data,
+      grouped,
+      isHorizontal,
+      layoutPlot,
+      maxBarSize,
+      minBarSize,
+      stacked,
+      stackPlan.groups,
+      visibleSeries,
+      xKey,
+      yDomain,
+    ],
+  );
+  const barsForPlot = (plotWidth: number, plotHeight: number) =>
+    plotWidth === layoutPlot.width && plotHeight === layoutPlot.height
+      ? cachedBars
+      : resolveBarGeometry({
+          data,
+          series: visibleSeries,
+          xKey,
+          yDomain,
+          stacked,
+          grouped,
+          stackGroups: stackPlan.groups ?? undefined,
+          horizontal: isHorizontal,
+          minBarSize,
+          maxBarSize,
+          plotWidth,
+          plotHeight,
+        });
 
   const activateBar = (
     bar: BarGeometry<TDatum> | null,
@@ -125,7 +232,7 @@ export const BarChart = <TDatum,>({
     }
     setActiveIndex(bar.index);
     setActiveSeriesIndex(bar.seriesIndex);
-    const seriesId = getSeriesId(visibleSeries[bar.seriesIndex]!, bar.seriesIndex);
+    const seriesId = visibleSeries[bar.seriesIndex]?.id ?? "";
     onActiveChange?.({
       activeIndex: bar.index,
       activeSeriesId: seriesId,
@@ -136,7 +243,11 @@ export const BarChart = <TDatum,>({
   const chartStyle =
     typeof styleProp === "string"
       ? styleProp
-      : { ...styleProp, ...(tooltipEnabled ? { cursor: "crosshair" } : {}) };
+      : {
+          ...styleProp,
+          ...(tooltipEnabled ? { cursor: "crosshair" } : {}),
+          touchAction: "pan-y",
+        };
   const { xTickFormatter, yTickFormatter } = useCartesianIntlAxisTicks(format);
   const axisCollision = cartesianAxisCollisionProps({
     tickCollision,
@@ -149,6 +260,10 @@ export const BarChart = <TDatum,>({
     maxTickLabelLength,
     maxTickLabelWidth,
   };
+
+  if (stackPlan.error) {
+    throw new Error(stackPlan.error);
+  }
 
   return (
     <CartesianChartFrame format={format}>
@@ -170,26 +285,26 @@ export const BarChart = <TDatum,>({
         tabIndex={0}
         style={chartStyle}
         svgRef={svgRef}
-        svgProps={svgProps}
+        svgProps={
+          {
+            ...(typeof svgProps === "object" && svgProps ? svgProps : {}),
+            onPointerCancel: (event) => {
+              if (typeof svgProps === "object" && svgProps) {
+                svgProps.onPointerCancel?.(event);
+              }
+              if (tooltipEnabled) {
+                activateBar(null, "pointer");
+              }
+            },
+          } satisfies ChartSvgProps
+        }
         defs={defs}
         clipPlotArea={clipPlotArea}
         onPointerMove={
           tooltipEnabled
             ? (event) => {
                 const { plot, position } = resolvePointerPlot(event, fallbackWidth, chartHeight);
-                const bars = resolveBarGeometry({
-                  data,
-                  series: visibleSeries,
-                  xKey,
-                  yDomain,
-                  stacked,
-                  grouped,
-                  horizontal: isHorizontal,
-                  minBarSize,
-                  maxBarSize,
-                  plotWidth: plot.width,
-                  plotHeight: plot.height,
-                });
+                const bars = barsForPlot(plot.width, plot.height);
                 activateBar(
                   hitTestBars(
                     bars,
@@ -213,19 +328,7 @@ export const BarChart = <TDatum,>({
             activeIndex: activeIndex ?? 0,
             activeSeriesIndex: resolvedSeriesIndex,
             onChange: (state) => {
-              const bars = resolveBarGeometry({
-                data,
-                series: visibleSeries,
-                xKey,
-                yDomain,
-                stacked,
-                grouped,
-                horizontal: isHorizontal,
-                minBarSize,
-                maxBarSize,
-                plotWidth: plot.width,
-                plotHeight: plot.height,
-              });
+              const bars = barsForPlot(plot.width, plot.height);
               const stepped = stepDefinedBar(
                 bars,
                 state.activeIndex,
@@ -249,19 +352,7 @@ export const BarChart = <TDatum,>({
               if (!onBarClick || !activeSeries) {
                 return;
               }
-              const bars = resolveBarGeometry({
-                data,
-                series: visibleSeries,
-                xKey,
-                yDomain,
-                stacked,
-                grouped,
-                horizontal: isHorizontal,
-                minBarSize,
-                maxBarSize,
-                plotWidth: plot.width,
-                plotHeight: plot.height,
-              });
+              const bars = barsForPlot(plot.width, plot.height);
               const bar = findDefinedBar(bars, state.activeIndex, state.activeSeriesIndex);
               if (bar && bar.value != null) {
                 onBarClick(bar.datum, bar.seriesId, bar.index, bar.value);
@@ -283,19 +374,17 @@ export const BarChart = <TDatum,>({
                     hidden: hiddenSeries.includes(seriesId),
                   };
                 })}
-                onToggle={(seriesId) => {
-                  const activeId = activeSeries
-                    ? getSeriesId(activeSeries, resolvedSeriesIndex)
-                    : null;
-                  setHiddenSeries((current) =>
-                    current.includes(seriesId)
-                      ? current.filter((entry) => entry !== seriesId)
-                      : [...current, seriesId],
-                  );
-                  if (activeId === seriesId) {
-                    setActiveIndex(null);
-                  }
-                }}
+                onToggle={
+                  isCartesianLegendInteractive(legend)
+                    ? (seriesId) => {
+                        const activeId = activeSeries?.id ?? null;
+                        toggleHiddenSeries(seriesId);
+                        if (activeId === seriesId && !hiddenSeries.includes(seriesId)) {
+                          setActiveIndex(null);
+                        }
+                      }
+                    : undefined
+                }
               />
             ) : null}
             <BarActiveLayers
@@ -305,9 +394,12 @@ export const BarChart = <TDatum,>({
               yDomain={yDomain}
               stacked={stacked}
               grouped={grouped}
+              stackGroups={stackPlan.groups ?? undefined}
               horizontal={isHorizontal}
               minBarSize={minBarSize}
               maxBarSize={maxBarSize}
+              geometry={cachedBars}
+              geometryPlot={layoutPlot}
               activeIndex={activeIndex}
               activeSeries={activeSeries}
               resolvedSeriesIndex={resolvedSeriesIndex}
@@ -344,6 +436,7 @@ export const BarChart = <TDatum,>({
                 yDomain={yDomain}
                 stacked={stacked}
                 grouped={grouped}
+                stackGroups={stackPlan.groups ?? undefined}
                 horizontal={isHorizontal}
                 radius={radius}
                 minBarSize={minBarSize}
@@ -352,26 +445,34 @@ export const BarChart = <TDatum,>({
                 activeIndex={activeIndex}
                 activeSeriesIndex={resolvedSeriesIndex}
                 onBarClick={onBarClick}
+                geometry={cachedBars}
+                geometryPlot={layoutPlot}
                 {...(animate === undefined ? {} : { animate })}
               />
             </>
           ),
           foreground: (
-            <BarActiveCrosshair
-              data={data}
-              xKey={xKey}
-              visibleSeries={visibleSeries}
-              yDomain={yDomain}
-              stacked={stacked}
-              grouped={grouped}
-              horizontal={isHorizontal}
-              minBarSize={minBarSize}
-              maxBarSize={maxBarSize}
-              activeIndex={activeIndex}
-              activeSeries={activeSeries}
-              resolvedSeriesIndex={resolvedSeriesIndex}
-              tooltip={tooltip}
-            />
+            <>
+              <BarActiveCrosshair
+                data={data}
+                xKey={xKey}
+                visibleSeries={visibleSeries}
+                yDomain={yDomain}
+                stacked={stacked}
+                grouped={grouped}
+                stackGroups={stackPlan.groups ?? undefined}
+                horizontal={isHorizontal}
+                minBarSize={minBarSize}
+                maxBarSize={maxBarSize}
+                geometry={cachedBars}
+                geometryPlot={layoutPlot}
+                activeIndex={activeIndex}
+                activeSeries={activeSeries}
+                resolvedSeriesIndex={resolvedSeriesIndex}
+                tooltip={tooltip}
+              />
+              {plotForeground}
+            </>
           ),
           axes: (
             <>
@@ -431,9 +532,12 @@ type BarActiveProps<TDatum> = {
   yDomain: readonly [number, number];
   stacked: boolean;
   grouped: boolean;
+  stackGroups?: ReturnType<typeof barStackGroupsFor>["groups"];
   horizontal: boolean;
   minBarSize: number;
   maxBarSize?: number;
+  geometry: readonly BarGeometry<TDatum>[];
+  geometryPlot: { width: number; height: number };
   activeIndex: number | null;
   activeSeries?: BarChartProps<TDatum>["series"][number];
   resolvedSeriesIndex: number;
@@ -443,33 +547,40 @@ type BarActiveProps<TDatum> = {
 
 const useBarActivePoint = <TDatum,>(props: BarActiveProps<TDatum>): CartesianActivePoint | null => {
   const { plotArea } = useChartContext<TDatum>();
+  const bars = useSharedBarGeometry(
+    {
+      data: props.data,
+      series: props.visibleSeries,
+      xKey: props.xKey,
+      yDomain: props.yDomain,
+      stacked: props.stacked,
+      grouped: props.grouped,
+      stackGroups: props.stackGroups ?? undefined,
+      horizontal: props.horizontal,
+      minBarSize: props.minBarSize,
+      maxBarSize: props.maxBarSize,
+      plotWidth: plotArea.width,
+      plotHeight: plotArea.height,
+    },
+    props.geometry,
+    props.geometryPlot,
+  );
   if (props.activeIndex == null || !props.activeSeries) {
     return null;
   }
 
-  const bars = resolveBarGeometry({
-    data: props.data,
-    series: props.visibleSeries,
-    xKey: props.xKey,
-    yDomain: props.yDomain,
-    stacked: props.stacked,
-    grouped: props.grouped,
-    horizontal: props.horizontal,
-    minBarSize: props.minBarSize,
-    maxBarSize: props.maxBarSize,
-    plotWidth: plotArea.width,
-    plotHeight: plotArea.height,
-  });
   const bar = findDefinedBar(bars, props.activeIndex, props.resolvedSeriesIndex);
   if (!bar) {
     return null;
   }
 
+  const categoryX = props.horizontal ? bar.anchorX : bar.categoryCenter;
+  const categoryY = props.horizontal ? bar.categoryCenter : bar.anchorY;
   return {
-    plotX: bar.anchorX,
-    plotY: bar.anchorY,
-    surfaceX: plotArea.x + bar.anchorX,
-    surfaceY: plotArea.y + bar.anchorY,
+    plotX: categoryX,
+    plotY: categoryY,
+    surfaceX: plotArea.x + categoryX,
+    surfaceY: plotArea.y + categoryY,
   };
 };
 
@@ -486,6 +597,16 @@ const BarActiveLayers = <TDatum,>(props: BarActiveProps<TDatum>) => {
       tooltip={props.tooltip}
       defaultMode="nearest"
       activePoint={activePoint}
+      stackBounds={
+        props.stackGroups
+          ? (seriesId, index) => {
+              const bar = props.geometry.find(
+                (entry) => entry.seriesId === seriesId && entry.index === index && entry.defined,
+              );
+              return bar ? { start: bar.valueStart, end: bar.valueEnd } : null;
+            }
+          : undefined
+      }
     />
   );
 };

@@ -22,6 +22,8 @@ export interface XViewportInteractionOptions {
 
 export type XViewportChangeReason = "pan" | "zoom" | "reset" | "keyboard";
 
+const TOUCH_SLOP_PX = 8;
+
 const composeHandlers = <T extends TargetedEvent<EventTarget>>(
   first?: (event: T) => void,
   second?: (event: T) => void,
@@ -46,6 +48,7 @@ export const useCartesianXViewportGestures = <TDatum>({
   plotWidth,
   fallbackWidth,
   chartHeight,
+  onPanStart,
 }: {
   enabled: boolean;
   data: readonly TDatum[];
@@ -57,6 +60,8 @@ export const useCartesianXViewportGestures = <TDatum>({
   plotWidth: number;
   fallbackWidth: number;
   chartHeight: number;
+  /** Called synchronously when a pan actually arms, including the touch slop commit. */
+  onPanStart?: () => void;
 }) => {
   const extents = useMemo(
     () => inferContinuousXDomainFromData(data, xKey, xScale),
@@ -70,6 +75,15 @@ export const useCartesianXViewportGestures = <TDatum>({
     startPlotX: number;
     startDomain: ChartXViewportDomain;
   } | null>(null);
+  const touchCandidateRef = useRef<{
+    pointerId: number;
+    startClientX: number;
+    startClientY: number;
+    startPlotX: number;
+    startDomain: ChartXViewportDomain;
+  } | null>(null);
+  const onPanStartRef = useRef(onPanStart);
+  onPanStartRef.current = onPanStart;
   const rafRef = useRef<number>(0);
   const pendingDomainRef = useRef<ChartXViewportDomain | null>(null);
   const [isPanning, setIsPanning] = useState(false);
@@ -128,6 +142,7 @@ export const useCartesianXViewportGestures = <TDatum>({
         cancelAnimationFrame(rafRef.current);
       }
       panRef.current = null;
+      touchCandidateRef.current = null;
     },
     [],
   );
@@ -141,8 +156,26 @@ export const useCartesianXViewportGestures = <TDatum>({
 
   const cancelPan = useCallback(() => {
     panRef.current = null;
+    touchCandidateRef.current = null;
     setIsPanning(false);
   }, []);
+
+  const armPan = useCallback(
+    (
+      target: SVGSVGElement,
+      pointerId: number,
+      startPlotX: number,
+      startDomain: ChartXViewportDomain,
+    ) => {
+      panRef.current = { pointerId, startPlotX, startDomain };
+      if (typeof target.setPointerCapture === "function") {
+        target.setPointerCapture(pointerId);
+      }
+      setIsPanning(true);
+      onPanStartRef.current?.();
+    },
+    [],
+  );
 
   const onPointerDown = useCallback(
     (event: TargetedPointerEvent<SVGSVGElement>) => {
@@ -153,19 +186,38 @@ export const useCartesianXViewportGestures = <TDatum>({
       if (plot.width <= 0) {
         return;
       }
-      panRef.current = {
-        pointerId: event.pointerId,
-        startPlotX: position.plotX,
-        startDomain: baseDomain,
-      };
-      event.currentTarget.setPointerCapture(event.pointerId);
-      setIsPanning(true);
+      if (event.pointerType === "touch") {
+        touchCandidateRef.current = {
+          pointerId: event.pointerId,
+          startClientX: event.clientX,
+          startClientY: event.clientY,
+          startPlotX: position.plotX,
+          startDomain: baseDomain,
+        };
+        return;
+      }
+      armPan(event.currentTarget, event.pointerId, position.plotX, baseDomain);
     },
-    [baseDomain, chartHeight, enabled, fallbackWidth, plotWidth],
+    [armPan, baseDomain, chartHeight, enabled, fallbackWidth, plotWidth],
   );
 
   const onPointerMove = useCallback(
     (event: TargetedPointerEvent<SVGSVGElement>) => {
+      const candidate = touchCandidateRef.current;
+      if (candidate && candidate.pointerId === event.pointerId && panRef.current == null) {
+        const dx = event.clientX - candidate.startClientX;
+        const dy = event.clientY - candidate.startClientY;
+        if (Math.abs(dy) >= TOUCH_SLOP_PX && Math.abs(dy) >= Math.abs(dx)) {
+          touchCandidateRef.current = null;
+          return;
+        }
+        if (Math.abs(dx) >= TOUCH_SLOP_PX && Math.abs(dx) > Math.abs(dy)) {
+          touchCandidateRef.current = null;
+          armPan(event.currentTarget, event.pointerId, candidate.startPlotX, candidate.startDomain);
+        } else {
+          return;
+        }
+      }
       const pan = panRef.current;
       if (!pan || pan.pointerId !== event.pointerId) {
         return;
@@ -180,16 +232,22 @@ export const useCartesianXViewportGestures = <TDatum>({
         "pan",
       );
     },
-    [chartHeight, extents, fallbackWidth, scheduleDomain, xScale],
+    [armPan, chartHeight, extents, fallbackWidth, scheduleDomain, xScale],
   );
 
   const onPointerUp = useCallback(
     (event: TargetedPointerEvent<SVGSVGElement>) => {
+      if (touchCandidateRef.current?.pointerId === event.pointerId) {
+        touchCandidateRef.current = null;
+      }
       const pan = panRef.current;
       if (!pan || pan.pointerId !== event.pointerId) {
         return;
       }
-      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      if (
+        typeof event.currentTarget.hasPointerCapture === "function" &&
+        event.currentTarget.hasPointerCapture(event.pointerId)
+      ) {
         event.currentTarget.releasePointerCapture(event.pointerId);
       }
       cancelPan();
@@ -199,12 +257,17 @@ export const useCartesianXViewportGestures = <TDatum>({
 
   const onPointerCancel = useCallback(
     (event: TargetedPointerEvent<SVGSVGElement>) => {
+      if (touchCandidateRef.current?.pointerId === event.pointerId) {
+        touchCandidateRef.current = null;
+      }
       if (panRef.current?.pointerId === event.pointerId) {
         cancelPan();
       }
     },
     [cancelPan],
   );
+
+  const isPanActive = useCallback(() => panRef.current != null, []);
 
   const wheelMode: XViewportWheelZoomMode | false = useMemo(() => {
     if (!enabled || interaction.wheelZoom === false) {
@@ -362,6 +425,7 @@ export const useCartesianXViewportGestures = <TDatum>({
   return {
     effectiveXDomain: baseDomain,
     isPanning,
+    isPanActive,
     resetViewport,
     handleViewportKeyboard,
     svgProps,

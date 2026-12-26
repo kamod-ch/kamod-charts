@@ -1,3 +1,4 @@
+import { useMemo } from "preact/hooks";
 import { area } from "d3-shape";
 import { pointKey, uniquifyKeys } from "../animation/keys";
 import { normalizeAccessor, useChartContext, type DataAccessor } from "../core";
@@ -32,6 +33,7 @@ export interface StackedAreaSeriesProps<TDatum> {
   pointRadius?: number;
   activeIndex?: number | null;
   activeSeriesId?: string | null;
+  geometryIndices?: readonly number[];
 }
 
 export const StackedAreaSeries = <TDatum,>({
@@ -50,6 +52,7 @@ export const StackedAreaSeries = <TDatum,>({
   pointRadius = 2.5,
   activeIndex = null,
   activeSeriesId = null,
+  geometryIndices,
 }: StackedAreaSeriesProps<TDatum>) => {
   const { data, xKey: contextXKey, ids } = useChartContext<TDatum>();
   const resolvedXKey = xKey ?? contextXKey;
@@ -61,7 +64,7 @@ export const StackedAreaSeries = <TDatum,>({
     yDomain,
   });
   const readX = normalizeAccessor(resolvedXKey ?? ((_datum: TDatum, index: number) => index));
-  const layers = getStackedValues(data, series);
+  const layers = useMemo(() => getStackedValues(data, series), [data, series]);
   const renderPoints = shouldShowAreaPoints(showPoints, data.length);
 
   return (
@@ -84,6 +87,8 @@ export const StackedAreaSeries = <TDatum,>({
         </defs>
       ) : null}
       {layers.map((layer, layerIndex) => {
+        const keep = geometryIndices ? new Set(geometryIndices) : null;
+        const drawnLayer = keep ? layer.filter((point) => keep.has(point.index)) : layer;
         const seriesId = series[layerIndex]?.id ?? `series-${layerIndex}`;
         const color = series[layerIndex]?.color ?? `var(--chart-${(layerIndex % 4) + 1})`;
         const gradientId = createAreaGradientId(ids.root, seriesId);
@@ -93,11 +98,13 @@ export const StackedAreaSeries = <TDatum,>({
           .x((point) => scales.xScale(readX(point.datum, point.index) as never) ?? 0)
           .y0((point) => scales.yScale(point.y0 as never) ?? 0)
           .y1((point) => scales.yScale(point.y1 as never) ?? 0)
-          .curve(resolveCurve(curve))(layer);
+          .curve(resolveCurve(curve))(drawnLayer);
         const keys = uniquifyKeys(
-          layer.map((point) => pointKey(seriesId, readX(point.datum, point.index), point.index)),
+          drawnLayer.map((point) =>
+            pointKey(seriesId, readX(point.datum, point.index), point.index),
+          ),
         );
-        const markerPoints = layer.flatMap((point, pointIndex) => {
+        const markerPoints = drawnLayer.flatMap((point, pointIndex) => {
           const raw = series[layerIndex]?.value;
           const readValue = raw ? normalizeAccessor(raw) : () => 0;
           const value = readValue(point.datum, point.index);

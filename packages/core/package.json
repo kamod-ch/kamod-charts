@@ -54,6 +54,50 @@
       "types": "./dist/charts/bar-chart.d.ts",
       "import": "./dist/charts/bar-chart.js"
     },
+    "./composed": {
+      "types": "./dist/charts/composed-chart.d.ts",
+      "import": "./dist/charts/composed-chart.js"
+    },
+    "./funnel": {
+      "types": "./dist/charts/funnel-chart.d.ts",
+      "import": "./dist/charts/funnel-chart.js"
+    },
+    "./gauge": {
+      "types": "./dist/charts/gauge-chart.d.ts",
+      "import": "./dist/charts/gauge-chart.js"
+    },
+    "./treemap": {
+      "types": "./dist/charts/treemap-chart.d.ts",
+      "import": "./dist/charts/treemap-chart.js"
+    },
+    "./waterfall": {
+      "types": "./dist/charts/waterfall-chart.d.ts",
+      "import": "./dist/charts/waterfall-chart.js"
+    },
+    "./candlestick": {
+      "types": "./dist/charts/candlestick-chart.d.ts",
+      "import": "./dist/charts/candlestick-chart.js"
+    },
+    "./sankey": {
+      "types": "./dist/charts/sankey-chart.d.ts",
+      "import": "./dist/charts/sankey-chart.js"
+    },
+    "./sunburst": {
+      "types": "./dist/charts/sunburst-chart.d.ts",
+      "import": "./dist/charts/sunburst-chart.js"
+    },
+    "./box-plot": {
+      "types": "./dist/charts/box-plot-chart.d.ts",
+      "import": "./dist/charts/box-plot-chart.js"
+    },
+    "./calendar-heatmap": {
+      "types": "./dist/charts/calendar-heatmap-chart.d.ts",
+      "import": "./dist/charts/calendar-heatmap-chart.js"
+    },
+    "./heatmap": {
+      "types": "./dist/charts/heatmap-chart.d.ts",
+      "import": "./dist/charts/heatmap-chart.js"
+    },
     "./core": {
       "types": "./dist/core/index.d.ts",
       "import": "./dist/core/index.js"
@@ -77,6 +121,14 @@
     "./performance": {
       "types": "./dist/performance/index.d.ts",
       "import": "./dist/performance/index.js"
+    },
+    "./radar": {
+      "types": "./dist/charts/radar-chart.d.ts",
+      "import": "./dist/charts/radar-chart.js"
+    },
+    "./radial-bar": {
+      "types": "./dist/charts/radial-bar-chart.d.ts",
+      "import": "./dist/charts/radial-bar-chart.js"
     },
     "./pie": {
       "types": "./dist/charts/pie-chart.d.ts",

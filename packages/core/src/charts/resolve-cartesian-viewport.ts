@@ -5,6 +5,7 @@ import {
   type ChartXViewportDomain,
   filterDataForVisibleYAutoscale,
   resolveControlledChartXDomain,
+  visibleSourceIndices,
 } from "./x-viewport";
 
 export const resolveCartesianYData = <TDatum>({
@@ -42,8 +43,14 @@ export const resolveCartesianViewport = <TDatum>({
 }): {
   resolvedXDomain?: ChartXViewportDomain;
   dataForYDomain: readonly TDatum[];
+  /** Original row indexes aligned with `dataForYDomain` when Y uses the visible window. */
+  ySourceIndices?: readonly number[];
 } => {
   const resolvedXDomain = resolveControlledChartXDomain(xDomain, xScale);
+  const ySourceIndices =
+    yAutoscale === "visible" && resolvedXDomain
+      ? visibleSourceIndices(data, xKey, xScale, resolvedXDomain)
+      : undefined;
   const dataForYDomain = resolveCartesianYData({
     data,
     xKey,
@@ -51,7 +58,11 @@ export const resolveCartesianViewport = <TDatum>({
     resolvedXDomain,
     yAutoscale,
   });
-  return { resolvedXDomain, dataForYDomain };
+  return {
+    resolvedXDomain,
+    dataForYDomain,
+    ySourceIndices: ySourceIndices && ySourceIndices.length > 0 ? ySourceIndices : undefined,
+  };
 };
 
 export type { NumericDomain };

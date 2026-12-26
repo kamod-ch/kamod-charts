@@ -1,8 +1,21 @@
 import { AreaChart } from "@kamod-ch/charts/area";
+import { ComposedChart } from "@kamod-ch/charts/composed";
 import { BarChart } from "@kamod-ch/charts/bar";
 import { DonutChart } from "@kamod-ch/charts/donut";
 import { LineChart } from "@kamod-ch/charts/line";
 import { PieChart } from "@kamod-ch/charts/pie";
+import { FunnelChart } from "@kamod-ch/charts/funnel";
+import { GaugeChart } from "@kamod-ch/charts/gauge";
+import { HeatmapChart } from "@kamod-ch/charts/heatmap";
+import { RadarChart } from "@kamod-ch/charts/radar";
+import { RadialBarChart } from "@kamod-ch/charts/radial-bar";
+import { TreemapChart } from "@kamod-ch/charts/treemap";
+import { WaterfallChart } from "@kamod-ch/charts/waterfall";
+import { CandlestickChart } from "@kamod-ch/charts/candlestick";
+import { SankeyChart } from "@kamod-ch/charts/sankey";
+import { SunburstChart } from "@kamod-ch/charts/sunburst";
+import { BoxPlotChart } from "@kamod-ch/charts/box-plot";
+import { CalendarHeatmap } from "@kamod-ch/charts/calendar-heatmap";
 import { ScatterChart } from "@kamod-ch/charts/scatter";
 import type { BarDatumContext } from "@kamod-ch/charts";
 import type { JSX } from "preact";
@@ -496,6 +509,204 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
   ),
   "histogram-latency": () => <HistogramLatencyExample />,
   "monitoring-demo": () => <MonitoringGalleryPreview />,
+  "composed-recruiting": () => (
+    <ComposedChart
+      {...frame}
+      data={[
+        { month: "Jan", calls: 42, applications: 18 },
+        { month: "Feb", calls: 36, applications: 22 },
+        { month: "Mar", calls: 51, applications: 28 },
+      ]}
+      xKey="month"
+      series={[
+        { type: "area", key: "applications", label: "Applications", color: chartColors.secondary },
+        { type: "bar", key: "calls", label: "Calls", color: chartColors.primary },
+        { type: "line", key: () => 30, id: "target", label: "Target", color: chartColors.tertiary },
+      ]}
+      showLegend
+      tooltip
+      title="Calls, applications, and target"
+    />
+  ),
+  "devjobs-dashboard": () => (
+    <ComposedChart
+      {...frame}
+      data={[
+        { week: "KW 48", calls: 1200, rate: 48 / 1200 },
+        { week: "KW 49", calls: 1500, rate: 75 / 1500 },
+        { week: "KW 50", calls: 1800, rate: 81 / 1800 },
+        { week: "KW 51", calls: 0, rate: null },
+      ]}
+      xKey="week"
+      yAxes={[
+        { id: "calls", orientation: "left", unit: "calls" },
+        {
+          id: "rate",
+          orientation: "right",
+          format: { locale: "de-DE", number: { style: "percent", maximumFractionDigits: 1 } },
+        },
+      ]}
+      series={[
+        { type: "bar", key: "calls", id: "calls", label: "Calls", yAxisId: "calls" },
+        { type: "line", key: "rate", id: "rate", label: "Rate", yAxisId: "rate" },
+      ]}
+      tooltip
+      title="Devjobs"
+    />
+  ),
+  "funnel-hiring": () => (
+    <FunnelChart
+      data={[
+        { label: "Impressions", value: 1000 },
+        { label: "Clicks", value: 200 },
+        { label: "Applications", value: 50 },
+      ]}
+      labelKey="label"
+      valueKey="value"
+      width={640}
+      height={280}
+    />
+  ),
+  "heatmap-latency": () => (
+    <HeatmapChart
+      data={[
+        { day: "Mon", hour: "9", latency: 20 },
+        { day: "Mon", hour: "10", latency: 80 },
+        { day: "Tue", hour: "9", latency: 0 },
+      ]}
+      xKey="hour"
+      yKey="day"
+      valueKey="latency"
+      xOrder={["9", "10"]}
+      yOrder={["Mon", "Tue"]}
+      width={640}
+      height={240}
+    />
+  ),
+  "radar-quality": () => (
+    <RadarChart
+      data={[
+        { axis: "Clarity", score: 4 },
+        { axis: "Speed", score: 3 },
+        { axis: "Access", score: 5 },
+        { axis: "Trust", score: 4 },
+      ]}
+      categoryKey="axis"
+      series={[{ id: "quality", label: "Quality", key: "score" }]}
+      width={360}
+      height={360}
+    />
+  ),
+  "radial-storage": () => (
+    <RadialBarChart
+      series={[
+        { id: "laptop", label: "Laptop", value: 72 },
+        { id: "phone", label: "Phone", value: 40 },
+      ]}
+      width={320}
+      height={320}
+    />
+  ),
+  "gauge-syncding": () => (
+    <GaugeChart value={75} min={50} max={100} unit="%" label="Syncding" status="in range" />
+  ),
+  "treemap-storage": () => (
+    <TreemapChart
+      nodes={[
+        {
+          id: "disk",
+          label: "Disk",
+          children: [
+            { id: "logs", label: "Logs", value: 6 },
+            { id: "cache", label: "Cache", value: 3 },
+            { id: "tmp", label: "Temp", value: 1 },
+          ],
+        },
+      ]}
+      width={320}
+      height={180}
+      title="Folder sizes"
+    />
+  ),
+  "waterfall-revenue": () => (
+    <WaterfallChart
+      steps={[
+        { id: "start", label: "Start", kind: "start", value: 100 },
+        { id: "up", label: "Gain", kind: "delta", value: 30 },
+        { id: "down", label: "Loss", kind: "delta", value: -50 },
+        { id: "mid", label: "Subtotal", kind: "subtotal" },
+        { id: "end", label: "End", kind: "end" },
+      ]}
+      width={360}
+      height={180}
+      title="Revenue bridge"
+    />
+  ),
+  "candlestick-session": () => (
+    <CandlestickChart
+      candles={[
+        { time: 0, open: 10, high: 14, low: 9, close: 12 },
+        { time: 86_400_000, open: 12, high: 15, low: 8, close: 11 },
+      ]}
+      width={320}
+      height={180}
+      title="Synthetic session"
+    />
+  ),
+  "sankey-flow": () => (
+    <SankeyChart
+      nodes={[
+        { id: "A", label: "A" },
+        { id: "B", label: "B" },
+        { id: "C", label: "C" },
+        { id: "D", label: "D" },
+      ]}
+      links={[
+        { id: "ab", source: "A", target: "B", value: 6 },
+        { id: "ac", source: "A", target: "C", value: 4 },
+        { id: "bd", source: "B", target: "D", value: 6 },
+        { id: "cd", source: "C", target: "D", value: 4 },
+      ]}
+      width={320}
+      height={180}
+      title="Flow"
+    />
+  ),
+  "sunburst-storage": () => (
+    <SunburstChart
+      nodes={[
+        {
+          id: "disk",
+          label: "Disk",
+          children: [
+            { id: "logs", label: "Logs", value: 1 },
+            { id: "cache", label: "Cache", value: 3 },
+          ],
+        },
+      ]}
+      width={220}
+      height={220}
+      title="Storage sunburst"
+    />
+  ),
+  "box-latency": () => (
+    <BoxPlotChart
+      boxes={[{ id: "api", label: "API", source: "raw", values: [1, 2, 3, 4, 100] }]}
+      width={280}
+      height={180}
+      title="API latency"
+    />
+  ),
+  "calendar-activity": () => (
+    <CalendarHeatmap
+      year={2024}
+      timeZone="UTC"
+      width={320}
+      height={120}
+      events={[{ at: "2024-02-29T12:00:00Z", value: 2 }]}
+      title="Activity"
+    />
+  ),
 };
 
 export function GalleryPreview({ id }: { id: GalleryExampleId }): JSX.Element {

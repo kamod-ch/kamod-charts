@@ -1,0 +1,34 @@
+---
+title: Candlestick chart
+description: OHLC candles with gaps left empty.
+---
+
+import { CandlestickChart } from "@kamod-ch/charts/candlestick";
+
+# Candlestick chart
+
+Import `CandlestickChart` from `@kamod-ch/charts/candlestick`. A candle is drawn only when `low <= min(open, close) <= max(open, close) <= high`. Invalid rows stay in the table and are not replaced. Body width uses the smaller neighbor gap and never exceeds `maxBodyWidth` (default 18). Aggregation uses the first open, the highest high, the lowest low, and the last close.
+
+```tsx
+import { CandlestickChart } from "@kamod-ch/charts/candlestick";
+
+const candles = [
+  { time: Date.UTC(2024, 0, 2), open: 10, high: 14, low: 9, close: 12 },
+  { time: Date.UTC(2024, 0, 4), open: 12, high: 15, low: 8, close: 11 },
+];
+
+export function SessionChart() {
+  return <CandlestickChart candles={candles} timeZone="UTC" title="Synthetic session" />;
+}
+```
+
+<CandlestickChart
+  candles={[
+    { time: 0, open: 10, high: 14, low: 9, close: 12 },
+    { time: 86400000, open: 12, high: 15, low: 8, close: 11 },
+  ]}
+  width={640}
+  height={280}
+  timeZone="UTC"
+  title="Synthetic session"
+/>

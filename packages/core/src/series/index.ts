@@ -57,7 +57,13 @@ export {
 } from "./pie-geometry";
 export { ScatterSeries } from "./scatter-series";
 export type { ScatterSeriesProps } from "./scatter-series";
-export { inferGroupedDomain, inferStackedDomain, getStackedValues } from "./stack";
+export {
+  inferGroupedDomain,
+  inferStackedDomain,
+  getStackedValues,
+  getSignedStackValues,
+  signedStackExtent,
+} from "./stack";
 export type { StackedValue, StackSeries } from "./stack";
 export { stackedLayerToCartesianPoints, getStackedSeriesValueAt } from "./stacked-line-points";
 export { StackedAreaSeries } from "./stacked-area-series";

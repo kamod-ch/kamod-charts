@@ -1,0 +1,52 @@
+---
+title: Sankey chart
+description: Directed flow between stable node ids.
+---
+
+import { SankeyChart } from "@kamod-ch/charts/sankey";
+
+# Sankey chart
+
+Import `SankeyChart` from `@kamod-ch/charts/sankey`. Links name a source, a target, and a non-negative weight. Cycles, self-links, unknown ids, and negative weights are reported and are not drawn. A node whose inflow and outflow differ keeps `remainder = inflow - outflow`. No extra link is invented. The layout module is not imported by the line chart entry.
+
+```tsx
+import { SankeyChart } from "@kamod-ch/charts/sankey";
+
+export function FlowChart() {
+  return (
+    <SankeyChart
+      title="Flow"
+      nodes={[
+        { id: "A", label: "A" },
+        { id: "B", label: "B" },
+        { id: "C", label: "C" },
+        { id: "D", label: "D" },
+      ]}
+      links={[
+        { id: "ab", source: "A", target: "B", value: 6 },
+        { id: "ac", source: "A", target: "C", value: 4 },
+        { id: "bd", source: "B", target: "D", value: 6 },
+        { id: "cd", source: "C", target: "D", value: 4 },
+      ]}
+    />
+  );
+}
+```
+
+<SankeyChart
+  title="Flow"
+  width={640}
+  height={280}
+  nodes={[
+    { id: "A", label: "A" },
+    { id: "B", label: "B" },
+    { id: "C", label: "C" },
+    { id: "D", label: "D" },
+  ]}
+  links={[
+    { id: "ab", source: "A", target: "B", value: 6 },
+    { id: "ac", source: "A", target: "C", value: 4 },
+    { id: "bd", source: "B", target: "D", value: 6 },
+    { id: "cd", source: "C", target: "D", value: 4 },
+  ]}
+/>

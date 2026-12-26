@@ -1,0 +1,24 @@
+---
+title: Radar chart
+description: Shared polar scale for several series.
+---
+
+import { RadarChart } from "@kamod-ch/charts/radar";
+
+# Radar chart
+
+Import `RadarChart` from `@kamod-ch/charts/radar`. Every series uses one numeric scale. Values are not normalized per series. Five categories sit 72° apart. A missing measurement breaks the polygon instead of closing across the gap. Fewer than three categories draw points only.
+
+<RadarChart
+  data={[
+    { axis: "Clarity", score: 4 },
+    { axis: "Speed", score: 3 },
+    { axis: "Access", score: 5 },
+    { axis: "Trust", score: 4 },
+  ]}
+  categoryKey="axis"
+  series={[{ id: "quality", label: "Quality", key: "score" }]}
+  width={420}
+  height={420}
+  title="Quality"
+/>

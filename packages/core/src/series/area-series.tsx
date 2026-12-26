@@ -13,6 +13,7 @@ import {
   shouldShowAreaPoints,
 } from "./area-style";
 import { getCartesianPoints, useCartesianScales } from "./cartesian";
+import { applySeriesGeometry } from "./geometry-points";
 import type { RenderPoint } from "./mark-slots";
 import { buildAreaPath, type LineCurve } from "./paths";
 
@@ -39,6 +40,8 @@ export interface AreaSeriesProps<TDatum> {
   seriesLabel?: string;
   renderPoint?: RenderPoint<TDatum>;
   class?: string;
+  geometryIndices?: readonly number[];
+  geometryGapXs?: readonly number[];
 }
 
 export const AreaSeries = <TDatum,>({
@@ -62,6 +65,8 @@ export const AreaSeries = <TDatum,>({
   seriesLabel,
   renderPoint,
   class: className,
+  geometryIndices,
+  geometryGapXs,
 }: AreaSeriesProps<TDatum>) => {
   const { data, xKey: contextXKey, ids } = useChartContext<TDatum>();
   const readValue = useMemo(() => normalizeAccessor(dataKey), [dataKey]);
@@ -77,8 +82,13 @@ export const AreaSeries = <TDatum,>({
   });
   const baselineY = scales.yScale(baseline as never) ?? 0;
   const points = useMemo(
-    () => getCartesianPoints(data, scales.xScale, scales.yScale, resolvedXKey, dataKey),
-    [data, dataKey, resolvedXKey, scales.xScale, scales.yScale],
+    () =>
+      applySeriesGeometry(
+        getCartesianPoints(data, scales.xScale, scales.yScale, resolvedXKey, dataKey),
+        geometryIndices,
+        geometryGapXs,
+      ),
+    [data, dataKey, geometryGapXs, geometryIndices, resolvedXKey, scales.xScale, scales.yScale],
   );
   const keys = uniquifyKeys(points.map((point) => pointKey(seriesId, point.xValue, point.index)));
   const path = useMemo(() => buildAreaPath(points, curve, baselineY), [baselineY, curve, points]);
@@ -105,7 +115,14 @@ export const AreaSeries = <TDatum,>({
   const renderPoints = shouldShowAreaPoints(showPoints, points.length);
 
   return (
-    <g class={className} data-kamod-chart-area-series="" data-kamod-chart-series-id={id}>
+    <g
+      class={className}
+      data-kamod-chart-area-series=""
+      data-kamod-chart-series-id={id}
+      data-kamod-chart-geometry-count={
+        geometryIndices ? points.filter((point) => point.defined).length : undefined
+      }
+    >
       {isAreaGradientFill(fill) ? (
         <defs>
           <AreaGradientDef id={gradientId} color={color} fill={fill} opacity={opacity} />

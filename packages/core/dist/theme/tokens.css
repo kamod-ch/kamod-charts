@@ -13,6 +13,9 @@
   --chart-reference-line: var(--chart-axis);
   --chart-reference-area: color-mix(in oklab, var(--chart-2) 22%, transparent);
   --chart-reference-point: var(--chart-2);
+  --chart-positive: var(--color-emerald-600, #047857);
+  --chart-negative: var(--color-rose-600, #be123c);
+  --chart-neutral: var(--muted);
 }
 
 .dark {

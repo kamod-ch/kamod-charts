@@ -1,7 +1,7 @@
 import { barKey, type ChartAnimate } from "../../animation";
 import { resolveBarGeometryFill } from "../../charts/bar-fill";
-import { type BarGeometry, resolveBarGeometry } from "../../charts/bar-geometry";
-import { BarMarks, type BarMarksProps } from "../../charts/bar-marks";
+import type { BarGeometry } from "../../charts/bar-geometry";
+import { BarMarks, useSharedBarGeometry, type BarMarksProps } from "../../charts/bar-marks";
 import { roundedRectPath } from "../../charts/bar-path";
 import {
   resolveBarValueLabelPresentation,
@@ -46,6 +46,7 @@ const AnimatedBarMarks = <TDatum,>({
   yDomain,
   stacked,
   grouped,
+  stackGroups,
   horizontal,
   radius,
   minBarSize,
@@ -55,23 +56,30 @@ const AnimatedBarMarks = <TDatum,>({
   activeSeriesIndex,
   onBarClick,
   animate,
+  geometry,
+  geometryPlot,
 }: BarMarksProps<TDatum> & { animate?: ChartAnimate }) => {
   const resolved = useResolvedAnimate(animate);
   const suppressed = useMotionSuppressed(resolved);
   const { plotArea } = useChartContext<TDatum>();
-  const bars = resolveBarGeometry({
-    data,
-    series,
-    xKey,
-    yDomain,
-    stacked,
-    grouped,
-    horizontal,
-    minBarSize,
-    maxBarSize,
-    plotWidth: plotArea.width,
-    plotHeight: plotArea.height,
-  });
+  const bars = useSharedBarGeometry(
+    {
+      data,
+      series,
+      xKey,
+      yDomain,
+      stacked,
+      grouped,
+      stackGroups,
+      horizontal,
+      minBarSize,
+      maxBarSize,
+      plotWidth: plotArea.width,
+      plotHeight: plotArea.height,
+    },
+    geometry,
+    geometryPlot,
+  );
   const motionBars: MotionBarMark<TDatum>[] = bars
     .filter((bar) => bar.defined)
     .map((bar) => {

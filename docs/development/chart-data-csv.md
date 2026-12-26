@@ -4,10 +4,27 @@
 
 ## Scope
 
-| `scope`   | Behavior                                                                   |
-| --------- | -------------------------------------------------------------------------- |
-| `all`     | Every row in `data` (default).                                             |
-| `visible` | Rows where `visibleRowFilter(row, index)` is true (e.g. current viewport). |
+| `scope`   | Behavior                                                          |
+| --------- | ----------------------------------------------------------------- |
+| `all`     | Every row that also falls inside `xWindow`, when a window is set. |
+| `visible` | Those rows where `visibleRowFilter(row, sourceIndex)` is true.    |
+| `series`  | The same rows, limited to `selectedSeriesKeys`.                   |
+
+`xWindow.min` and `xWindow.max` are inclusive. A row at 300 is omitted from `[100, 200]`. `order: "x-ascending"` sorts a copy and leaves the input array unchanged. `hiddenSeriesKeys` drops columns after selection. Date cells stay UTC ISO-8601. `timeZone` is written into the optional `#` manifest so the zone of the window is explicit. `null` stays an empty cell. Finite negative numbers stay numeric (`-12`), while formula-like text such as `=HYPERLINK(1)` is prefixed. Downsampling changes only the drawn geometry, never these rows.
+
+```ts
+serializeChartDataCsv({
+  data: rows,
+  scope: "series",
+  includeManifest: true,
+  timeZone: "Europe/Zurich",
+  order: "x-ascending",
+  xWindow: { min: 100, max: 200, readX: (row) => row.x },
+  selectedSeriesKeys: ["x", "cpu"],
+  hiddenSeriesKeys: ["debug"],
+  columns,
+});
+```
 
 ## Columns
 

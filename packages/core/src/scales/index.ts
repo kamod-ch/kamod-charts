@@ -18,6 +18,13 @@ export type {
   ScaleKind,
   TimeDomain,
 } from "./domain";
+export { createLogScale, inferPositiveDomain, isLogDomain } from "./log-scale";
+export {
+  logBaselineMarkMessage,
+  logIncludeZeroMessage,
+  logNonPositiveDomainMessage,
+} from "./log-scale";
+export type { LogChartScale, LogScaleOptions } from "./log-scale";
 export { createLinearScale } from "./linear-scale";
 export type { LinearChartScale, LinearScaleOptions } from "./linear-scale";
 export { createPointScale } from "./point-scale";

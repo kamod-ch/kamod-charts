@@ -223,7 +223,7 @@ describe("motion charts", () => {
     expect(
       renderToString(
         <LineChart
-          data={[]}
+          data={[] as { x: string; y: number }[]}
           xKey="x"
           series={[{ key: "y", id: "y" }]}
           height={180}

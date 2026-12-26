@@ -5,11 +5,8 @@ import type { ChartCartesianScaleKind, ChartInteraction, DataAccessor } from "..
 import { normalizeAccessor, useChartContext } from "../core";
 import { Crosshair, LiveRegion, Tooltip } from "../primitives";
 import type { NumericDomain } from "../scales";
-import {
-  resolveCartesianActivePoint,
-  resolveStackedCartesianActivePoint,
-  type CartesianActivePoint,
-} from "./cartesian-interaction";
+import { projectActiveDatum, type CartesianActivePoint } from "./cartesian-interaction";
+import { createCartesianScales } from "../series/cartesian";
 import { getSeriesId } from "./series-identity";
 import { resolveTooltipOptions } from "./tooltip-options";
 import type { CartesianPointerPlot } from "./use-cartesian-pointer-state";
@@ -39,12 +36,15 @@ type ActiveLayersProps<TDatum> = {
   xScale?: ChartCartesianScaleKind;
   xDomain?: ChartXViewportDomain;
   yDomain: NumericDomain;
+  yScale?: "linear" | "log";
+  logBase?: number;
   tooltip?: boolean | CartesianTooltipOptions<TDatum>;
   defaultMode: CartesianTooltipMode;
   activePoint?: CartesianActivePoint | null;
   pointerPlot?: CartesianPointerPlot | null;
   stacked?: boolean;
   stackSeries?: readonly StackSeries<TDatum>[];
+  stackBounds?: (seriesId: string, index: number) => { start: number; end: number } | null;
   scatterPoint?: ScatterPointContext<TDatum> | null;
   scatterPlotPosition?: { plotX: number; plotY: number } | null;
   format?: ChartFormatOptions;
@@ -115,12 +115,15 @@ const useActiveInteraction = <TDatum,>({
   xScale,
   xDomain,
   yDomain,
+  yScale,
+  logBase,
   activePoint: activePointOverride,
   pointerPlot,
   tooltip,
   defaultMode,
   stacked = false,
   stackSeries = [],
+  stackBounds,
   scatterPoint = null,
   scatterPlotPosition = null,
   format: formatOverride,
@@ -143,6 +146,36 @@ const useActiveInteraction = <TDatum,>({
     () => (stacked && stackSeries.length > 0 ? buildStackLayers(data, stackSeries) : null),
     [data, stacked, stackSeries],
   );
+  const scaleValueKey = stacked ? stackSeries[0]?.value : activeSeries?.key;
+  const activeScales = useMemo(() => {
+    if (scaleValueKey == null || plotArea.width <= 0 || plotArea.height <= 0) {
+      return null;
+    }
+
+    return createCartesianScales({
+      data,
+      xKey,
+      yKey: scaleValueKey,
+      xScale,
+      xDomain,
+      yDomain,
+      yScale,
+      logBase,
+      xRange: [0, plotArea.width],
+      yRange: [plotArea.height, 0],
+    });
+  }, [
+    data,
+    logBase,
+    plotArea.height,
+    plotArea.width,
+    scaleValueKey,
+    xDomain,
+    xKey,
+    xScale,
+    yDomain,
+    yScale,
+  ]);
   const tooltipMode = resolveTooltipOptions(tooltip, defaultMode)?.mode ?? defaultMode;
   const useSmoothPointer = pointerPlot != null && tooltipMode === "axis";
   const activeDatum = activeIndex == null ? undefined : data[activeIndex];
@@ -160,39 +193,28 @@ const useActiveInteraction = <TDatum,>({
             surfaceX: plotArea.x + scatterPlotPosition.plotX,
             surfaceY: plotArea.y + scatterPlotPosition.plotY,
           }
-        : activeIndex == null || !activeSeries
+        : activeIndex == null || !activeSeries || !activeScales || activeDatum == null
           ? null
-          : stacked && stackSeries.length > 0
-            ? resolveStackedCartesianActivePoint({
-                data,
-                index: activeIndex,
-                stackSeries,
-                activeSeriesId: getSeriesId(
-                  activeSeries,
-                  Math.max(visibleSeries.indexOf(activeSeries), 0),
-                ),
-                xKey,
-                xScale,
-                xDomain,
-                yDomain,
-                plotWidth: plotArea.width,
-                plotHeight: plotArea.height,
-                plotOffsetX: plotArea.x,
-                plotOffsetY: plotArea.y,
-              })
-            : resolveCartesianActivePoint({
-                data,
-                index: activeIndex,
-                seriesKey: activeSeries.key,
-                xKey,
-                xScale,
-                xDomain,
-                yDomain,
-                plotWidth: plotArea.width,
-                plotHeight: plotArea.height,
-                plotOffsetX: plotArea.x,
-                plotOffsetY: plotArea.y,
-              });
+          : projectActiveDatum({
+              datum: activeDatum,
+              index: activeIndex,
+              xKey,
+              yValue:
+                stacked && stackLayers
+                  ? (getStackedSeriesValueFromLayers(
+                      stackLayers,
+                      stackSeries,
+                      getSeriesId(activeSeries, Math.max(visibleSeries.indexOf(activeSeries), 0)),
+                      activeIndex,
+                    )?.y1 ?? Number.NaN)
+                  : typeof activeValue === "number"
+                    ? activeValue
+                    : Number.NaN,
+              xScale: activeScales.xScale,
+              yScale: activeScales.yScale,
+              plotOffsetX: plotArea.x,
+              plotOffsetY: plotArea.y,
+            });
 
   const readX = normalizeAccessor(xKey ?? ((_datum: TDatum, index: number) => index));
   const xValue =
@@ -208,14 +230,25 @@ const useActiveInteraction = <TDatum,>({
             stacked && stackLayers
               ? getStackedSeriesValueFromLayers(stackLayers, stackSeries, seriesId, activeIndex)
               : null;
+          const bounds = stackBounds?.(seriesId, activeIndex) ?? null;
 
+          const numeric = typeof raw === "number" && Number.isFinite(raw) ? raw : null;
           return {
             id: seriesId,
             label: entry.label ?? seriesId,
             color: entry.color,
-            value: typeof raw === "number" && Number.isFinite(raw) ? raw : null,
+            value: numeric,
+            displayValue: entry.valueFormat ? entry.valueFormat(numeric) : undefined,
             series: entry,
-            ...(stackPoint ? { stackStart: stackPoint.y0, stackEnd: stackPoint.y1 } : {}),
+            ...(stackPoint
+              ? { stackStart: stackPoint.y0, stackEnd: stackPoint.y1 }
+              : bounds
+                ? {
+                    stackStart: bounds.start,
+                    stackEnd: bounds.end,
+                    announceStackBounds: true,
+                  }
+                : {}),
           };
         })
       : [];
@@ -289,6 +322,15 @@ const resolveScatterTooltipRow = <TDatum,>(
   value: formatScatterSeriesValue(series.value, scatterPoint, numberFormatter),
 });
 
+const localizedSeriesValue = <TDatum,>(
+  series: CartesianTooltipSeriesValue<TDatum>,
+): string | null => {
+  if (series.displayValue === undefined) {
+    return null;
+  }
+  return series.displayValue === "" ? missingValue : series.displayValue;
+};
+
 const resolveFormattedChild = (
   formatted: ComponentChildren | null | undefined,
   fallback: string,
@@ -315,8 +357,11 @@ const DefaultTooltipContent = <TDatum,>({
       {formattedLabel ? <div data-kamod-chart-tooltip-label="">{formattedLabel}</div> : null}
       {rows.map((series) => {
         const row = resolveScatterTooltipRow(series, context.scatterPoint, numberFormatter);
+        const localized = localizedSeriesValue(series);
         const formattedValue = options.formatValue ? (
           resolveFormattedChild(options.formatValue(series.value, context), missingValue)
+        ) : localized != null ? (
+          localized
         ) : AnimatedNumber && context.scatterPoint?.sizeValue == null ? (
           <AnimatedNumber value={series.value} />
         ) : (
@@ -332,6 +377,9 @@ const DefaultTooltipContent = <TDatum,>({
             />
             <span>
               {row.label}: {formattedValue}
+              {series.announceStackBounds && series.stackStart != null && series.stackEnd != null
+                ? ` [${numberFormatter.format(series.stackStart)}–${numberFormatter.format(series.stackEnd)}]`
+                : null}
             </span>
           </div>
         );
@@ -356,9 +404,10 @@ const announceTooltip = <TDatum,>(
   const rowText = rows
     .map((series) => {
       const row = resolveScatterTooltipRow(series, context.scatterPoint, numberFormatter);
+      const localized = localizedSeriesValue(series);
       const formattedValue = options.formatValue
         ? resolveFormattedChild(options.formatValue(series.value, context), missingValue)
-        : row.value;
+        : (localized ?? row.value);
       return `${row.label}: ${toAnnouncementText(formattedValue, row.value)}`;
     })
     .join(", ");

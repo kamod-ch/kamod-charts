@@ -30,6 +30,37 @@ test("resize keeps interactive surface", async ({ page }) => {
   await expect(page.locator("[data-kamod-chart-viewport-interactive]").first()).toBeVisible();
 });
 
+test("vertical touch scrolls and does not keep a pan", async ({ page }) => {
+  await page.goto("/?page=viewport");
+  await page.evaluate(() => {
+    document.body.style.minHeight = "2400px";
+  });
+  const surface = page.locator("[data-kamod-chart-viewport-interactive]").first();
+  const box = await surface.boundingBox();
+  expect(box).not.toBeNull();
+  const session = await page.context().newCDPSession(page);
+  await session.send("Emulation.setTouchEmulationEnabled", {
+    enabled: true,
+    maxTouchPoints: 1,
+  });
+  const x = box!.x + box!.width / 2;
+  const y = box!.y + 48;
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x, y, id: 1 }],
+  });
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [{ x, y: y - 220, id: 1 }],
+  });
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await expect(surface).not.toHaveAttribute("data-kamod-chart-viewport-panning", "");
+});
+
 test("page scroll works without alt modifier", async ({ page }) => {
   await page.goto("/?page=viewport");
   const before = await page.evaluate(() => window.scrollY);

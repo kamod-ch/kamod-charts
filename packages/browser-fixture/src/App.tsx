@@ -1,11 +1,24 @@
 import { BarFixture } from "./BarFixture";
+import { StackFixture } from "./StackFixture";
+import { SpecialFixture } from "./SpecialFixture";
+import { ComposedAxesFixture } from "./ComposedAxesFixture";
+import { ComposedFixture } from "./ComposedFixture";
+import { ProjectionFixture } from "./ProjectionFixture";
+import { ScatterHitFixture } from "./ScatterHitFixture";
+import { ScatterIdentityFixture } from "./ScatterIdentityFixture";
 import { BenchmarkFixture, parseBenchmarkParams } from "./BenchmarkFixture";
 import { SyncFixture } from "./SyncFixture";
 import { ViewportFixture } from "./ViewportFixture";
 import { BrushFixture } from "./BrushFixture";
 import { GeometryFixture } from "./GeometryFixture";
+import { ControlledFixture } from "./ControlledFixture";
 import { StreamingFixture } from "./StreamingFixture";
 import { MonitoringFixture } from "./MonitoringFixture";
+import { LargeSeriesFixture } from "./LargeSeriesFixture";
+import { CanvasProbeFixture } from "./CanvasProbeFixture";
+import { ExportFixture } from "./ExportFixture";
+import { ExtendedChartsFixture } from "./ExtendedChartsFixture";
+import { A11yFixture } from "./A11yFixture";
 
 export const App = () => {
   const params = new URLSearchParams(location.search);
@@ -27,12 +40,64 @@ export const App = () => {
     return <GeometryFixture />;
   }
 
+  if (page === "controlled") {
+    return <ControlledFixture />;
+  }
+
   if (page === "streaming") {
     return <StreamingFixture scripted={params.get("source") === "scripted"} />;
   }
 
   if (page === "monitoring") {
     return <MonitoringFixture />;
+  }
+
+  if (page === "projection") {
+    return <ProjectionFixture />;
+  }
+
+  if (page === "scatter-identity") {
+    return <ScatterIdentityFixture stable={params.get("stable") !== "0"} />;
+  }
+
+  if (page === "scatter-hit") {
+    return <ScatterHitFixture />;
+  }
+
+  if (page === "composed") {
+    return <ComposedFixture />;
+  }
+
+  if (page === "composed-axes") {
+    return <ComposedAxesFixture />;
+  }
+
+  if (page === "stack") {
+    return <StackFixture />;
+  }
+
+  if (page === "special") {
+    return <SpecialFixture />;
+  }
+
+  if (page === "large-series") {
+    return <LargeSeriesFixture />;
+  }
+
+  if (page === "canvas-probe") {
+    return <CanvasProbeFixture />;
+  }
+
+  if (page === "export") {
+    return <ExportFixture />;
+  }
+
+  if (page === "extended") {
+    return <ExtendedChartsFixture />;
+  }
+
+  if (page === "a11y") {
+    return <A11yFixture />;
   }
 
   if (page === "bench") {

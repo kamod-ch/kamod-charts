@@ -27,6 +27,34 @@ export const uniquifyKeys = (keys: readonly string[]): string[] => {
   });
 };
 
+/**
+ * Scatter identity. A finite number or non-empty string is the stable id and
+ * does not include Y. Missing ids keep the x/index/y fallback.
+ * Duplicate ids are disambiguated later by {@link uniquifyKeys}.
+ */
+export const scatterPointKey = (
+  seriesId: string,
+  xValue: string | number | Date | null | undefined,
+  index: number,
+  yValue: number | null | undefined,
+  pointId?: string | number | null,
+): string => {
+  if (typeof pointId === "number" && Number.isFinite(pointId)) {
+    return pointKey(seriesId, pointId, index);
+  }
+
+  if (typeof pointId === "string" && pointId.length > 0) {
+    return pointKey(seriesId, pointId, index);
+  }
+
+  return pointKey(
+    seriesId,
+    xValue,
+    index,
+    typeof yValue === "number" && Number.isFinite(yValue) ? yValue : null,
+  );
+};
+
 export const pointKey = (
   seriesId: string,
   xValue: string | number | Date | null | undefined,

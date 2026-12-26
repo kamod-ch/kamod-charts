@@ -12,6 +12,7 @@ const restoredIds = [
   "bar-carrier-mtd",
   "histogram-latency",
   "monitoring-demo",
+  "composed-recruiting",
 ] as const;
 
 async function openGallery(page: Page) {
@@ -34,9 +35,9 @@ test.describe("docs gallery", () => {
     await openGallery(page);
 
     const cards = page.locator("[data-gallery-id]");
-    await expect(cards).toHaveCount(29);
-    await expect(page.getByText("Showing 29 examples")).toBeVisible();
-    await expect(page.getByText("29 total")).toBeVisible();
+    await expect(cards).toHaveCount(43);
+    await expect(page.getByText("Showing 43 examples")).toBeVisible();
+    await expect(page.getByText("43 total")).toBeVisible();
     await expect(page.getByText("Preview unavailable.")).toHaveCount(0);
 
     for (const id of restoredIds) {
@@ -60,7 +61,7 @@ test.describe("docs gallery", () => {
     await expect(page.getByText(`Showing ${barCount} examples`)).toBeVisible();
 
     await page.getByRole("button", { name: "Reset" }).click();
-    await expect(page.locator("[data-gallery-id]")).toHaveCount(29);
+    await expect(page.locator("[data-gallery-id]")).toHaveCount(43);
 
     await page.getByLabel("Filter examples").fill("zzzz-no-such-chart");
     await expect(page.locator("[data-gallery-empty]")).toBeVisible();
@@ -68,7 +69,7 @@ test.describe("docs gallery", () => {
     await expect(page.getByText("Showing 0 examples")).toBeVisible();
 
     await page.getByRole("button", { name: "Reset" }).click();
-    await expect(page.locator("[data-gallery-id]")).toHaveCount(29);
+    await expect(page.locator("[data-gallery-id]")).toHaveCount(43);
     await expect(page.getByLabel("Filter examples")).toHaveValue("");
   });
 

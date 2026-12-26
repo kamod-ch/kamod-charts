@@ -1,3 +1,4 @@
+import { useMemo } from "preact/hooks";
 import { area } from "d3-shape";
 import { pointKey, uniquifyKeys, type ChartAnimate } from "../../animation";
 import { normalizeAccessor, useChartContext } from "../../core";
@@ -72,7 +73,7 @@ const AnimatedStackedAreaSeries = <TDatum,>({
     yDomain,
   });
   const readX = normalizeAccessor(resolvedXKey ?? ((_datum: TDatum, index: number) => index));
-  const layers = getStackedValues(data, series);
+  const layers = useMemo(() => getStackedValues(data, series), [data, series]);
   const renderPoints = shouldShowAreaPoints(showPoints, data.length);
 
   return (

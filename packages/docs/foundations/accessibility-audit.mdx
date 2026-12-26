@@ -1,0 +1,25 @@
+---
+title: Accessibility audit
+description: What was checked in automation, and which assistive technologies were not run.
+---
+
+# Accessibility audit
+
+Automated coverage lives in `packages/core/tests/a11y-matrix.test.tsx` and `e2e/a11y-keyboard.spec.ts`.
+
+The keyboard check focuses a line chart, moves to the second month with Arrow Right, hides Revenue from the legend, reads February in the adjacent table, and tabs to the following button. The chart description remains "Revenue and cost for three months."
+
+Focus outlines use `--chart-focus-ring`. `prefers-reduced-motion: reduce` shortens chart animation in `tokens.css`. `prefers-contrast: more` thickens strokes. The line chart module does not import `@kamod-ch/motion`. Monitoring does not announce every timer tick.
+
+## Not run
+
+These checks were not performed in this session. Do not treat the library as audited on these tools.
+
+| Tool                                       | Status  |
+| ------------------------------------------ | ------- |
+| NVDA with Firefox                          | not run |
+| VoiceOver with Safari                      | not run |
+| 200% browser zoom on every chart page      | not run |
+| Manual light and dark contrast measurement | not run |
+
+Expected line-chart announcement, once a screen reader is used: the chart name "Monthly series", then the February revenue and cost from the table, then the hidden state of Revenue after the legend button is activated.

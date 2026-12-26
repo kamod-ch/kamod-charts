@@ -1,0 +1,26 @@
+---
+title: Heatmap
+description: Category grid with sequential and diverging color.
+---
+
+import { HeatmapChart } from "@kamod-ch/charts/heatmap";
+
+# Heatmap
+
+Import `HeatmapChart` from `@kamod-ch/charts/heatmap`. Pass `xOrder` and `yOrder` explicitly. Duplicate x/y pairs keep the last value. A missing pair is not the same as a valid zero. The chart has one tab stop; arrow keys move the active cell. The table lists the same cells, including gaps.
+
+<HeatmapChart
+  data={[
+    { day: "Mon", hour: "9", latency: 20 },
+    { day: "Mon", hour: "10", latency: 80 },
+    { day: "Tue", hour: "9", latency: 0 },
+  ]}
+  xKey="hour"
+  yKey="day"
+  valueKey="latency"
+  xOrder={["9", "10", "11"]}
+  yOrder={["Mon", "Tue"]}
+  width={640}
+  height={240}
+  title="API latency"
+/>

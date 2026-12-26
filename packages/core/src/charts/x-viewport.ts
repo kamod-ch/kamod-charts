@@ -106,21 +106,29 @@ export const isXValueWithinDomain = (
   return comparableX >= min && comparableX <= max;
 };
 
+export const visibleSourceIndices = <TDatum>(
+  data: readonly TDatum[],
+  xKey: DataAccessor<TDatum, string | number | Date | null | undefined> | undefined,
+  xScale: ChartCartesianScaleKind | undefined,
+  xDomain: ChartXViewportDomain,
+): number[] => {
+  const indices: number[] = [];
+  for (const [index, datum] of data.entries()) {
+    const comparable = readComparableX(datum, index, xKey, xScale);
+    if (comparable != null && isXValueWithinDomain(comparable, xDomain)) {
+      indices.push(index);
+    }
+  }
+  return indices;
+};
+
 export const filterDataForVisibleYAutoscale = <TDatum>(
   data: readonly TDatum[],
   xKey: DataAccessor<TDatum, string | number | Date | null | undefined> | undefined,
   xScale: ChartCartesianScaleKind | undefined,
   xDomain: ChartXViewportDomain,
-): readonly TDatum[] => {
-  const rows: TDatum[] = [];
-  for (const [index, datum] of data.entries()) {
-    const comparable = readComparableX(datum, index, xKey, xScale);
-    if (comparable != null && isXValueWithinDomain(comparable, xDomain)) {
-      rows.push(datum);
-    }
-  }
-  return rows;
-};
+): readonly TDatum[] =>
+  visibleSourceIndices(data, xKey, xScale, xDomain).map((index) => data[index]!);
 
 export const minXViewportSpan = (xScale?: ChartCartesianScaleKind): number =>
   xScale === "time" ? 1 : Number.EPSILON;
@@ -294,4 +302,39 @@ export const createTrailingTimeWindowDomain = (
   const endMs = end.getTime();
   const startMs = endMs - Math.max(1, windowMs);
   return clampXViewportDomain([new Date(startMs), new Date(endMs)], extents, "time");
+};
+
+/**
+ * Live windows follow the latest extent. A paused window stays put and is only
+ * clamped when history shrinks. Resuming jumps to the current end.
+ */
+export const resolveFollowWindow = ({
+  paused,
+  current,
+  extents,
+  span,
+  xScale,
+}: {
+  paused: boolean;
+  current?: ChartXViewportDomain;
+  extents: ChartXViewportDomain | null;
+  span: number;
+  xScale?: ChartCartesianScaleKind;
+}): ChartXViewportDomain | undefined => {
+  if (!extents) {
+    return current;
+  }
+  if (paused && current) {
+    return clampXViewportDomain(current, extents, xScale);
+  }
+  if (xScale === "time" && extents[1] instanceof Date) {
+    return createTrailingTimeWindowDomain(extents[1], span, extents);
+  }
+  const end = extents[1] as number;
+  const start = extents[0] as number;
+  return clampXViewportDomain(
+    [end - Math.max(span, end - start > 0 ? span : 0), end],
+    extents,
+    xScale,
+  );
 };

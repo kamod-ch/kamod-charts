@@ -1,0 +1,45 @@
+---
+title: Sunburst chart
+description: Rings whose angles match the treemap leaf totals.
+---
+
+import { SunburstChart } from "@kamod-ch/charts/sunburst";
+
+# Sunburst chart
+
+Import `SunburstChart` from `@kamod-ch/charts/sunburst`. It uses the same hierarchy as the treemap. Child angles split the parent arc in input order. Values 1 and 3 of a full root are 90° and 270°. Enter drills in. Backspace or Escape moves up. Labels narrower than 12° stay in the list.
+
+```tsx
+import { SunburstChart } from "@kamod-ch/charts/sunburst";
+
+const nodes = [
+  {
+    id: "disk",
+    label: "Disk",
+    children: [
+      { id: "logs", label: "Logs", value: 1 },
+      { id: "cache", label: "Cache", value: 3 },
+    ],
+  },
+];
+
+export function StorageSunburst() {
+  return <SunburstChart nodes={nodes} title="Storage sunburst" />;
+}
+```
+
+<SunburstChart
+  nodes={[
+    {
+      id: "disk",
+      label: "Disk",
+      children: [
+        { id: "logs", label: "Logs", value: 1 },
+        { id: "cache", label: "Cache", value: 3 },
+      ],
+    },
+  ]}
+  width={360}
+  height={360}
+  title="Storage sunburst"
+/>

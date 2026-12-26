@@ -1,4 +1,8 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "ignorePatterns": ["test-results/**", "kamod-charts-cursor/**"]
+  "ignorePatterns": [
+    "test-results/**",
+    "kamod-charts-cursor/**",
+    "packages/browser-fixture/public/ssr-dashboard.html"
+  ]
 }

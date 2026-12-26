@@ -1,5 +1,6 @@
 import { useMemo } from "preact/hooks";
-import { pointKey, uniquifyKeys, type ChartAnimate } from "../../animation";
+import type { ChartAnimate } from "../../animation";
+import { scatterPointKeys } from "../../charts/scatter-point-key";
 import {
   ACTIVE_SCATTER_STROKE_WIDTH,
   buildScatterSeriesLayout,
@@ -60,6 +61,7 @@ const AnimatedScatterSeries = <TDatum,>({
   pointSize,
   seriesPointRadius,
   sortByRadius,
+  pointIdKey,
   activeIndex = null,
   categoryContext = null,
   class: className,
@@ -81,15 +83,9 @@ const AnimatedScatterSeries = <TDatum,>({
     () => getCartesianPoints(data, scales.xScale, scales.yScale, resolvedXKey, yKey),
     [data, resolvedXKey, scales.xScale, scales.yScale, yKey],
   );
-  const keys = uniquifyKeys(
-    points.map((point) =>
-      pointKey(
-        seriesId,
-        point.xValue,
-        point.index,
-        typeof point.yValue === "number" ? point.yValue : null,
-      ),
-    ),
+  const keys = useMemo(
+    () => scatterPointKeys(points, seriesId, pointIdKey),
+    [pointIdKey, points, seriesId],
   );
   const layouts = useMemo(
     () =>
@@ -98,7 +94,7 @@ const AnimatedScatterSeries = <TDatum,>({
         seriesId,
         keys,
         color,
-        activeIndex,
+        activeIndex: null,
         pointOpacity,
         data,
         sizeKey,
@@ -118,7 +114,6 @@ const AnimatedScatterSeries = <TDatum,>({
       seriesId,
       keys,
       color,
-      activeIndex,
       pointOpacity,
       data,
       sizeKey,
@@ -175,24 +170,27 @@ const AnimatedScatterSeries = <TDatum,>({
       data-kamod-chart-series-id={id}
       data-kamod-chart-motion=""
     >
-      {displayed.map((point) => (
-        <circle
-          key={point.key}
-          cx={point.cx}
-          cy={point.cy}
-          r={renderedScatterRadius(point.baseRadius, point.active)}
-          fill={point.fill}
-          fill-opacity={point.opacity}
-          stroke="var(--chart-tooltip-background)"
-          stroke-width={point.active ? ACTIVE_SCATTER_STROKE_WIDTH : DEFAULT_SCATTER_STROKE_WIDTH}
-          stroke-opacity={point.opacity}
-          data-kamod-chart-key={point.key}
-          data-kamod-chart-base-radius={point.baseRadius}
-          data-kamod-chart-category-id={point.categoryId ?? undefined}
-          data-kamod-chart-phase={point.phase}
-          data-kamod-chart-active={point.active ? "true" : undefined}
-        />
-      ))}
+      {displayed.map((point) => {
+        const active = activeIndex === point.index;
+        return (
+          <circle
+            key={point.key}
+            cx={point.cx}
+            cy={point.cy}
+            r={renderedScatterRadius(point.baseRadius, active)}
+            fill={point.fill}
+            fill-opacity={point.opacity}
+            stroke="var(--chart-tooltip-background)"
+            stroke-width={active ? ACTIVE_SCATTER_STROKE_WIDTH : DEFAULT_SCATTER_STROKE_WIDTH}
+            stroke-opacity={point.opacity}
+            data-kamod-chart-key={point.key}
+            data-kamod-chart-base-radius={point.baseRadius}
+            data-kamod-chart-category-id={point.categoryId ?? undefined}
+            data-kamod-chart-phase={point.phase}
+            data-kamod-chart-active={active ? "true" : undefined}
+          />
+        );
+      })}
     </g>
   );
 };

@@ -91,6 +91,13 @@ export const lineSpecificProps: PropRow[] = [
     description: "Stack series on cumulative y1 geometry. Tooltips still report raw series values.",
   },
   {
+    name: "downsample",
+    type: "boolean | { pointsPerPixel?: number; maxPoints?: number; gapThreshold?: number }",
+    defaultValue: "false",
+    description:
+      "Opt-in min/max geometry from the plot width. Raw rows stay available for tooltips, keyboard, tables, and export.",
+  },
+  {
     name: "curve",
     type: '"linear" | "monotoneX" | "basis" | "step" | "stepBefore" | "stepAfter" | CurveFactory',
     defaultValue: '"linear"',
@@ -214,7 +221,7 @@ export const barSpecificProps: PropRow[] = [
     name: "series",
     type: "readonly BarSeriesConfig<TDatum>[]",
     description:
-      "One or more bar series. BarSeriesConfig extends the cartesian config with fill and per-series valueLabels.",
+      "One or more bar series. BarSeriesConfig extends the cartesian config with fill, per-series valueLabels, and optional stackId.",
   },
   {
     name: "orientation",
@@ -1073,5 +1080,43 @@ export const scatterReferenceSegmentProps: PropRow[] = [
     name: "strokeWidth / strokeDasharray / class / id",
     type: "mixed",
     description: "Forwarded to the SVG segment group and line.",
+  },
+];
+
+export const composedSpecificProps: PropRow[] = [
+  {
+    name: "series",
+    type: 'readonly ({ type: "bar" | "area" | "line" } & series config)[]',
+    description:
+      "Discriminated series. Areas, bars, and lines share one x axis and one inferred y domain. A bar series includes 0 in that domain.",
+  },
+  {
+    name: "series[].barSize",
+    type: "number",
+    description:
+      "Pixel width for a bar series. Required on linear and time axes. On a band axis it caps the bar.",
+  },
+  {
+    name: "referenceLines",
+    type: "CartesianReferenceLine[]",
+    description:
+      "Reference marks drawn after the series and before the focus crosshair. Set yAxisId to use that axis domain.",
+  },
+  {
+    name: "yAxes",
+    type: "ComposedYAxisConfig[]",
+    description:
+      "Optional left and right axes. Each has an id, domain, includeZero, unit, format, and tickFormatter. The left axis is the grid. Omit this prop for one shared y axis.",
+  },
+  {
+    name: "series[].yAxisId",
+    type: "string",
+    description: "Axis id for that series. Omitted series use the left axis.",
+  },
+  {
+    name: "series[].stackId",
+    type: "string",
+    description:
+      "Series with the same stackId, axis, unit, and mark family share positive and negative baselines. A stack cannot cross axes or mix bars with lines.",
   },
 ];

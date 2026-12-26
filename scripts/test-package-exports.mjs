@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { access, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
@@ -137,3 +138,7 @@ for (const symbol of seriesPieTypeExports) {
 }
 
 console.log("package exports ok");
+
+execFileSync(process.execPath, [resolve(root, "scripts/accessor-type-fixture.mjs")], {
+  stdio: "inherit",
+});

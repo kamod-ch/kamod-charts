@@ -1,6 +1,11 @@
 import type { ComponentChildren } from "preact";
 import type { ChartAnimate } from "../animation";
-import type { ChartCartesianScaleKind, DataAccessor } from "../core";
+import type {
+  AccessorFor,
+  ChartCartesianScaleKind,
+  DomainDataAccessor,
+  NumericDataAccessor,
+} from "../core";
 import type { ChartChromeProps, CartesianSurfaceChartProps } from "./chart-chrome-props";
 import type { TooltipPlacement } from "../primitives/tooltip-placement";
 import type {
@@ -20,12 +25,22 @@ import type {
 } from "./use-cartesian-x-viewport-gestures";
 
 export interface CartesianSeriesConfig<TDatum> {
-  key: DataAccessor<TDatum, number | null | undefined>;
+  key: NumericDataAccessor<NoInfer<TDatum>>;
   id?: string;
   label?: string;
   color?: string;
   hidden?: boolean;
   renderPoint?: RenderPoint<TDatum>;
+  /** Localized display for this series. Raw `key` values stay unchanged. */
+  valueFormat?: (value: number | null) => string;
+  /**
+   * Series that share a `stackId`, axis, unit, and compatible geometry use one
+   * positive baseline and one negative baseline. `null` is a gap, not zero.
+   * The chart-level `stacked` flag is the shorthand for a single group.
+   */
+  stackId?: string;
+  /** Explicit unit. A stack cannot mix different units. */
+  unit?: string;
 }
 
 export interface BarDatumContext<TDatum> {
@@ -76,7 +91,9 @@ export interface CartesianReferenceLine<TDatum> {
   color?: string;
   strokeWidth?: number;
   strokeDasharray?: string;
-  yKey?: DataAccessor<TDatum, string | number | Date | null | undefined>;
+  yKey?: DomainDataAccessor<NoInfer<TDatum>>;
+  /** ComposedChart y axis id. Omitted lines use the primary axis. */
+  yAxisId?: string;
 }
 
 export interface CartesianReferenceSegmentPoint {
@@ -94,8 +111,10 @@ export interface CartesianReferenceSegment<TDatum> {
   strokeWidth?: number;
   strokeDasharray?: string;
   class?: string;
-  xKey?: DataAccessor<TDatum, string | number | Date | null | undefined>;
-  yKey?: DataAccessor<TDatum, string | number | Date | null | undefined>;
+  xKey?: DomainDataAccessor<NoInfer<TDatum>>;
+  yKey?: DomainDataAccessor<NoInfer<TDatum>>;
+  /** ComposedChart y axis id. Omitted segments use the primary axis. */
+  yAxisId?: string;
 }
 
 export interface CartesianReferencePoint<TDatum> {
@@ -108,8 +127,10 @@ export interface CartesianReferencePoint<TDatum> {
   shape?: "circle" | "square" | "diamond";
   labelPosition?: "top" | "right" | "bottom" | "left";
   class?: string;
-  xKey?: DataAccessor<TDatum, string | number | Date | null | undefined>;
-  yKey?: DataAccessor<TDatum, string | number | Date | null | undefined>;
+  xKey?: DomainDataAccessor<NoInfer<TDatum>>;
+  yKey?: DomainDataAccessor<NoInfer<TDatum>>;
+  /** ComposedChart y axis id. Omitted points use the primary axis. */
+  yAxisId?: string;
 }
 
 export interface CartesianReferenceArea<TDatum> {
@@ -122,8 +143,10 @@ export interface CartesianReferenceArea<TDatum> {
   fill?: string;
   fillOpacity?: number;
   class?: string;
-  xKey?: DataAccessor<TDatum, string | number | Date | null | undefined>;
-  yKey?: DataAccessor<TDatum, string | number | Date | null | undefined>;
+  xKey?: DomainDataAccessor<NoInfer<TDatum>>;
+  yKey?: DomainDataAccessor<NoInfer<TDatum>>;
+  /** ComposedChart y axis id. Omitted areas use the primary axis. */
+  yAxisId?: string;
 }
 
 export type CartesianTooltipMode = "axis" | "nearest";
@@ -134,9 +157,13 @@ export interface CartesianTooltipSeriesValue<TDatum> {
   label: string;
   color?: string;
   value: number | null;
+  /** Localized text. `value` stays the raw number. */
+  displayValue?: string;
   series: CartesianSeriesConfig<TDatum>;
   stackStart?: number;
   stackEnd?: number;
+  /** When true, the tooltip prints the stack bounds next to the raw value. */
+  announceStackBounds?: boolean;
 }
 
 export interface CartesianTooltipContext<TDatum> {
@@ -180,6 +207,11 @@ export interface ChartFormatOptions {
   number?: Intl.NumberFormatOptions;
 }
 
+export interface CartesianLegendOptions {
+  /** When `false`, legend items render but do not propose visibility changes. */
+  interactive?: boolean;
+}
+
 export interface CartesianActiveSelection {
   activeIndex: number | null;
   activeSeriesId: string | null;
@@ -202,10 +234,12 @@ export interface CartesianXBrushOptions {
 
 export interface CommonCartesianChartProps<TDatum> extends CartesianSurfaceChartProps {
   data: readonly TDatum[];
-  xKey?: DataAccessor<TDatum, string | number | Date | null | undefined>;
+  xKey?: DomainDataAccessor<NoInfer<TDatum>>;
   xScale?: ChartCartesianScaleKind;
   /**
-   * Controlled X viewport for `linear` / `time` scales. Ignored for categorical (`point` / `band`) charts.
+   * Controlled X viewport for `linear` / `time` scales.
+   * On `point` or `band`, the chart warns and does not apply it.
+   * `BarChart` warns and keeps its categorical axis.
    */
   xDomain?: ChartXViewportDomain;
   /** When `xDomain` is set, choose whether Y inference uses all rows or only rows inside the window. Default `data`. */
@@ -228,16 +262,104 @@ export interface CommonCartesianChartProps<TDatum> extends CartesianSurfaceChart
   activeIndex?: number | null;
   /** Fires on user-driven selection changes only. */
   onActiveChange?: (selection: CartesianActiveSelection) => void;
-  /** Controlled hidden series ids (legend toggles). */
+  /** Controlled hidden series ids (legend toggles). `undefined` is internal. */
   hiddenSeriesIds?: readonly string[];
   onHiddenSeriesChange?: (hiddenIds: readonly string[]) => void;
+  /** Legend toggle behavior. Categories on a scatter chart stay separate from series ids. */
+  legend?: CartesianLegendOptions;
   /** Extra SVG content in the foreground plot layer (inside clip when enabled). */
   plotForeground?: ComponentChildren;
+}
+
+export interface ComposedYAxisConfig {
+  /** Stable id referenced by series and y references. */
+  id: string;
+  orientation?: "left" | "right";
+  /** Fixed domain for this axis. Overrides inference. */
+  domain?: readonly [number, number];
+  /**
+   * When true, the inferred domain includes 0.
+   * Defaults to true when a visible bar uses this axis.
+   */
+  includeZero?: boolean;
+  /** `log` accepts positive values only. Defaults to linear. */
+  scale?: "linear" | "log";
+  logBase?: number;
+  /** Appended after the formatted number unless the format style already includes a symbol. */
+  unit?: string;
+  label?: string;
+  format?: ChartFormatOptions;
+  tickFormatter?: (value: number, index: number) => string;
+  /** Explicit tick values. Use this when a formatted value must sit on a tick. */
+  ticks?: readonly number[];
+}
+
+export interface ComposedBarSeriesConfig<TDatum> extends BarSeriesConfig<TDatum> {
+  type: "bar";
+  /** Pixel width. Required when `xScale` is `linear` or `time`. On a band axis it caps the bar. */
+  barSize?: number;
+  yAxisId?: string;
+}
+
+export interface ComposedLineSeriesConfig<TDatum> extends LineSeriesConfig<TDatum> {
+  type: "line";
+  curve?: LineCurve;
+  connectNulls?: boolean;
+  yAxisId?: string;
+}
+
+export interface ComposedAreaSeriesConfig<TDatum> extends LineSeriesConfig<TDatum> {
+  type: "area";
+  curve?: LineCurve;
+  opacity?: number;
+  fill?: AreaFill;
+  baseline?: number;
+  yAxisId?: string;
+}
+
+export type ComposedSeriesConfig<TDatum> =
+  | ComposedBarSeriesConfig<TDatum>
+  | ComposedLineSeriesConfig<TDatum>
+  | ComposedAreaSeriesConfig<TDatum>;
+
+export interface ComposedChartProps<TDatum> extends CommonCartesianChartProps<TDatum> {
+  series: readonly ComposedSeriesConfig<TDatum>[];
+  /**
+   * Left and right y axes. Omit for the single primary axis.
+   * `yDomain` then applies only to that primary axis and conflicts with its `domain`.
+   */
+  yAxes?: readonly ComposedYAxisConfig[];
+  referenceLines?: readonly CartesianReferenceLine<TDatum>[];
+  referenceAreas?: readonly CartesianReferenceArea<TDatum>[];
+  referencePoints?: readonly CartesianReferencePoint<TDatum>[];
+  referenceSegments?: readonly CartesianReferenceSegment<TDatum>[];
+}
+
+export interface SeriesDownsampleConfig {
+  /** Drawable numeric points reserved per pixel of plot width. Default 2. */
+  pointsPerPixel?: number;
+  /** Hard cap applied after the width budget. */
+  maxPoints?: number;
+  /**
+   * Split the path when X increases by more than this between consecutive finite
+   * rows in X order. Never inferred.
+   */
+  gapThreshold?: number;
 }
 
 export interface LineChartProps<TDatum> extends CommonCartesianChartProps<TDatum> {
   series: readonly LineSeriesConfig<TDatum>[];
   stacked?: boolean;
+  /**
+   * Opt-in min/max geometry for wide series. Tables, export, keyboard, and tooltips
+   * keep the original rows. Stacks share one X sample or fall back to every row.
+   */
+  downsample?: boolean | SeriesDownsampleConfig;
+  /** Numeric y scale. `log` plots positive values only. The default remains linear. */
+  yScale?: "linear" | "log";
+  logBase?: number;
+  /** Rejected when `yScale` is `log`. */
+  includeZero?: boolean;
   curve?: LineCurve;
   connectNulls?: boolean;
   strokeWidth?: number;
@@ -253,6 +375,8 @@ export interface LineChartProps<TDatum> extends CommonCartesianChartProps<TDatum
 export interface AreaChartProps<TDatum> extends CommonCartesianChartProps<TDatum> {
   series: readonly CartesianSeriesConfig<TDatum>[];
   stacked?: boolean;
+  /** Same opt-in as {@link LineChartProps.downsample}. */
+  downsample?: boolean | SeriesDownsampleConfig;
   baseline?: number;
   opacity?: number;
   fill?: AreaFill;
@@ -284,8 +408,8 @@ export interface BarChartProps<TDatum> extends CommonCartesianChartProps<TDatum>
 
 export interface PieChartProps<TDatum> extends ChartChromeProps {
   data: readonly TDatum[];
-  valueKey: DataAccessor<TDatum, number | null | undefined>;
-  labelKey?: DataAccessor<TDatum, string | number | Date | null | undefined>;
+  valueKey: NumericDataAccessor<NoInfer<TDatum>>;
+  labelKey?: DomainDataAccessor<NoInfer<TDatum>>;
   innerRadius?: number;
   outerRadius?: number;
   padAngle?: number;
@@ -327,8 +451,8 @@ export type DonutFormatTotal<TDatum> = (
 
 export interface DonutChartProps<TDatum> extends ChartChromeProps {
   data: readonly TDatum[];
-  valueKey: DataAccessor<TDatum, number | null | undefined>;
-  labelKey?: DataAccessor<TDatum, string | number | Date | null | undefined>;
+  valueKey: NumericDataAccessor<NoInfer<TDatum>>;
+  labelKey?: DomainDataAccessor<NoInfer<TDatum>>;
   variant?: DonutVariant;
   innerRadiusRatio?: number;
   outerRadius?: number;
@@ -395,6 +519,8 @@ export interface ScatterCategoryConfig {
 export interface ScatterSeriesConfig<TDatum> extends CartesianSeriesConfig<TDatum> {
   pointRadius?: number | ((datum: TDatum, index: number) => number);
   pointOpacity?: number | ((datum: TDatum, index: number) => number);
+  /** Stable point id. Unique within the series. Overrides the chart `pointIdKey`. */
+  pointIdKey?: AccessorFor<NoInfer<TDatum>, string | number | null | undefined>;
 }
 
 export interface ScatterPointContext<TDatum> {
@@ -421,11 +547,21 @@ export interface ScatterChartProps<TDatum> extends CommonCartesianChartProps<TDa
    */
   pointSize?: number | ((datum: TDatum, index: number) => number);
   pointRadius?: number | ((datum: TDatum, index: number) => number);
-  sizeKey?: DataAccessor<TDatum, number | null | undefined>;
+  sizeKey?: NumericDataAccessor<NoInfer<TDatum>>;
   sizeScale?: ScatterSizeScale;
   sizeDomain?: readonly [number, number];
   pointRadiusRange?: readonly [number, number];
-  categoryKey?: DataAccessor<TDatum, ScatterCategoryValue | null | undefined>;
+  categoryKey?: AccessorFor<NoInfer<TDatum>, ScatterCategoryValue | null | undefined>;
+  /**
+   * Stable id for each point. Y updates keep the SVG node and change its position.
+   * Ids are unique within a series; duplicates get a deterministic `#1`, `#2` suffix.
+   * Omit it to keep the x/index/y key.
+   */
+  pointIdKey?: AccessorFor<NoInfer<TDatum>, string | number | null | undefined>;
+  yScale?: "linear" | "log";
+  logBase?: number;
+  /** Rejected when `yScale` is `log`. */
+  includeZero?: boolean;
   categories?: readonly ScatterCategoryConfig[];
   referenceLines?: readonly CartesianReferenceLine<TDatum>[];
   referenceSegments?: readonly CartesianReferenceSegment<TDatum>[];

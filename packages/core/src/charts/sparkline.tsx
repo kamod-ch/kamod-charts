@@ -1,13 +1,13 @@
 import type { JSX } from "preact";
-import type { ChartCartesianScaleKind, DataAccessor } from "../core";
+import type { ChartCartesianScaleKind, DomainDataAccessor, NumericDataAccessor } from "../core";
 import { LineChart } from "./line-chart";
 import type { ChartXViewportDomain } from "./x-viewport";
 import type { LineCurve } from "../series";
 
 export interface SparklineProps<TDatum> {
   data: readonly TDatum[];
-  valueKey: DataAccessor<TDatum, number | null | undefined>;
-  xKey?: DataAccessor<TDatum, string | number | Date | null | undefined>;
+  valueKey: NumericDataAccessor<NoInfer<TDatum>>;
+  xKey?: DomainDataAccessor<NoInfer<TDatum>>;
   xScale?: ChartCartesianScaleKind;
   xDomain?: ChartXViewportDomain;
   width?: number;

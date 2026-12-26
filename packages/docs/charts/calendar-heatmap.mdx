@@ -1,0 +1,36 @@
+---
+title: Calendar heatmap
+description: One cell per civil day, including leap days and daylight-saving transitions.
+---
+
+import { CalendarHeatmap } from "@kamod-ch/charts/calendar-heatmap";
+
+# Calendar heatmap
+
+Import `CalendarHeatmap` from `@kamod-ch/charts/calendar-heatmap`. Days are civil dates in `timeZone`. The year is not walked by adding 24 hours, so a daylight-saving day appears once. 2024 has 366 days, including 29 February. A day with no events is missing and is drawn differently from an explicit 0. Several events on one day use `sum` or `mean`. Arrow keys move by one day or one week.
+
+```tsx
+import { CalendarHeatmap } from "@kamod-ch/charts/calendar-heatmap";
+
+export function ActivityCalendar() {
+  return (
+    <CalendarHeatmap
+      year={2024}
+      timeZone="Europe/Vienna"
+      weekStartsOn="monday"
+      title="Activity"
+      events={[{ at: "2024-02-29T12:00:00Z", value: 4 }]}
+    />
+  );
+}
+```
+
+<CalendarHeatmap
+  year={2024}
+  timeZone="Europe/Vienna"
+  weekStartsOn="monday"
+  width={720}
+  height={160}
+  title="Activity"
+  events={[{ at: "2024-02-29T12:00:00Z", value: 4 }]}
+/>

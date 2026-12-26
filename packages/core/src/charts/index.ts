@@ -1,7 +1,47 @@
 export { AreaChart } from "./area-chart";
 export { BarChart } from "./bar-chart";
+export {
+  ComposedChart,
+  composedAxisError,
+  composedContinuousBarMessage,
+  composedPointBarMessage,
+} from "./composed-chart";
+export {
+  composedConflictingYDomainMessage,
+  composedDuplicateYAxisMessage,
+  composedMissingDefaultYAxisMessage,
+  composedUnknownYAxisMessage,
+  composedYAxisOrientationMessage,
+} from "./composed-y-axes";
+export {
+  stackAxisMismatchMessage,
+  stackContinuousBarMessage,
+  stackGeometryMismatchMessage,
+  stackUnitMismatchMessage,
+} from "./stack-groups";
+export type { BarStackGroup } from "./stack-groups";
+export { FunnelChart } from "./funnel-chart";
+export { GaugeChart } from "./gauge-chart";
+export { HeatmapChart } from "./heatmap-chart";
+export { TreemapChart } from "./treemap-chart";
+export type { TreemapChartProps } from "./treemap-chart";
+export { WaterfallChart } from "./waterfall-chart";
+export type { WaterfallChartProps } from "./waterfall-chart";
+export { CandlestickChart } from "./candlestick-chart";
+export type { CandlestickChartProps } from "./candlestick-chart";
+export { SankeyChart } from "./sankey-chart";
+export type { SankeyChartProps } from "./sankey-chart";
+export { SunburstChart } from "./sunburst-chart";
+export type { SunburstChartProps } from "./sunburst-chart";
+export { BoxPlotChart } from "./box-plot-chart";
+export type { BoxPlotChartProps, BoxPlotInput } from "./box-plot-chart";
+export { CalendarHeatmap } from "./calendar-heatmap-chart";
+export type { CalendarHeatmapProps } from "./calendar-heatmap-chart";
 export { LineChart } from "./line-chart";
-export { LineChartWithXBrush } from "./line-chart-with-x-brush";
+export { RadarChart } from "./radar-chart";
+export { RadialBarChart } from "./radial-bar-chart";
+export { AreaChartWithXBrush, LineChartWithXBrush } from "./line-chart-with-x-brush";
+export type { AreaChartWithXBrushProps } from "./line-chart-with-x-brush";
 export { Sparkline } from "./sparkline";
 export type { SparklineProps } from "./sparkline";
 export { PieChart } from "./pie-chart";
@@ -10,6 +50,7 @@ export { ScatterChart } from "./scatter-chart";
 export {
   clampXViewportDomain,
   createTrailingTimeWindowDomain,
+  resolveFollowWindow,
   inferContinuousXDomainFromData,
   isContinuousCartesianXScale,
   normalizeChartXDomain,
@@ -38,7 +79,14 @@ export type {
   CartesianReferenceSegment,
   CartesianReferenceSegmentPoint,
   CartesianActiveSelection,
+  CartesianLegendOptions,
   CartesianSeriesConfig,
+  ComposedAreaSeriesConfig,
+  ComposedBarSeriesConfig,
+  ComposedChartProps,
+  ComposedLineSeriesConfig,
+  ComposedSeriesConfig,
+  ComposedYAxisConfig,
   CartesianXBrushOptions,
   ChartFormatOptions,
   CartesianTooltipContext,

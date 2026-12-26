@@ -1,5 +1,5 @@
 export { interpolateValue } from "./interpolate";
-export { barKey, domainKey, pointKey, sliceKey, uniquifyKeys } from "./keys";
+export { barKey, domainKey, pointKey, scatterPointKey, sliceKey, uniquifyKeys } from "./keys";
 export { prefersReducedMotion, useReducedMotion } from "./reduced-motion";
 export { defaultChartAnimate, resolveChartAnimate } from "./resolve";
 export { shouldAnimate } from "./transition";

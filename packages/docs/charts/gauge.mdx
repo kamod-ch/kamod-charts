@@ -1,0 +1,12 @@
+---
+title: Gauge
+description: One value on an arc, with a text status.
+---
+
+import { GaugeChart } from "@kamod-ch/charts/gauge";
+
+# Gauge
+
+Import `GaugeChart` from `@kamod-ch/charts/gauge`. It draws one value on the same arc math as radial bars. 75 on a range of 50 to 100 sits on the midpoint. Out-of-range values are clipped on the arc and still shown as text. A passive gauge is not a tab stop. Valid values use meter semantics once.
+
+<GaugeChart value={75} min={50} max={100} unit="%" label="Syncding" status="in range" />

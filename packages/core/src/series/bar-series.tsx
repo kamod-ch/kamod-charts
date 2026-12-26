@@ -1,6 +1,7 @@
 import { useMemo } from "preact/hooks";
 import { barKey } from "../animation/keys";
 import { resolveBarFill } from "../charts/bar-fill";
+import { toCategoryKey } from "../charts/cartesian-projection";
 import { resolveMaxBarCategorySize } from "../charts/bar-geometry";
 import { roundedRectPath } from "../charts/bar-path";
 import { normalizeAccessor, useChartContext, type DataAccessor } from "../core";
@@ -26,17 +27,6 @@ export interface BarSeriesProps<TDatum> {
   class?: string;
   onBarClick?: (datum: TDatum, index: number, value: number) => void;
 }
-
-const valueToCategory = (
-  value: string | number | Date | null | undefined,
-  index: number,
-): string => {
-  if (value == null) {
-    return String(index);
-  }
-
-  return value instanceof Date ? value.toISOString() : String(value);
-};
 
 export const BarSeries = <TDatum,>({
   dataKey,
@@ -64,8 +54,6 @@ export const BarSeries = <TDatum,>({
   const categoryScale = createBandScale({
     domain,
     range: horizontal ? [0, plotArea.height] : [0, plotArea.width],
-    paddingInner: 0.2,
-    paddingOuter: 0.1,
   });
   const valueScale = createLinearScale({
     domain: valueDomain,
@@ -82,7 +70,7 @@ export const BarSeries = <TDatum,>({
           return null;
         }
 
-        const category = valueToCategory(readX(datum, index), index);
+        const category = toCategoryKey(readX(datum, index), index);
         const categoryPosition = categoryScale(category);
         if (categoryPosition == null) {
           return null;
@@ -98,7 +86,7 @@ export const BarSeries = <TDatum,>({
         const height = horizontal ? barCategorySize : Math.max(Math.abs(scaled - zero), minBarSize);
         const key = barKey(seriesId, category);
         const barFill = resolveBarFill(
-          { key: dataKey, id, color, fill },
+          { color, fill },
           {
             datum,
             index,

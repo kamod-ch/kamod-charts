@@ -234,6 +234,30 @@ describe("tooltip placement", () => {
     }
   });
 
+  it("keeps the tooltip inside the boundary after the container shrinks", () => {
+    const shared = {
+      anchorY: 40,
+      tooltipWidth: 120,
+      tooltipHeight: 48,
+    };
+    const wide = calculateTooltipPlacement({
+      ...shared,
+      anchorX: 500,
+      boundaryWidth: 640,
+      boundaryHeight: 320,
+    });
+    const narrow = calculateTooltipPlacement({
+      ...shared,
+      anchorX: 250,
+      boundaryWidth: 320,
+      boundaryHeight: 200,
+    });
+    expect(wide.left + shared.tooltipWidth).toBeLessThanOrEqual(632);
+    expect(narrow.left).toBeGreaterThanOrEqual(8);
+    expect(narrow.left + shared.tooltipWidth).toBeLessThanOrEqual(312);
+    expect(narrow.top + shared.tooltipHeight).toBeLessThanOrEqual(192);
+  });
+
   it("clamps a tooltip that is larger than the boundary", () => {
     const result = calculateTooltipPlacement({
       anchorX: 160,

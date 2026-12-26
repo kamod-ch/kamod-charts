@@ -1,20 +1,34 @@
 export { ChartDescriptionInput, DataTable, DataTableColumn, DataTableProps, buildChartDescription } from './accessibility/index.js';
-export { TransitionOptions, barKey, defaultChartAnimate, domainKey, interpolateValue, pointKey, prefersReducedMotion, resolveChartAnimate, shouldAnimate, sliceKey, uniquifyKeys, useReducedMotion } from './animation/index.js';
+export { TransitionOptions, barKey, defaultChartAnimate, domainKey, interpolateValue, pointKey, prefersReducedMotion, resolveChartAnimate, scatterPointKey, shouldAnimate, sliceKey, uniquifyKeys, useReducedMotion } from './animation/index.js';
 export { C as ChartAnimate, a as ChartAnimateOptions, b as ChartMotionEasing, c as ChartMotionPreset, d as ChartReducedMotionPolicy, R as ResolvedChartAnimate } from './types-vhy5Wa3f.js';
 export { AxisScaleOptions, TickFormatOptions, TickFormatter, TickValue, XAxis, XAxisProps, YAxis, YAxisProps, formatTick, inferNumericTickFormatSpecifier, useAxisScale } from './axes/index.js';
-export { A as AxisScale, a as AxisTick, b as AxisTickValue, g as getScalePosition, c as getTicks } from './ticks-BOjDQK87.js';
+export { A as AxisScale, a as AxisTick, b as AxisTickValue, g as getScalePosition, c as getTicks } from './ticks-B5GwWezP.js';
 export { P as PreparedAxisTick, T as TickCollisionOptions, a as TickCollisionStrategy, e as estimateTickLabelWidth, p as prepareAxisTicks, t as truncateTickLabel } from './tick-collision-BnKxhH61.js';
 export { AreaChart } from './charts/area-chart.js';
 export { BarChart } from './charts/bar-chart.js';
+export { ComposedChart, composedAxisError, composedContinuousBarMessage, composedPointBarMessage } from './charts/composed-chart.js';
+export { B as BarStackGroup, s as stackAxisMismatchMessage, a as stackContinuousBarMessage, b as stackGeometryMismatchMessage, c as stackUnitMismatchMessage } from './stack-groups-CM2U3jpm.js';
+export { FunnelChart } from './charts/funnel-chart.js';
+export { GaugeChart } from './charts/gauge-chart.js';
+export { HeatmapChart } from './charts/heatmap-chart.js';
+export { TreemapChart, TreemapChartProps } from './charts/treemap-chart.js';
+export { WaterfallChart, WaterfallChartProps } from './charts/waterfall-chart.js';
+export { CandlestickChart, CandlestickChartProps } from './charts/candlestick-chart.js';
+export { SankeyChart, SankeyChartProps } from './charts/sankey-chart.js';
+export { SunburstChart, SunburstChartProps } from './charts/sunburst-chart.js';
+export { BoxPlotChart, BoxPlotChartProps, BoxPlotInput } from './charts/box-plot-chart.js';
+export { CalendarHeatmap, CalendarHeatmapProps } from './charts/calendar-heatmap-chart.js';
 export { LineChart } from './charts/line-chart.js';
+export { RadarChart } from './charts/radar-chart.js';
+export { RadialBarChart } from './charts/radial-bar-chart.js';
 import * as preact from 'preact';
 import { JSX, ComponentChildren } from 'preact';
-import { L as LineChartProps, C as CartesianXBrushOptions, f as LineCurve, g as CartesianActiveSelection, X as XViewportChangeReason, h as ChartFormatOptions } from './types-3s-x-606.js';
-export { A as AreaChartProps, i as AreaFill, j as AreaGradientDirection, k as AreaGradientFill, B as BarChartProps, l as BarDatumContext, m as BarFill, n as BarRenderContext, o as BarSeriesConfig, p as BarValueLabelContext, q as BarValueLabelOptions, r as CartesianReferenceArea, s as CartesianReferenceLine, t as CartesianReferencePoint, u as CartesianReferenceSegment, v as CartesianReferenceSegmentPoint, w as CartesianSeriesConfig, x as CartesianTooltipContext, y as CartesianTooltipMode, z as CartesianTooltipOptions, E as CartesianTooltipSeriesValue, F as CircularVariant, G as DEFAULT_INNER_RADIUS_RATIO, H as DEFAULT_PIE_ACTIVE_OFFSET, b as DonutCenterContent, c as DonutCenterContext, D as DonutChartProps, d as DonutFormatTotal, a as DonutVariant, I as FULL_PIE_END_ANGLE, J as FULL_PIE_START_ANGLE, K as HALF_PIE_CENTER_Y_RATIO, M as HALF_PIE_END_ANGLE, N as HALF_PIE_START_ANGLE, O as LineSeriesConfig, Q as MAX_INNER_RADIUS_RATIO, e as PieChartProps, R as PieDatum, T as PieLabelCollision, U as PieLabelLineOptions, V as PieLabelOptions, P as PieLabels, W as PieLayoutLabelOptions, Y as PieLayoutPlotArea, Z as PieLegendOptions, _ as PieRose, $ as PieRoseOptions, a0 as PieSliceContext, a1 as PieSortComparator, a2 as PieTooltipOptions, a3 as PointRenderContext, a4 as RenderBar, a5 as RenderPoint, a6 as ResolvePieLayoutOptions, a7 as ResolvedPieLayout, a8 as ScatterCategoryConfig, a9 as ScatterCategoryValue, S as ScatterChartProps, aa as ScatterPointContext, ab as ScatterSeriesConfig, ac as ScatterSizeScale, ad as computeOutsideLabelGeometry, ae as computeOutsideLabelGutter, af as computeRoseOuterRadius, ag as layoutPieLabels, ah as normalizePieData, ai as normalizePieValue, aj as normalizeRoseScale, ak as resolveNextActiveIndexAfterHide, al as resolvePieLabelOptions, am as resolvePieLayout, an as resolvePieOuterRadius, ao as resolvePieRoseOptions, ap as resolveRoseMinRadius } from './types-3s-x-606.js';
-import { D as DataAccessor, C as ChartCartesianScaleKind } from './types-B5951TWW.js';
-export { a as ChartAccessibilityOptions, b as ChartClippingOptions, c as ChartContextValue, d as ChartDefsSlotOptions, e as ChartDimensionsInput, f as ChartInteraction, g as ChartMargin, h as ChartNullableValue, i as ChartOrientation, j as ChartPlotLayers, k as ChartPrimitiveValue, l as ChartRect, m as ChartRootProps, n as ChartSeries, o as ChartSize, p as ChartSurfaceSvgOptions, q as ChartSvgProps, r as DomainDataAccessor, N as NumericDataAccessor } from './types-B5951TWW.js';
-import { C as ChartXViewportDomain } from './x-viewport-DnjNKMMu.js';
-export { a as CartesianYAutoscale, R as ResolvedTooltipPlacement, T as TooltipPlacement, b as TooltipPlacementInput, c as TooltipPlacementResult, d as calculateTooltipPlacement, e as clampTooltipPosition, f as clampXViewportDomain, g as createTrailingTimeWindowDomain, i as inferContinuousXDomainFromData, h as intersectContinuousXDomains, j as isContinuousCartesianXScale, n as normalizeChartXDomain, p as panXViewportDomain, r as resolveControlledChartXDomain, k as resolveSynchronizedXExtents, u as unionContinuousXDomains, v as viewBoxToContainerPixels, z as zoomXViewportDomain } from './x-viewport-DnjNKMMu.js';
+import { A as AreaChartProps, g as CartesianXBrushOptions, L as LineChartProps, h as LineCurve, i as CartesianActiveSelection, X as XViewportChangeReason, j as ChartFormatOptions } from './types-Dp1ibfR5.js';
+export { k as AreaFill, l as AreaGradientDirection, m as AreaGradientFill, B as BarChartProps, n as BarDatumContext, o as BarFill, p as BarRenderContext, q as BarSeriesConfig, r as BarValueLabelContext, s as BarValueLabelOptions, t as CartesianLegendOptions, u as CartesianReferenceArea, v as CartesianReferenceLine, w as CartesianReferencePoint, x as CartesianReferenceSegment, y as CartesianReferenceSegmentPoint, z as CartesianSeriesConfig, E as CartesianTooltipContext, F as CartesianTooltipMode, G as CartesianTooltipOptions, H as CartesianTooltipSeriesValue, I as CircularVariant, J as ComposedAreaSeriesConfig, K as ComposedBarSeriesConfig, C as ComposedChartProps, M as ComposedLineSeriesConfig, a as ComposedSeriesConfig, N as ComposedYAxisConfig, O as DEFAULT_INNER_RADIUS_RATIO, Q as DEFAULT_PIE_ACTIVE_OFFSET, c as DonutCenterContent, d as DonutCenterContext, D as DonutChartProps, e as DonutFormatTotal, b as DonutVariant, R as FULL_PIE_END_ANGLE, T as FULL_PIE_START_ANGLE, U as HALF_PIE_CENTER_Y_RATIO, V as HALF_PIE_END_ANGLE, W as HALF_PIE_START_ANGLE, Y as LineSeriesConfig, Z as MAX_INNER_RADIUS_RATIO, f as PieChartProps, _ as PieDatum, $ as PieLabelCollision, a0 as PieLabelLineOptions, a1 as PieLabelOptions, P as PieLabels, a2 as PieLayoutLabelOptions, a3 as PieLayoutPlotArea, a4 as PieLegendOptions, a5 as PieRose, a6 as PieRoseOptions, a7 as PieSliceContext, a8 as PieSortComparator, a9 as PieTooltipOptions, aa as PointRenderContext, ab as RenderBar, ac as RenderPoint, ad as ResolvePieLayoutOptions, ae as ResolvedPieLayout, af as ScatterCategoryConfig, ag as ScatterCategoryValue, S as ScatterChartProps, ah as ScatterPointContext, ai as ScatterSeriesConfig, aj as ScatterSizeScale, ak as computeOutsideLabelGeometry, al as computeOutsideLabelGutter, am as computeRoseOuterRadius, an as layoutPieLabels, ao as normalizePieData, ap as normalizePieValue, aq as normalizeRoseScale, ar as resolveNextActiveIndexAfterHide, as as resolvePieLabelOptions, at as resolvePieLayout, au as resolvePieOuterRadius, av as resolvePieRoseOptions, aw as resolveRoseMinRadius } from './types-Dp1ibfR5.js';
+import { N as NumericDataAccessor, a as DomainDataAccessor, C as ChartCartesianScaleKind, D as DataAccessor } from './types-BCX9PHx4.js';
+export { A as AccessorFor, b as ChartAccessibilityOptions, c as ChartClippingOptions, d as ChartContextValue, e as ChartDefsSlotOptions, f as ChartDimensionsInput, g as ChartInteraction, h as ChartMargin, i as ChartNullableValue, j as ChartOrientation, k as ChartPlotLayers, l as ChartPrimitiveValue, m as ChartRect, n as ChartRootProps, o as ChartSeries, p as ChartSize, q as ChartSurfaceSvgOptions, r as ChartSvgProps, K as KeysAssignableTo } from './types-BCX9PHx4.js';
+import { C as ChartXViewportDomain } from './x-viewport-mePy9Sfl.js';
+export { a as CartesianYAutoscale, R as ResolvedTooltipPlacement, T as TooltipPlacement, b as TooltipPlacementInput, c as TooltipPlacementResult, d as calculateTooltipPlacement, e as clampTooltipPosition, f as clampXViewportDomain, g as createTrailingTimeWindowDomain, i as inferContinuousXDomainFromData, h as intersectContinuousXDomains, j as isContinuousCartesianXScale, n as normalizeChartXDomain, p as panXViewportDomain, r as resolveControlledChartXDomain, k as resolveFollowWindow, l as resolveSynchronizedXExtents, u as unionContinuousXDomains, v as viewBoxToContainerPixels, z as zoomXViewportDomain } from './x-viewport-mePy9Sfl.js';
 export { PieChart } from './charts/pie-chart.js';
 export { DonutChart } from './charts/donut-chart.js';
 export { ScatterChart } from './charts/scatter-chart.js';
@@ -23,21 +37,33 @@ export { CartesianHitResult, ChartPointerClientEvent, ChartPointerPosition, Keyb
 export { DownsampleOptions, MinMaxDownsampleOptions, MinMaxDownsamplePoint, SegmentedMinMaxDownsampleOptions, SegmentedMinMaxDownsampleResult, SegmentedMinMaxDownsampleSegment, bisectDate, downsampleByStride, downsampleMinMax, downsampleMinMaxSegmented, getLargeDatasetWarning, shouldReduceMarkers } from './performance/index.js';
 export { CartesianXBrush, CartesianXBrushChangeReason, CartesianXBrushProps, Crosshair, CrosshairProps, Grid, GridProps, Legend, LegendItem, LegendProps, LiveRegion, LiveRegionProps, ReferenceArea, ReferenceAreaProps, ReferenceLine, ReferenceLineProps, ReferencePoint, ReferencePointLabelPosition, ReferencePointProps, ReferencePointShape, ReferenceSegment, ReferenceSegmentEndpoint, ReferenceSegmentLabelPosition, ReferenceSegmentProps, Tooltip, TooltipProps } from './primitives/index.js';
 export { BandChartScale, BandScaleOptions, LinearChartScale, LinearScaleOptions, PointChartScale, PointScaleOptions, TimeChartScale, TimeScaleOptions, createBandScale, createLinearScale, createPointScale, createTimeScale } from './scales/index.js';
-export { C as CategoricalDomain, a as ContinuousDomain, b as ContinuousDomainOptions, c as ContinuousDomainValue, D as DomainPadding, N as NumericDomain, S as ScaleKind, T as TimeDomain, e as ensureNumericDomain, i as includeZero, d as inferCategoricalDomain, f as inferNumericDomain, g as inferTimeDomain, t as toNumber } from './domain-BWwIEiBj.js';
-export { C as CartesianPoint, a as CartesianScaleOptions, i as inferCombinedNumericDomain } from './cartesian-LEaq0pDo.js';
-export { A as AreaSeries, a as AreaSeriesProps, B as BarSeries, b as BarSeriesProps, L as LineSeries, c as LineSeriesProps, P as PieSeries, d as PieSeriesProps, S as ScatterSeries, e as ScatterSeriesProps, f as StackSeries, g as StackedAreaSeries, h as StackedAreaSeriesProps, i as StackedLineSeries, j as StackedLineSeriesEntry, k as StackedLineSeriesProps, l as StackedValue, m as getStackedValues, n as inferGroupedDomain, o as inferStackedDomain } from './stacked-line-series-DWMW_nRo.js';
+export { C as CategoricalDomain, a as ContinuousDomain, b as ContinuousDomainOptions, c as ContinuousDomainValue, D as DomainPadding, N as NumericDomain, S as ScaleKind, T as TimeDomain, e as ensureNumericDomain, i as includeZero, d as inferCategoricalDomain, f as inferNumericDomain, g as inferTimeDomain, t as toNumber } from './domain-DRh9lbdv.js';
+export { L as LogChartScale, a as LogScaleOptions, c as createLogScale, i as inferPositiveDomain, b as isLogDomain, l as logBaselineMarkMessage, d as logIncludeZeroMessage, e as logNonPositiveDomainMessage } from './log-scale-CzlObBRy.js';
+export { C as CartesianPoint, a as CartesianScaleOptions, i as inferCombinedNumericDomain } from './cartesian-uPkFDGqr.js';
+export { A as AreaSeries, a as AreaSeriesProps, B as BarSeries, b as BarSeriesProps, L as LineSeries, c as LineSeriesProps, P as PieSeries, d as PieSeriesProps, S as ScatterSeries, e as ScatterSeriesProps, f as StackSeries, g as StackedAreaSeries, h as StackedAreaSeriesProps, i as StackedLineSeries, j as StackedLineSeriesEntry, k as StackedLineSeriesProps, l as StackedValue, m as getSignedStackValues, n as getStackedValues, o as inferGroupedDomain, p as inferStackedDomain, s as signedStackExtent } from './stacked-line-series-1FYLUM5c.js';
 export { getStackedSeriesValueAt, stackedLayerToCartesianPoints } from './series/index.js';
 import 'd3-scale';
+import './hierarchy-DNsWQ8xf.js';
+
+declare const composedDuplicateYAxisMessage = "[kamod-charts] ComposedChart yAxes ids must be unique.";
+declare const composedYAxisOrientationMessage = "[kamod-charts] ComposedChart supports one left y axis and one right y axis.";
+declare const composedMissingDefaultYAxisMessage = "[kamod-charts] ComposedChart needs a left y axis when a series or reference omits yAxisId.";
+declare const composedConflictingYDomainMessage = "[kamod-charts] ComposedChart yDomain conflicts with the primary y axis domain. Set the domain on that axis.";
+declare const composedUnknownYAxisMessage: (id: string) => string;
 
 type LineChartWithXBrushProps<TDatum> = LineChartProps<TDatum> & {
     xBrush: boolean | CartesianXBrushOptions;
 };
-declare const LineChartWithXBrush: <TDatum>({ xBrush, xDomain: xDomainProp, onXViewportChange, data, xKey, xScale, series, width, initialWidth, responsive, ...rest }: LineChartWithXBrushProps<TDatum>) => preact.JSX.Element;
+declare const LineChartWithXBrush: <TDatum>(props: LineChartWithXBrushProps<TDatum>) => preact.JSX.Element;
+type AreaChartWithXBrushProps<TDatum> = AreaChartProps<TDatum> & {
+    xBrush: boolean | CartesianXBrushOptions;
+};
+declare const AreaChartWithXBrush: <TDatum>(props: AreaChartWithXBrushProps<TDatum>) => preact.JSX.Element;
 
 interface SparklineProps<TDatum> {
     data: readonly TDatum[];
-    valueKey: DataAccessor<TDatum, number | null | undefined>;
-    xKey?: DataAccessor<TDatum, string | number | Date | null | undefined>;
+    valueKey: NumericDataAccessor<NoInfer<TDatum>>;
+    xKey?: DomainDataAccessor<NoInfer<TDatum>>;
     xScale?: ChartCartesianScaleKind;
     xDomain?: ChartXViewportDomain;
     width?: number;
@@ -258,5 +284,5 @@ declare const histogramBinsToBarData: (result: HistogramBinsResult) => Array<{
     right: number;
 }>;
 
-export { CartesianActiveSelection, CartesianXBrushOptions, ChartCartesianScaleKind, ChartFormatOptions, ChartFormatProvider, ChartXViewportDomain, DataAccessor, LineChartProps, LineChartWithXBrush, LineCurve, Sparkline, TimeSeriesBuffer, XViewportChangeReason, computeHistogramBins, createChartDateFormatter, createChartNumberFormatter, findNearestDatumIndexByX, formatHistogramBinInterval, histogramBinsToBarData, useChartFormat, useSynchronizedCartesianSelection, useSynchronizedCartesianXDomain, useTimeSeriesBuffer };
-export type { ComputeHistogramBinsOptions, HistogramBin, HistogramBinsResult, SparklineProps, TimeSeriesAppendStats, TimeSeriesBufferMode, TimeSeriesBufferOptions, TimeSeriesBufferView, TimeSeriesDuplicatePolicy, TimeSeriesOutOfOrderPolicy, TimeSeriesTrailingView, TimeSeriesVisualScheduler, UseTimeSeriesBufferOptions, UseTimeSeriesBufferResult };
+export { AreaChartProps, AreaChartWithXBrush, CartesianActiveSelection, CartesianXBrushOptions, ChartCartesianScaleKind, ChartFormatOptions, ChartFormatProvider, ChartXViewportDomain, DataAccessor, DomainDataAccessor, LineChartProps, LineChartWithXBrush, LineCurve, NumericDataAccessor, Sparkline, TimeSeriesBuffer, XViewportChangeReason, composedConflictingYDomainMessage, composedDuplicateYAxisMessage, composedMissingDefaultYAxisMessage, composedUnknownYAxisMessage, composedYAxisOrientationMessage, computeHistogramBins, createChartDateFormatter, createChartNumberFormatter, findNearestDatumIndexByX, formatHistogramBinInterval, histogramBinsToBarData, useChartFormat, useSynchronizedCartesianSelection, useSynchronizedCartesianXDomain, useTimeSeriesBuffer };
+export type { AreaChartWithXBrushProps, ComputeHistogramBinsOptions, HistogramBin, HistogramBinsResult, SparklineProps, TimeSeriesAppendStats, TimeSeriesBufferMode, TimeSeriesBufferOptions, TimeSeriesBufferView, TimeSeriesDuplicatePolicy, TimeSeriesOutOfOrderPolicy, TimeSeriesTrailingView, TimeSeriesVisualScheduler, UseTimeSeriesBufferOptions, UseTimeSeriesBufferResult };

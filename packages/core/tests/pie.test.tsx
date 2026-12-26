@@ -171,7 +171,13 @@ describe("PieChart", () => {
       />,
     );
     const empty = renderToString(
-      <PieChart data={[]} valueKey="value" labelKey="name" width={320} height={320} />,
+      <PieChart
+        data={[] as { name: string; value: number }[]}
+        valueKey="value"
+        labelKey="name"
+        width={320}
+        height={320}
+      />,
     );
 
     expect(noPositive).toContain("No positive values");

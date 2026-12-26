@@ -20,10 +20,13 @@ export interface YAxisProps<TDatum> extends TickCollisionOptions {
   padding?: number | DomainPadding;
   nice?: boolean | number;
   tickCount?: number;
+  tickValues?: readonly (string | number | Date)[];
   tickFormatter?: TickFormatter;
   formatSpecifier?: string;
   label?: string;
   class?: string;
+  id?: string;
+  orientation?: "left" | "right";
 }
 
 export const YAxis = <TDatum,>({
@@ -33,6 +36,7 @@ export const YAxis = <TDatum,>({
   padding,
   nice,
   tickCount = 5,
+  tickValues,
   tickFormatter,
   formatSpecifier,
   label,
@@ -40,6 +44,8 @@ export const YAxis = <TDatum,>({
   maxTickLabelLength,
   maxTickLabelWidth,
   class: className,
+  id,
+  orientation = "left",
 }: YAxisProps<TDatum>) => {
   const { plotArea } = useChartContext<TDatum>();
   const axisScale = useAxisScale<TDatum>({
@@ -51,7 +57,7 @@ export const YAxis = <TDatum,>({
     tickCount,
     orientation: "y",
   });
-  const ticks = getTicks(axisScale, tickCount);
+  const ticks = tickValues ?? getTicks(axisScale, tickCount);
   const resolvedFormatSpecifier = useMemo(() => {
     if (formatSpecifier || tickFormatter) {
       return formatSpecifier;
@@ -82,7 +88,7 @@ export const YAxis = <TDatum,>({
       formatter: tickFormatter,
       formatSpecifier: resolvedFormatSpecifier,
     });
-    return [{ position, labelText, index }];
+    return [{ position, labelText, index, value: tick }];
   });
   const prepared = prepareAxisTicks(
     formattedTicks.map((entry) => ({ position: entry.position, labelText: entry.labelText })),
@@ -94,25 +100,34 @@ export const YAxis = <TDatum,>({
     },
   );
 
+  const right = orientation === "right";
   return (
-    <g class={className} data-kamod-chart-y-axis="">
+    <g
+      class={className}
+      data-kamod-chart-y-axis=""
+      data-kamod-chart-y-axis-id={id}
+      data-kamod-chart-y-axis-orientation={orientation}
+      transform={right ? `translate(${plotArea.width} 0)` : undefined}
+    >
       <line y1={0} y2={plotArea.height} stroke="var(--chart-axis)" />
-      {prepared.map((entry) => {
+      {prepared.map((entry, preparedIndex) => {
         if (!entry.visible) {
           return null;
         }
+        const raw = formattedTicks[preparedIndex]?.value;
 
         return (
           <g
             key={`${entry.labelText}-${entry.index}`}
             transform={`translate(0 ${entry.position})`}
             data-kamod-chart-tick=""
+            data-kamod-chart-tick-value={raw == null ? undefined : String(raw)}
           >
-            <line x2={-6} stroke="var(--chart-axis)" />
+            <line x2={right ? 6 : -6} stroke="var(--chart-axis)" />
             <AxisTickText
-              x={-9}
+              x={right ? 9 : -9}
               dy="0.32em"
-              text-anchor="end"
+              text-anchor={right ? "start" : "end"}
               displayText={entry.displayText}
               fullText={entry.fullText}
             />
@@ -121,10 +136,10 @@ export const YAxis = <TDatum,>({
       })}
       {label ? (
         <text
-          x={-plotArea.height / 2}
-          y={-34}
+          x={right ? plotArea.height / 2 : -plotArea.height / 2}
+          y={right ? 36 : -34}
           text-anchor="middle"
-          transform="rotate(-90)"
+          transform={right ? "rotate(90)" : "rotate(-90)"}
           data-kamod-chart-axis-label=""
         >
           {label}

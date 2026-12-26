@@ -5,7 +5,7 @@ const basePath = "/kamod-charts/";
 
 export default defineConfig({
   testDir: "e2e",
-  testMatch: "docs-gallery.spec.ts",
+  testMatch: "docs-*.spec.ts",
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,

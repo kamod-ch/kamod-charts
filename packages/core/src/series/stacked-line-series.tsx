@@ -7,6 +7,7 @@ import { useCartesianScales } from "./cartesian";
 import { type RenderPoint, renderPointSlot } from "./mark-slots";
 import { buildLinePath, type LineCurve } from "./paths";
 import { getStackedValues, type StackSeries } from "./stack";
+import { applySeriesGeometry } from "./geometry-points";
 import { stackedLayerToCartesianPoints } from "./stacked-line-points";
 
 export interface StackedLineSeriesEntry<TDatum> extends StackSeries<TDatum> {
@@ -33,6 +34,8 @@ export interface StackedLineSeriesProps<TDatum> {
   pointRadius?: number;
   activeIndex?: number | null;
   activeSeriesId?: string | null;
+  geometryIndices?: readonly number[];
+  geometryGapXs?: readonly number[];
 }
 
 interface StackedLineLayerProps<TDatum> {
@@ -52,6 +55,8 @@ interface StackedLineLayerProps<TDatum> {
   activeIndex: number | null;
   activeSeriesId: string | null;
   dataLength: number;
+  geometryIndices?: readonly number[];
+  geometryGapXs?: readonly number[];
 }
 
 const StackedLineLayer = <TDatum,>({
@@ -71,6 +76,8 @@ const StackedLineLayer = <TDatum,>({
   activeIndex,
   activeSeriesId,
   dataLength,
+  geometryIndices,
+  geometryGapXs,
 }: StackedLineLayerProps<TDatum>) => {
   const seriesId = entry.id ?? `series-${layerIndex}`;
   const color = entry.color ?? `var(--chart-${(layerIndex % 4) + 1})`;
@@ -89,15 +96,28 @@ const StackedLineLayer = <TDatum,>({
   const readValue = normalizeAccessor(entry.value);
   const points = useMemo(
     () =>
-      stackedLayerToCartesianPoints(
-        layer,
-        entry.value,
-        scales.xScale,
-        scales.yScale,
-        resolvedXKey,
-        connectNulls,
+      applySeriesGeometry(
+        stackedLayerToCartesianPoints(
+          layer,
+          entry.value,
+          scales.xScale,
+          scales.yScale,
+          resolvedXKey,
+          connectNulls,
+        ),
+        geometryIndices,
+        geometryGapXs,
       ),
-    [connectNulls, entry.value, layer, resolvedXKey, scales.xScale, scales.yScale],
+    [
+      connectNulls,
+      entry.value,
+      geometryGapXs,
+      geometryIndices,
+      layer,
+      resolvedXKey,
+      scales.xScale,
+      scales.yScale,
+    ],
   );
   const keys = uniquifyKeys(
     points.map((point) => pointKey(seriesId, readX(point.datum, point.index), point.index)),
@@ -176,10 +196,12 @@ export const StackedLineSeries = <TDatum,>({
   pointRadius: chartPointRadius,
   activeIndex = null,
   activeSeriesId = null,
+  geometryIndices,
+  geometryGapXs,
 }: StackedLineSeriesProps<TDatum>) => {
   const { data, xKey: contextXKey } = useChartContext<TDatum>();
   const resolvedXKey = xKey ?? contextXKey;
-  const layers = getStackedValues(data, series);
+  const layers = useMemo(() => getStackedValues(data, series), [data, series]);
 
   return (
     <g data-kamod-chart-stacked-line-series="">
@@ -208,6 +230,8 @@ export const StackedLineSeries = <TDatum,>({
             activeIndex={activeIndex}
             activeSeriesId={activeSeriesId}
             dataLength={data.length}
+            geometryIndices={geometryIndices}
+            geometryGapXs={geometryGapXs}
           />
         );
       })}

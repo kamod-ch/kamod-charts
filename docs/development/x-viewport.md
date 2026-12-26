@@ -1,6 +1,6 @@
 # X viewport (`xDomain`)
 
-Line and area charts with `xScale="linear"` or `xScale="time"` accept a controlled `xDomain` viewport. Categorical charts (`point` / `band`) ignore `xDomain`.
+Line, area, and scatter charts with `xScale="linear"` or `xScale="time"` accept a controlled `xDomain` viewport. A `point` or `band` scale warns and does not apply `xDomain`. `BarChart` warns as well: its categories stay on a band scale. See `docs/development/cartesian-controlled-props.md`.
 
 ## Chart props
 

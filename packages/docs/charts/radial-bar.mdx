@@ -1,0 +1,21 @@
+---
+title: Radial bar chart
+description: One ring per series and an angle for its share of the domain.
+---
+
+import { RadialBarChart } from "@kamod-ch/charts/radial-bar";
+
+# Radial bar chart
+
+Import `RadialBarChart` from `@kamod-ch/charts/radial-bar`. The radius identifies the series. The arc length is that series' share of the shared domain, not of the sum of the other series. Values outside the domain keep their raw number and draw an overflow mark on the clipped arc. A small chart clamps radii at zero.
+
+<RadialBarChart
+  series={[
+    { id: "laptop", label: "Laptop", value: 72 },
+    { id: "phone", label: "Phone", value: 40 },
+    { id: "tablet", label: "Tablet", value: 15 },
+  ]}
+  width={360}
+  height={360}
+  title="Storage use"
+/>

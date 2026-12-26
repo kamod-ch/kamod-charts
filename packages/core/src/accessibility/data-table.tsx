@@ -5,6 +5,8 @@ export interface DataTableColumn<TDatum> {
   id: string;
   header: string;
   accessor: DataAccessor<TDatum, string | number | Date | null | undefined>;
+  /** Localized cell text. The raw accessor value stays on `data-kamod-chart-raw`. */
+  format?: (value: string | number | Date | null | undefined) => string;
 }
 
 export interface DataTableProps<TDatum> {
@@ -12,6 +14,8 @@ export interface DataTableProps<TDatum> {
   columns: readonly DataTableColumn<TDatum>[];
   caption?: string;
   visuallyHidden?: boolean;
+  /** Marks the row that keyboard and pointer selection share. */
+  activeIndex?: number | null;
 }
 
 const formatCell = (value: string | number | Date | null | undefined): string => {
@@ -32,6 +36,7 @@ export const DataTable = <TDatum,>({
   columns,
   caption,
   visuallyHidden = false,
+  activeIndex = null,
 }: DataTableProps<TDatum>) => {
   const tableStyle = visuallyHidden
     ? {
@@ -57,10 +62,27 @@ export const DataTable = <TDatum,>({
       </thead>
       <tbody>
         {data.map((datum, rowIndex) => (
-          <tr key={rowIndex}>
+          <tr
+            key={rowIndex}
+            data-kamod-chart-table-row=""
+            data-kamod-chart-active={activeIndex === rowIndex ? "true" : undefined}
+          >
             {columns.map((column) => {
               const read = normalizeAccessor(column.accessor);
-              return <td key={column.id}>{formatCell(read(datum, rowIndex))}</td>;
+              const raw = read(datum, rowIndex);
+              const display = column.format ? column.format(raw) : formatCell(raw);
+              return (
+                <td
+                  key={column.id}
+                  data-kamod-chart-raw={
+                    column.format && typeof raw === "number" && Number.isFinite(raw)
+                      ? String(raw)
+                      : undefined
+                  }
+                >
+                  {display}
+                </td>
+              );
             })}
           </tr>
         ))}

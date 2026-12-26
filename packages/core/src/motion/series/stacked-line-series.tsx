@@ -57,7 +57,7 @@ const AnimatedStackedLineSeries = <TDatum,>({
   const suppressed = useMotionSuppressed(resolved);
   const { data, xKey: contextXKey } = useChartContext<TDatum>();
   const resolvedXKey = xKey ?? contextXKey;
-  const layers = getStackedValues(data, series);
+  const layers = useMemo(() => getStackedValues(data, series), [data, series]);
 
   return (
     <g data-kamod-chart-stacked-line-series="" data-kamod-chart-motion="">

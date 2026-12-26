@@ -1,0 +1,30 @@
+---
+title: Box plot
+description: Quartiles from raw samples or from prepared statistics.
+---
+
+import { BoxPlotChart } from "@kamod-ch/charts/box-plot";
+
+# Box plot
+
+Import `BoxPlotChart` from `@kamod-ch/charts/box-plot`. Raw values use linear interpolation at rank `(n − 1) × p`. Whiskers stop at the furthest observed value inside 1.5×IQR. Other finite values are outliers and stay inside the domain. Prepared statistics must already satisfy `whiskerLow <= q1 <= median <= q3 <= whiskerHigh`. Non-finite raw values are dropped. Samples smaller than 4 are marked.
+
+```tsx
+import { BoxPlotChart } from "@kamod-ch/charts/box-plot";
+
+export function LatencyBox() {
+  return (
+    <BoxPlotChart
+      title="API latency"
+      boxes={[{ id: "api", label: "API", source: "raw", values: [1, 2, 3, 4, 100] }]}
+    />
+  );
+}
+```
+
+<BoxPlotChart
+  title="API latency"
+  width={640}
+  height={280}
+  boxes={[{ id: "api", label: "API", source: "raw", values: [1, 2, 3, 4, 100] }]}
+/>

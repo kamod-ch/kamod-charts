@@ -15,6 +15,19 @@ const kindLabels: Record<ChartKind, string> = {
   pie: "Pie",
   donut: "Donut",
   scatter: "Scatter",
+  composed: "Composed",
+  funnel: "Funnel",
+  heatmap: "Heatmap",
+  radar: "Radar",
+  "radial-bar": "Radial bar",
+  gauge: "Gauge",
+  treemap: "Treemap",
+  waterfall: "Waterfall",
+  candlestick: "Candlestick",
+  sankey: "Sankey",
+  sunburst: "Sunburst",
+  "box-plot": "Box plot",
+  "calendar-heatmap": "Calendar",
 };
 
 const galleryKinds = [...new Set(galleryExamples.map((example) => example.kind))];

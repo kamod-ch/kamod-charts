@@ -1,11 +1,12 @@
 import { useMemo } from "preact/hooks";
-import { pointKey, uniquifyKeys } from "../animation/keys";
+import { scatterPointKeys, type ScatterPointIdAccessor } from "../charts/scatter-point-key";
 import type { ScatterCategoryContext } from "../charts/scatter-model";
 import type { ScatterSizeScale } from "../charts/types";
 import {
   ACTIVE_SCATTER_STROKE_WIDTH,
   buildScatterSeriesLayout,
   DEFAULT_SCATTER_STROKE_WIDTH,
+  renderedScatterRadius,
 } from "../charts/scatter-series-layout";
 import { normalizeAccessor, useChartContext, type DataAccessor } from "../core";
 import type { ScaleKind } from "../scales";
@@ -19,6 +20,8 @@ export interface ScatterSeriesProps<TDatum> {
   xScale?: ScaleKind;
   xDomain?: readonly [number, number] | readonly [Date, Date] | readonly string[];
   yDomain?: readonly [number, number];
+  yScale?: "linear" | "log";
+  logBase?: number;
   id?: string;
   color?: string | ((datum: TDatum, index: number) => string);
   /** Marker radius in pixels for low-level composable usage. */
@@ -34,6 +37,7 @@ export interface ScatterSeriesProps<TDatum> {
   pointSize?: number | ((datum: TDatum, index: number) => number);
   seriesPointRadius?: number | ((datum: TDatum, index: number) => number);
   sortByRadius?: boolean;
+  pointIdKey?: ScatterPointIdAccessor<TDatum>;
   activeIndex?: number | null;
   /** @internal */
   categoryContext?: ScatterCategoryContext<TDatum> | null;
@@ -48,6 +52,8 @@ export const ScatterSeries = <TDatum,>({
   xScale,
   xDomain,
   yDomain,
+  yScale,
+  logBase,
   id,
   color = "var(--chart-1)",
   radius,
@@ -61,6 +67,7 @@ export const ScatterSeries = <TDatum,>({
   pointSize,
   seriesPointRadius,
   sortByRadius,
+  pointIdKey,
   activeIndex = null,
   categoryContext = null,
   seriesLabel,
@@ -76,21 +83,17 @@ export const ScatterSeries = <TDatum,>({
     xScale,
     xDomain,
     yDomain,
+    yScale,
+    logBase,
   });
   const points = useMemo(
     () => getCartesianPoints(data, scales.xScale, scales.yScale, resolvedXKey, yKey),
     [data, resolvedXKey, scales.xScale, scales.yScale, yKey],
   );
   const seriesId = id ?? "series";
-  const keys = uniquifyKeys(
-    points.map((point) =>
-      pointKey(
-        seriesId,
-        point.xValue,
-        point.index,
-        typeof point.yValue === "number" ? point.yValue : null,
-      ),
-    ),
+  const keys = useMemo(
+    () => scatterPointKeys(points, seriesId, pointIdKey),
+    [pointIdKey, points, seriesId],
   );
   const layouts = useMemo(
     () =>
@@ -99,7 +102,7 @@ export const ScatterSeries = <TDatum,>({
         seriesId,
         keys,
         color,
-        activeIndex,
+        activeIndex: null,
         pointOpacity,
         data,
         sizeKey,
@@ -119,7 +122,6 @@ export const ScatterSeries = <TDatum,>({
       seriesId,
       keys,
       color,
-      activeIndex,
       pointOpacity,
       data,
       sizeKey,
@@ -141,6 +143,8 @@ export const ScatterSeries = <TDatum,>({
       {layouts
         .filter((point) => point.visible)
         .map((point) => {
+          const active = activeIndex === point.index;
+          const renderedRadius = renderedScatterRadius(point.baseRadius, active);
           const slotContext = {
             datum: point.datum,
             index: point.index,
@@ -151,10 +155,10 @@ export const ScatterSeries = <TDatum,>({
             y: point.cy,
             color: point.fill,
             opacity: point.opacity,
-            active: point.active,
+            active,
             hidden: false,
             key: point.key,
-            pointRadius: point.renderedRadius,
+            pointRadius: renderedRadius,
           };
 
           if (renderPoint) {
@@ -175,18 +179,16 @@ export const ScatterSeries = <TDatum,>({
               key={point.key}
               cx={point.cx}
               cy={point.cy}
-              r={point.renderedRadius}
+              r={renderedRadius}
               fill={point.fill}
               fill-opacity={point.opacity}
               stroke="var(--chart-tooltip-background)"
-              stroke-width={
-                point.active ? ACTIVE_SCATTER_STROKE_WIDTH : DEFAULT_SCATTER_STROKE_WIDTH
-              }
+              stroke-width={active ? ACTIVE_SCATTER_STROKE_WIDTH : DEFAULT_SCATTER_STROKE_WIDTH}
               stroke-opacity={point.opacity}
               data-kamod-chart-key={point.key}
               data-kamod-chart-base-radius={point.baseRadius}
               data-kamod-chart-category-id={point.categoryId ?? undefined}
-              data-kamod-chart-active={point.active ? "true" : undefined}
+              data-kamod-chart-active={active ? "true" : undefined}
             />
           );
         })}

@@ -1,9 +1,14 @@
+import { useMemo } from "preact/hooks";
 import { barKey } from "../animation/keys";
 import { useChartContext } from "../core";
 import type { BarRenderContext } from "../series/mark-slots";
 import { renderBarSlot } from "../series/mark-slots";
 import { resolveBarGeometryFill } from "./bar-fill";
-import { resolveBarGeometry } from "./bar-geometry";
+import {
+  resolveBarGeometry,
+  type BarGeometry,
+  type ResolveBarGeometryOptions,
+} from "./bar-geometry";
 import { roundedRectPath } from "./bar-path";
 import { resolveBarValueLabelPresentation } from "./bar-value-label";
 import type { BarChartProps } from "./types";
@@ -15,6 +20,7 @@ export interface BarMarksProps<TDatum> {
   yDomain: readonly [number, number];
   stacked: boolean;
   grouped: boolean;
+  stackGroups?: ResolveBarGeometryOptions<TDatum>["stackGroups"];
   horizontal: boolean;
   radius: number;
   minBarSize: number;
@@ -24,7 +30,43 @@ export interface BarMarksProps<TDatum> {
   activeSeriesIndex: number;
   onBarClick?: BarChartProps<TDatum>["onBarClick"];
   animate?: import("../animation").ChartAnimate;
+  /** Plot geometry already resolved for `geometryPlot`. Skips a second build when the plot matches. */
+  geometry?: readonly BarGeometry<TDatum>[];
+  geometryPlot?: { width: number; height: number };
 }
+
+export const useSharedBarGeometry = <TDatum,>(
+  options: ResolveBarGeometryOptions<TDatum>,
+  geometry?: readonly BarGeometry<TDatum>[],
+  geometryPlot?: { width: number; height: number },
+): readonly BarGeometry<TDatum>[] =>
+  useMemo(() => {
+    if (
+      geometry &&
+      geometryPlot &&
+      geometryPlot.width === options.plotWidth &&
+      geometryPlot.height === options.plotHeight
+    ) {
+      return geometry;
+    }
+
+    return resolveBarGeometry(options);
+  }, [
+    geometry,
+    geometryPlot,
+    options.data,
+    options.grouped,
+    options.horizontal,
+    options.maxBarSize,
+    options.minBarSize,
+    options.plotHeight,
+    options.plotWidth,
+    options.series,
+    options.stacked,
+    options.stackGroups,
+    options.xKey,
+    options.yDomain,
+  ]);
 
 export const BarMarks = <TDatum,>({
   data,
@@ -33,6 +75,7 @@ export const BarMarks = <TDatum,>({
   yDomain,
   stacked,
   grouped,
+  stackGroups,
   horizontal,
   radius,
   minBarSize,
@@ -41,21 +84,28 @@ export const BarMarks = <TDatum,>({
   activeIndex,
   activeSeriesIndex,
   onBarClick,
+  geometry,
+  geometryPlot,
 }: BarMarksProps<TDatum>) => {
   const { plotArea } = useChartContext<TDatum>();
-  const bars = resolveBarGeometry({
-    data,
-    series,
-    xKey,
-    yDomain,
-    stacked,
-    grouped,
-    horizontal,
-    minBarSize,
-    maxBarSize,
-    plotWidth: plotArea.width,
-    plotHeight: plotArea.height,
-  });
+  const bars = useSharedBarGeometry(
+    {
+      data,
+      series,
+      xKey,
+      yDomain,
+      stacked,
+      grouped,
+      stackGroups,
+      horizontal,
+      minBarSize,
+      maxBarSize,
+      plotWidth: plotArea.width,
+      plotHeight: plotArea.height,
+    },
+    geometry,
+    geometryPlot,
+  );
 
   return (
     <g data-kamod-chart-bars="">
@@ -109,6 +159,9 @@ export const BarMarks = <TDatum,>({
             data-kamod-chart-key={key}
             data-kamod-chart-series-id={bar.seriesId}
             data-kamod-chart-index={String(bar.index)}
+            data-kamod-chart-value={bar.value ?? ""}
+            data-kamod-chart-stack-start={bar.valueStart}
+            data-kamod-chart-stack-end={bar.valueEnd}
           >
             {renderBarSlot(barContext, path, bar.series.renderBar, handleClick)}
             {label ? (

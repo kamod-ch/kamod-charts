@@ -1,5 +1,5 @@
-import { D as DataAccessor, o as ChartSize, g as ChartMargin, l as ChartRect, c as ChartContextValue, a as ChartAccessibilityOptions, p as ChartSurfaceSvgOptions, m as ChartRootProps } from '../types-B5951TWW.js';
-export { C as ChartCartesianScaleKind, b as ChartClippingOptions, d as ChartDefsSlotOptions, e as ChartDimensionsInput, f as ChartInteraction, h as ChartNullableValue, i as ChartOrientation, j as ChartPlotLayers, k as ChartPrimitiveValue, n as ChartSeries, q as ChartSvgProps, r as DomainDataAccessor, N as NumericDataAccessor } from '../types-B5951TWW.js';
+import { D as DataAccessor, p as ChartSize, h as ChartMargin, m as ChartRect, d as ChartContextValue, b as ChartAccessibilityOptions, q as ChartSurfaceSvgOptions, n as ChartRootProps } from '../types-BCX9PHx4.js';
+export { A as AccessorFor, C as ChartCartesianScaleKind, c as ChartClippingOptions, e as ChartDefsSlotOptions, f as ChartDimensionsInput, g as ChartInteraction, i as ChartNullableValue, j as ChartOrientation, k as ChartPlotLayers, l as ChartPrimitiveValue, o as ChartSeries, r as ChartSvgProps, a as DomainDataAccessor, K as KeysAssignableTo, N as NumericDataAccessor } from '../types-BCX9PHx4.js';
 import * as preact from 'preact';
 import { ComponentChildren, CSSProperties, KeyboardEventHandler, PointerEventHandler } from 'preact';
 

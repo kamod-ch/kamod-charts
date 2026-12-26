@@ -1,7 +1,8 @@
 import { ScaleBand, ScaleLinear, ScalePoint, ScaleTime } from 'd3-scale';
-import { N as NumericDomain, T as TimeDomain } from '../domain-BWwIEiBj.js';
-export { C as CategoricalDomain, a as ContinuousDomain, b as ContinuousDomainOptions, c as ContinuousDomainValue, D as DomainPadding, S as ScaleKind, e as ensureNumericDomain, i as includeZero, d as inferCategoricalDomain, f as inferNumericDomain, g as inferTimeDomain, t as toNumber } from '../domain-BWwIEiBj.js';
-import '../types-B5951TWW.js';
+import { N as NumericDomain, T as TimeDomain } from '../domain-DRh9lbdv.js';
+export { C as CategoricalDomain, a as ContinuousDomain, b as ContinuousDomainOptions, c as ContinuousDomainValue, D as DomainPadding, S as ScaleKind, e as ensureNumericDomain, i as includeZero, d as inferCategoricalDomain, f as inferNumericDomain, g as inferTimeDomain, t as toNumber } from '../domain-DRh9lbdv.js';
+export { L as LogChartScale, a as LogScaleOptions, c as createLogScale, i as inferPositiveDomain, b as isLogDomain, l as logBaselineMarkMessage, d as logIncludeZeroMessage, e as logNonPositiveDomainMessage } from '../log-scale-CzlObBRy.js';
+import '../types-BCX9PHx4.js';
 import 'preact';
 
 interface BandScaleOptions {

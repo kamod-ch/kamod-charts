@@ -22,12 +22,12 @@ export const createBarDatumContext = <TDatum>(
 });
 
 export const resolveSeriesColor = <TDatum>(
-  series: BarSeriesConfig<TDatum>,
+  series: Pick<BarSeriesConfig<TDatum>, "color">,
   seriesIndex: number,
 ): string => series.color ?? `var(--chart-${(seriesIndex % 4) + 1})`;
 
 export const resolveBarFill = <TDatum>(
-  series: BarSeriesConfig<TDatum>,
+  series: Pick<BarSeriesConfig<TDatum>, "color" | "fill">,
   context: BarDatumContext<TDatum>,
 ): string => {
   const fallback = resolveSeriesColor(series, context.seriesIndex);

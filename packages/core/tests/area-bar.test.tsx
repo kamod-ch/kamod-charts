@@ -868,9 +868,7 @@ describe("bar fill", () => {
       />,
     );
     expect(fill).toHaveBeenCalled();
-    expect(resolveBarFill({ key: "revenue", color: "#222222", fill }, baseContext())).toBe(
-      "#222222",
-    );
+    expect(resolveBarFill({ color: "#222222", fill }, baseContext())).toBe("#222222");
   });
 
   it("passes grouped, stacked, positive, and negative context to fill callbacks", () => {
@@ -1062,10 +1060,7 @@ describe("bar fill", () => {
       "#bar-red",
     );
     expect(
-      resolveBarFill(
-        { key: "revenue", color: "#series-blue", fill: () => "#bar-red" },
-        baseContext(),
-      ),
+      resolveBarFill({ color: "#series-blue", fill: () => "#bar-red" }, baseContext()),
     ).not.toBe("#series-blue");
   });
 

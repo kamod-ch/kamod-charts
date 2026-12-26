@@ -1,5 +1,5 @@
 import type { TargetedPointerEvent } from "preact";
-import { useCallback, useState } from "preact/hooks";
+import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import type { ChartCartesianScaleKind, DataAccessor } from "../core";
 import type { NumericDomain } from "../scales";
 import { findNearestCartesianIndexByX } from "./cartesian-interaction";
@@ -41,8 +41,10 @@ export const useCartesianPointerState = <TDatum>({
   const [internalActiveIndex, setInternalActiveIndex] = useState<number | null>(null);
   const activeIndex =
     controlledActiveIndex !== undefined ? controlledActiveIndex : internalActiveIndex;
+  const lastEmittedRef = useRef<number | null>(null);
   const setActiveIndex = useCallback(
     (index: number | null) => {
+      lastEmittedRef.current = index;
       if (controlledActiveIndex === undefined) {
         setInternalActiveIndex(index);
       }
@@ -51,52 +53,67 @@ export const useCartesianPointerState = <TDatum>({
   );
   const [pointerPlot, setPointerPlot] = useState<CartesianPointerPlot | null>(null);
 
-  const applyPointer = useCallback(
-    ({ plot, position }: ReturnType<typeof resolvePointerPlot>) => {
-      setPointerPlot({ plotX: position.plotX, plotY: position.plotY });
-      const nextIndex = findNearestCartesianIndexByX({
-        data,
-        xKey,
-        xScale,
-        plotWidth: plot.width,
-        plotX: position.plotX,
-        xIndex,
-        xDomain,
-        yDomain,
-        seriesKey,
-      });
+  function applyPointer({ plot, position }: ReturnType<typeof resolvePointerPlot>) {
+    setPointerPlot({ plotX: position.plotX, plotY: position.plotY });
+    const nextIndex = findNearestCartesianIndexByX({
+      data,
+      xKey,
+      xScale,
+      plotWidth: plot.width,
+      plotX: position.plotX,
+      xIndex,
+      xDomain,
+      yDomain,
+      seriesKey,
+    });
+    if (lastEmittedRef.current === nextIndex) {
       setActiveIndex(nextIndex);
-      onActiveIndexChange?.(nextIndex);
-    },
-    [data, onActiveIndexChange, seriesKey, setActiveIndex, xIndex, xDomain, xKey, xScale, yDomain],
-  );
+      return;
+    }
+    setActiveIndex(nextIndex);
+    onActiveIndexChange?.(nextIndex);
+  }
 
-  const schedulePointerMove = useCartesianPointerFrame(applyPointer);
+  const { schedule, cancel } = useCartesianPointerFrame(applyPointer);
+  const dataRef = useRef(data);
+  useEffect(() => {
+    if (dataRef.current === data) {
+      return;
+    }
+    dataRef.current = data;
+    cancel();
+  }, [cancel, data]);
+
   const onPointerMove = useCallback(
     (event: TargetedPointerEvent<Element>) => {
       // Preact clears currentTarget after dispatch. Resolve all event- and DOM-dependent
       // geometry synchronously before handing the latest sample to requestAnimationFrame.
-      schedulePointerMove(resolvePointerPlot(event, fallbackWidth, height));
+      schedule(resolvePointerPlot(event, fallbackWidth, height));
     },
-    [fallbackWidth, height, schedulePointerMove],
+    [fallbackWidth, height, schedule],
   );
 
-  const onPointerLeave = useCallback(() => {
-    setPointerPlot(null);
-    setActiveIndex(null);
-    onActiveIndexChange?.(null);
-  }, [onActiveIndexChange, setActiveIndex]);
-
   const resetPointerPlot = useCallback(() => {
+    cancel();
     setPointerPlot(null);
-  }, []);
+  }, [cancel]);
+
+  const dismissPointer = useCallback(() => {
+    const hadSelection = lastEmittedRef.current !== null;
+    resetPointerPlot();
+    setActiveIndex(null);
+    if (hadSelection) {
+      onActiveIndexChange?.(null);
+    }
+  }, [onActiveIndexChange, resetPointerPlot, setActiveIndex]);
 
   return {
     activeIndex,
     setActiveIndex,
     pointerPlot,
     onPointerMove,
-    onPointerLeave,
+    onPointerLeave: dismissPointer,
+    onPointerCancel: dismissPointer,
     resetPointerPlot,
   };
 };
