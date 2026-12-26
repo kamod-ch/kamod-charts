@@ -1,53 +1,59 @@
+export { computeHistogramBins, formatHistogramBinInterval, histogramBinsToBarData } from './chunk-7GJ76U23.js';
+export { createChartController, scheduleChartFrame, useChartController, useChartControllerProps, useChartRuntimeSnapshot } from './chunk-ANFG7TEW.js';
+export { CHART_SPEC_JSON_SCHEMA, CHART_SPEC_VERSION, ChartRenderer, parseChartSpec } from './chunk-WFPCRQXG.js';
+export { readChartField, transformChartDataset } from './chunk-ZRV5RSR2.js';
 export { bisectDate, downsampleByStride, getLargeDatasetWarning, shouldReduceMarkers } from './chunk-E7277L5Q.js';
-export { HeatmapChart } from './chunk-NOTYATS6.js';
-export { RadarChart } from './chunk-PDEL4YRB.js';
-export { RadialBarChart } from './chunk-6VXZS4GV.js';
-import { LineChart } from './chunk-ZA25FEOX.js';
-export { LineChart } from './chunk-ZA25FEOX.js';
-export { PieChart } from './chunk-SD2V2Q2G.js';
-export { DonutChart } from './chunk-AARXQO5H.js';
-import './chunk-EPCSCA25.js';
-export { ScatterChart } from './chunk-M73U4TPC.js';
-export { GaugeChart } from './chunk-P5FSD6PT.js';
-export { TreemapChart } from './chunk-5B2SBVH4.js';
-export { WaterfallChart } from './chunk-DBJO5TNX.js';
-export { CandlestickChart } from './chunk-FKI6MVEC.js';
-export { SankeyChart } from './chunk-JQ4WB767.js';
-export { SunburstChart } from './chunk-WVDLJJOD.js';
+export { HeatmapChart } from './chunk-EHJKVQA6.js';
+export { RadarChart } from './chunk-LGJLHDPB.js';
+export { RadialBarChart } from './chunk-H5P3E7XF.js';
+import { LineChart } from './chunk-JHQ3B3TB.js';
+export { LineChart } from './chunk-JHQ3B3TB.js';
+export { PieChart } from './chunk-AJ5UMLOG.js';
+export { DonutChart } from './chunk-VET2HTQZ.js';
+import './chunk-BCMWPHE2.js';
+export { ScatterChart } from './chunk-T5ALG3WT.js';
+export { GaugeChart } from './chunk-WT53OND4.js';
+export { TreemapChart } from './chunk-YDZYL4YP.js';
+export { WaterfallChart } from './chunk-KXG5SUFX.js';
+export { CandlestickChart } from './chunk-LANREBF7.js';
+export { SankeyChart } from './chunk-SVXRNYEI.js';
+export { SunburstChart } from './chunk-RCP4FSGK.js';
 import './chunk-LS33A2ME.js';
 import './chunk-XAEUG3FO.js';
-export { BoxPlotChart } from './chunk-KWDNBDTU.js';
-export { CalendarHeatmap } from './chunk-ACDZWSQT.js';
+export { BoxPlotChart } from './chunk-B3WBXP6D.js';
+export { CalendarHeatmap } from './chunk-ZXXZDBRO.js';
 import './chunk-4X7VWFAY.js';
 export { defaultChartAnimate, interpolateValue, prefersReducedMotion, resolveChartAnimate, shouldAnimate, useReducedMotion } from './chunk-TWTY7ZW5.js';
-import { AreaChart } from './chunk-EJCMXTSS.js';
-export { AreaChart } from './chunk-EJCMXTSS.js';
-import './chunk-5WCXUJ35.js';
+import { AreaChart } from './chunk-ONOXLW4R.js';
+export { AreaChart } from './chunk-ONOXLW4R.js';
+import './chunk-TSX4WO6G.js';
 import { downsampleMinMaxSegmented } from './chunk-3AXCVD56.js';
 export { downsampleMinMax, downsampleMinMaxSegmented } from './chunk-3AXCVD56.js';
-import './chunk-VSJDD3QP.js';
-export { BarChart } from './chunk-BNIYQYGV.js';
-export { ComposedChart, composedAxisError, composedConflictingYDomainMessage, composedContinuousBarMessage, composedDuplicateYAxisMessage, composedMissingDefaultYAxisMessage, composedPointBarMessage, composedUnknownYAxisMessage, composedYAxisOrientationMessage } from './chunk-4RDCHTEK.js';
-import './chunk-K2GUHSFQ.js';
-export { DataTable, buildChartDescription } from './chunk-Q237WSN3.js';
-import './chunk-ROYTA4WF.js';
+import './chunk-L4PUAKGM.js';
+export { BarChart } from './chunk-HPZ5DBSQ.js';
+export { ComposedChart, composedAxisError, composedConflictingYDomainMessage, composedContinuousBarMessage, composedDuplicateYAxisMessage, composedMissingDefaultYAxisMessage, composedPointBarMessage, composedUnknownYAxisMessage, composedYAxisOrientationMessage } from './chunk-ETYRR2OY.js';
+import './chunk-C54QLGVJ.js';
+export { DataTable, buildChartDescription } from './chunk-XN55QABN.js';
+import './chunk-4TX24AM6.js';
 import './chunk-ZBKNOUDX.js';
-import './chunk-Y6N4TBOS.js';
-export { stackAxisMismatchMessage, stackContinuousBarMessage, stackGeometryMismatchMessage, stackUnitMismatchMessage } from './chunk-MSKSXRER.js';
-export { ChartFormatProvider, createChartDateFormatter, createChartNumberFormatter, useChartFormat } from './chunk-BOOCV5J7.js';
+import './chunk-JPXC4YYI.js';
+export { stackAxisMismatchMessage, stackContinuousBarMessage, stackGeometryMismatchMessage, stackUnitMismatchMessage } from './chunk-P2L34B22.js';
+export { ChartFormatProvider, createChartDateFormatter, createChartNumberFormatter, useChartFormat } from './chunk-5ATNEEKB.js';
 import './chunk-3PNPI7XX.js';
-export { AreaSeries, BarSeries, DEFAULT_INNER_RADIUS_RATIO, DEFAULT_PIE_ACTIVE_OFFSET, FULL_PIE_END_ANGLE, FULL_PIE_START_ANGLE, HALF_PIE_CENTER_Y_RATIO, HALF_PIE_END_ANGLE, HALF_PIE_START_ANGLE, LineSeries, MAX_INNER_RADIUS_RATIO, PieSeries, ScatterSeries, StackedAreaSeries, StackedLineSeries, computeOutsideLabelGeometry, computeOutsideLabelGutter, computeRoseOuterRadius, layoutPieLabels, normalizePieData, normalizePieValue, normalizeRoseScale, resolveNextActiveIndexAfterHide, resolvePieLabelOptions, resolvePieLayout, resolvePieOuterRadius, resolvePieRoseOptions, resolveRoseMinRadius } from './chunk-YYMKDLHF.js';
-import { inferContinuousXDomainFromData, resolveSynchronizedXExtents, resolveControlledChartXDomain, clampXViewportDomain, createTrailingTimeWindowDomain, isContinuousCartesianXScale, CartesianXBrush } from './chunk-XD7PVIC7.js';
-export { CartesianXBrush, Crosshair, Grid, Legend, LiveRegion, ReferenceArea, ReferenceLine, ReferencePoint, ReferenceSegment, Tooltip, calculateTooltipPlacement, clampTooltipPosition, clampXViewportDomain, createTrailingTimeWindowDomain, inferContinuousXDomainFromData, intersectContinuousXDomains, isContinuousCartesianXScale, normalizeChartXDomain, panXViewportDomain, resolveControlledChartXDomain, resolveFollowWindow, resolveSynchronizedXExtents, unionContinuousXDomains, viewBoxToContainerPixels, zoomXViewportDomain } from './chunk-XD7PVIC7.js';
+export { AreaSeries, BarSeries, DEFAULT_INNER_RADIUS_RATIO, DEFAULT_PIE_ACTIVE_OFFSET, FULL_PIE_END_ANGLE, FULL_PIE_START_ANGLE, HALF_PIE_CENTER_Y_RATIO, HALF_PIE_END_ANGLE, HALF_PIE_START_ANGLE, LineSeries, MAX_INNER_RADIUS_RATIO, PieSeries, ScatterSeries, StackedAreaSeries, StackedLineSeries, computeOutsideLabelGeometry, computeOutsideLabelGutter, computeRoseOuterRadius, layoutPieLabels, normalizePieData, normalizePieValue, normalizeRoseScale, resolveNextActiveIndexAfterHide, resolvePieLabelOptions, resolvePieLayout, resolvePieOuterRadius, resolvePieRoseOptions, resolveRoseMinRadius } from './chunk-UMSQWX52.js';
+import { CartesianXBrush } from './chunk-O3RXOSFX.js';
+export { CartesianXBrush, Crosshair, Grid, Legend, LiveRegion, ReferenceArea, ReferenceLine, ReferencePoint, ReferenceSegment, Tooltip, calculateTooltipPlacement, clampTooltipPosition, viewBoxToContainerPixels } from './chunk-O3RXOSFX.js';
+export { getSignedStackValues, getStackedSeriesValueAt, getStackedValues, inferCombinedNumericDomain, inferGroupedDomain, inferStackedDomain, signedStackExtent, stackedLayerToCartesianPoints } from './chunk-JQUWK24N.js';
+import { inferContinuousXDomainFromData, resolveSynchronizedXExtents, resolveControlledChartXDomain, clampXViewportDomain, createTrailingTimeWindowDomain, isContinuousCartesianXScale } from './chunk-O2GIHHYN.js';
+export { clampXViewportDomain, createTrailingTimeWindowDomain, inferContinuousXDomainFromData, intersectContinuousXDomains, isContinuousCartesianXScale, normalizeChartXDomain, panXViewportDomain, resolveControlledChartXDomain, resolveFollowWindow, resolveSynchronizedXExtents, unionContinuousXDomains, zoomXViewportDomain } from './chunk-O2GIHHYN.js';
 export { createChartKeyboardHandler, findNearestPoint, findNearestProjectedPoint, findNearestProjectedX, getNearestIndexByX, getPointerPosition } from './chunk-2MJ5L2DJ.js';
-export { getSignedStackValues, getStackedSeriesValueAt, getStackedValues, inferCombinedNumericDomain, inferGroupedDomain, inferStackedDomain, signedStackExtent, stackedLayerToCartesianPoints } from './chunk-XPHE45MJ.js';
 export { barKey, domainKey, pointKey, scatterPointKey, sliceKey, uniquifyKeys } from './chunk-ZSTWVBGC.js';
-export { XAxis, YAxis, estimateTickLabelWidth, formatTick, inferNumericTickFormatSpecifier, prepareAxisTicks, truncateTickLabel, useAxisScale } from './chunk-FABB2FE4.js';
-export { getScalePosition, getTicks } from './chunk-EG2UZ2PU.js';
-export { createBandScale, createLinearScale, createLogScale, createPointScale, createTimeScale, ensureNumericDomain, includeZero, inferCategoricalDomain, inferNumericDomain, inferPositiveDomain, inferTimeDomain, isLogDomain, logBaselineMarkMessage, logIncludeZeroMessage, logNonPositiveDomainMessage, toNumber } from './chunk-OETWQLQC.js';
-export { FunnelChart } from './chunk-MQKBUJM6.js';
-import { normalizeAccessor } from './chunk-UNOYQX5T.js';
-export { Chart, ChartProvider, ChartRoot, ChartSurface, PlotArea, ResponsiveContainer, calculatePlotArea, clampDimension, createPlotClipPathId, defaultChartMargin, defaultEmptyState, normalizeAccessor, normalizeMargin, readAccessor, resolveChartSize, useChartContext } from './chunk-UNOYQX5T.js';
+export { XAxis, YAxis, estimateTickLabelWidth, formatTick, inferNumericTickFormatSpecifier, prepareAxisTicks, truncateTickLabel, useAxisScale } from './chunk-TW3R2GEG.js';
+export { getScalePosition, getTicks } from './chunk-FFK66RGK.js';
+export { createBandScale, createLinearScale, createLogScale, createPointScale, createTimeScale, ensureNumericDomain, includeZero, inferCategoricalDomain, inferNumericDomain, inferPositiveDomain, inferTimeDomain, isLogDomain, logBaselineMarkMessage, logIncludeZeroMessage, logNonPositiveDomainMessage, toNumber } from './chunk-BDJ7UIEP.js';
+export { FunnelChart } from './chunk-RHBJQLDJ.js';
+import { normalizeAccessor } from './chunk-POQ2LYFF.js';
+export { Chart, ChartProvider, ChartRoot, ChartSurface, PlotArea, ResponsiveContainer, calculatePlotArea, clampDimension, createPlotClipPathId, defaultChartMargin, defaultEmptyState, normalizeAccessor, normalizeMargin, readAccessor, resolveChartSize, useChartContext } from './chunk-POQ2LYFF.js';
 import { useState, useRef, useCallback, useMemo, useEffect } from 'preact/hooks';
 import { jsx, jsxs } from 'preact/jsx-runtime';
 
@@ -835,127 +841,6 @@ var useTimeSeriesBuffer = ({
   };
 };
 
-// src/data/histogram-bins.ts
-var DEFAULT_BIN_COUNT = 10;
-var isValidSample = (value) => typeof value === "number" && Number.isFinite(value);
-var assertStrictlyIncreasingEdges = (edges) => {
-  for (let index = 1; index < edges.length; index += 1) {
-    if (!(edges[index] > edges[index - 1])) {
-      throw new Error("[kamod-charts] histogram edges must be strictly increasing.");
-    }
-  }
-};
-var buildEqualWidthEdges = (min, max, binCount) => {
-  if (binCount < 1) {
-    throw new Error("[kamod-charts] histogram binCount must be at least 1.");
-  }
-  if (min === max) {
-    return [min, min + 1];
-  }
-  const step = (max - min) / binCount;
-  const edges = [];
-  for (let index = 0; index <= binCount; index += 1) {
-    edges.push(index === binCount ? max : min + step * index);
-  }
-  return edges;
-};
-var findBinIndex = (value, edges) => {
-  const lastIndex = edges.length - 2;
-  for (let index = 0; index <= lastIndex; index += 1) {
-    const left = edges[index];
-    const right = edges[index + 1];
-    const isLast = index === lastIndex;
-    if (value < left) {
-      return -1;
-    }
-    if (isLast) {
-      if (value <= right) {
-        return index;
-      }
-      return -1;
-    }
-    if (value >= left && value < right) {
-      return index;
-    }
-  }
-  return -1;
-};
-var emptyBins = (edges) => {
-  const bins = [];
-  for (let index = 0; index < edges.length - 1; index += 1) {
-    bins.push({
-      index,
-      left: edges[index],
-      right: edges[index + 1],
-      count: 0
-    });
-  }
-  return bins;
-};
-var computeHistogramBins = (values, options = {}) => {
-  const samples = [];
-  let skippedCount = 0;
-  for (const value of values) {
-    if (!isValidSample(value)) {
-      skippedCount += 1;
-      continue;
-    }
-    samples.push(value);
-  }
-  let edges;
-  if (options.edges && options.edges.length >= 2) {
-    edges = [...options.edges];
-    assertStrictlyIncreasingEdges(edges);
-  } else {
-    const binCount = options.binCount ?? DEFAULT_BIN_COUNT;
-    if (samples.length === 0) {
-      edges = buildEqualWidthEdges(0, 1, binCount);
-    } else {
-      let min = samples[0];
-      let max = samples[0];
-      for (const sample of samples) {
-        if (sample < min) {
-          min = sample;
-        }
-        if (sample > max) {
-          max = sample;
-        }
-      }
-      edges = buildEqualWidthEdges(min, max, binCount);
-    }
-  }
-  const bins = emptyBins(edges);
-  let assignedCount = 0;
-  for (const sample of samples) {
-    const binIndex = findBinIndex(sample, edges);
-    if (binIndex < 0) {
-      skippedCount += 1;
-      continue;
-    }
-    bins[binIndex].count += 1;
-    assignedCount += 1;
-  }
-  return {
-    bins,
-    assignedCount,
-    skippedCount,
-    edges
-  };
-};
-var formatHistogramBinInterval = (bin, isLast) => {
-  const rightBracket = isLast ? "]" : ")";
-  return `[${bin.left}, ${bin.right}${rightBracket}`;
-};
-var histogramBinsToBarData = (result) => {
-  const lastIndex = result.bins.length - 1;
-  return result.bins.map((bin) => ({
-    bin: formatHistogramBinInterval(bin, bin.index === lastIndex),
-    count: bin.count,
-    left: bin.left,
-    right: bin.right
-  }));
-};
-
-export { AreaChartWithXBrush, LineChartWithXBrush, Sparkline, TimeSeriesBuffer, computeHistogramBins, findNearestDatumIndexByX, formatHistogramBinInterval, histogramBinsToBarData, useSynchronizedCartesianSelection, useSynchronizedCartesianXDomain, useTimeSeriesBuffer };
+export { AreaChartWithXBrush, LineChartWithXBrush, Sparkline, TimeSeriesBuffer, findNearestDatumIndexByX, useSynchronizedCartesianSelection, useSynchronizedCartesianXDomain, useTimeSeriesBuffer };
 //# sourceMappingURL=index.js.map
 //# sourceMappingURL=index.js.map

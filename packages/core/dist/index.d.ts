@@ -40,8 +40,12 @@ export { BandChartScale, BandScaleOptions, LinearChartScale, LinearScaleOptions,
 export { C as CategoricalDomain, a as ContinuousDomain, b as ContinuousDomainOptions, c as ContinuousDomainValue, D as DomainPadding, N as NumericDomain, S as ScaleKind, T as TimeDomain, e as ensureNumericDomain, i as includeZero, d as inferCategoricalDomain, f as inferNumericDomain, g as inferTimeDomain, t as toNumber } from './domain-DRh9lbdv.js';
 export { L as LogChartScale, a as LogScaleOptions, c as createLogScale, i as inferPositiveDomain, b as isLogDomain, l as logBaselineMarkMessage, d as logIncludeZeroMessage, e as logNonPositiveDomainMessage } from './log-scale-CzlObBRy.js';
 export { C as CartesianPoint, a as CartesianScaleOptions, i as inferCombinedNumericDomain } from './cartesian-uPkFDGqr.js';
-export { A as AreaSeries, a as AreaSeriesProps, B as BarSeries, b as BarSeriesProps, L as LineSeries, c as LineSeriesProps, P as PieSeries, d as PieSeriesProps, S as ScatterSeries, e as ScatterSeriesProps, f as StackSeries, g as StackedAreaSeries, h as StackedAreaSeriesProps, i as StackedLineSeries, j as StackedLineSeriesEntry, k as StackedLineSeriesProps, l as StackedValue, m as getSignedStackValues, n as getStackedValues, o as inferGroupedDomain, p as inferStackedDomain, s as signedStackExtent } from './stacked-line-series-1FYLUM5c.js';
+export { A as AreaSeries, a as AreaSeriesProps, B as BarSeries, b as BarSeriesProps, L as LineSeries, c as LineSeriesProps, P as PieSeries, d as PieSeriesProps, S as ScatterSeries, e as ScatterSeriesProps, f as StackSeries, g as StackedAreaSeries, h as StackedAreaSeriesProps, i as StackedLineSeries, j as StackedLineSeriesEntry, k as StackedLineSeriesProps, l as StackedValue, m as getSignedStackValues, n as getStackedValues, o as inferGroupedDomain, p as inferStackedDomain, s as signedStackExtent } from './stacked-line-series-D4dtsdVx.js';
 export { getStackedSeriesValueAt, stackedLayerToCartesianPoints } from './series/index.js';
+export { C as ChartDataScalar, a as ChartDatasetTransform, b as ChartDatasetView, c as ChartFilterOperator, r as readChartField, t as transformChartDataset } from './dataset-v-MvVLcg.js';
+export { ComputeHistogramBinsOptions, HistogramBin, HistogramBinsResult, computeHistogramBins, formatHistogramBinInterval, histogramBinsToBarData } from './data/index.js';
+export { ChartController, ChartControllerBindingOptions, ChartControllerOptions, ChartRuntimeAction, ChartRuntimeChange, ChartRuntimeScheduler, ChartRuntimeSnapshot, ChartRuntimeUpdate, createChartController, scheduleChartFrame, useChartController, useChartControllerProps, useChartRuntimeSnapshot } from './runtime/index.js';
+export { CHART_SPEC_JSON_SCHEMA, CHART_SPEC_VERSION, CartesianChartSpec, ChartRenderer, ChartRendererProps, ChartSpec, ChartSpecCartesianType, ChartSpecInteraction, ChartSpecIssue, ChartSpecLayout, ChartSpecResult, ChartSpecScale, ChartSpecSeries, CircularChartSpec, parseChartSpec } from './spec/index.js';
 import 'd3-scale';
 import './hierarchy-DNsWQ8xf.js';
 
@@ -246,43 +250,5 @@ declare const useChartFormat: (override?: ChartFormatOptions) => ChartFormatCont
 declare const createChartNumberFormatter: (format?: ChartFormatOptions) => Intl.NumberFormat;
 declare const createChartDateFormatter: (format?: ChartFormatOptions) => Intl.DateTimeFormat;
 
-type HistogramBin = {
-    index: number;
-    /** Left edge (inclusive). */
-    left: number;
-    /** Right edge: exclusive for interior bins; inclusive for the last bin. */
-    right: number;
-    count: number;
-};
-type HistogramBinsResult = {
-    bins: HistogramBin[];
-    /** Valid numeric samples assigned to exactly one bin. */
-    assignedCount: number;
-    /** Ignored `null`, `undefined`, and non-finite numbers. */
-    skippedCount: number;
-    edges: readonly number[];
-};
-type ComputeHistogramBinsOptions = {
-    /**
-     * Number of equal-width bins when `edges` is omitted.
-     * Ignored when `edges` is provided.
-     */
-    binCount?: number;
-    /** Monotonic bin edges (`length = binCount + 1`). Overrides `binCount`. */
-    edges?: readonly number[];
-};
-/**
- * Count-based histogram binning.
- * Interval rule: `[left, right)` for all bins except the last, which is `[left, right]` (right inclusive).
- */
-declare const computeHistogramBins: (values: readonly (number | null | undefined)[], options?: ComputeHistogramBinsOptions) => HistogramBinsResult;
-declare const formatHistogramBinInterval: (bin: HistogramBin, isLast: boolean) => string;
-declare const histogramBinsToBarData: (result: HistogramBinsResult) => Array<{
-    bin: string;
-    count: number;
-    left: number;
-    right: number;
-}>;
-
-export { AreaChartProps, AreaChartWithXBrush, CartesianActiveSelection, CartesianXBrushOptions, ChartCartesianScaleKind, ChartFormatOptions, ChartFormatProvider, ChartXViewportDomain, DataAccessor, DomainDataAccessor, LineChartProps, LineChartWithXBrush, LineCurve, NumericDataAccessor, Sparkline, TimeSeriesBuffer, XViewportChangeReason, composedConflictingYDomainMessage, composedDuplicateYAxisMessage, composedMissingDefaultYAxisMessage, composedUnknownYAxisMessage, composedYAxisOrientationMessage, computeHistogramBins, createChartDateFormatter, createChartNumberFormatter, findNearestDatumIndexByX, formatHistogramBinInterval, histogramBinsToBarData, useChartFormat, useSynchronizedCartesianSelection, useSynchronizedCartesianXDomain, useTimeSeriesBuffer };
-export type { AreaChartWithXBrushProps, ComputeHistogramBinsOptions, HistogramBin, HistogramBinsResult, SparklineProps, TimeSeriesAppendStats, TimeSeriesBufferMode, TimeSeriesBufferOptions, TimeSeriesBufferView, TimeSeriesDuplicatePolicy, TimeSeriesOutOfOrderPolicy, TimeSeriesTrailingView, TimeSeriesVisualScheduler, UseTimeSeriesBufferOptions, UseTimeSeriesBufferResult };
+export { AreaChartProps, AreaChartWithXBrush, CartesianActiveSelection, CartesianXBrushOptions, ChartCartesianScaleKind, ChartFormatOptions, ChartFormatProvider, ChartXViewportDomain, DataAccessor, DomainDataAccessor, LineChartProps, LineChartWithXBrush, LineCurve, NumericDataAccessor, Sparkline, TimeSeriesBuffer, XViewportChangeReason, composedConflictingYDomainMessage, composedDuplicateYAxisMessage, composedMissingDefaultYAxisMessage, composedUnknownYAxisMessage, composedYAxisOrientationMessage, createChartDateFormatter, createChartNumberFormatter, findNearestDatumIndexByX, useChartFormat, useSynchronizedCartesianSelection, useSynchronizedCartesianXDomain, useTimeSeriesBuffer };
+export type { AreaChartWithXBrushProps, SparklineProps, TimeSeriesAppendStats, TimeSeriesBufferMode, TimeSeriesBufferOptions, TimeSeriesBufferView, TimeSeriesDuplicatePolicy, TimeSeriesOutOfOrderPolicy, TimeSeriesTrailingView, TimeSeriesVisualScheduler, UseTimeSeriesBufferOptions, UseTimeSeriesBufferResult };

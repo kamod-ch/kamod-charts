@@ -8,6 +8,9 @@ const packDir = join(root, "packages/core");
 
 const fixture = `import type { JSX } from "preact";
 import { LineChart, type NumericDataAccessor } from "@kamod-ch/charts";
+import { createChartController, useChartControllerProps } from "@kamod-ch/charts/runtime";
+import { transformChartDataset } from "@kamod-ch/charts/data";
+import { ChartRenderer, parseChartSpec, type ChartSpec } from "@kamod-ch/charts/spec";
 
 type Row = {
   week: string;
@@ -97,6 +100,22 @@ export const mixedAsValue: JSX.Element = (
 
 // @ts-expect-error the wrapper must not accept a string field as a numeric key
 export const wrappedWeek = plot(rows, "week");
+
+const controller = createChartController({ data: rows, maxPoints: 100 });
+const view = transformChartDataset(rows, [{ type: "sort", field: "revenue", direction: "asc" }]);
+controller.setData(view.rows);
+const spec = {
+  version: 1,
+  type: "line",
+  x: { field: "week", scale: "point" },
+  series: [{ id: "revenue", field: "revenue" }],
+} satisfies ChartSpec;
+export const declarative: JSX.Element = <ChartRenderer spec={spec} data={rows} />;
+export const parsed = parseChartSpec(spec);
+export function Controlled(): JSX.Element {
+  const props = useChartControllerProps(controller, { xKey: "week", xScale: "point" });
+  return <LineChart {...props} xKey="week" series={[{ key: "revenue" }]} />;
+}
 `;
 
 const unused = `// @ts-expect-error unused directive must fail the typecheck

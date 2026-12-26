@@ -155,6 +155,18 @@ export default defineConfig({
           replacement: resolve(chartsSrc, "export/index.ts"),
         },
         {
+          find: "@kamod-ch/charts/runtime",
+          replacement: resolve(chartsSrc, "runtime/index.ts"),
+        },
+        {
+          find: "@kamod-ch/charts/data",
+          replacement: resolve(chartsSrc, "data/index.ts"),
+        },
+        {
+          find: "@kamod-ch/charts/spec",
+          replacement: resolve(chartsSrc, "spec/index.ts"),
+        },
+        {
           find: "@kamod-ch/charts",
           replacement: resolve(chartsSrc, "index.ts"),
         },
@@ -241,6 +253,8 @@ export default defineConfig({
         text: "Foundations",
         items: [
           { text: "Data", link: "/foundations/data" },
+          { text: "Chart runtime", link: "/foundations/chart-runtime" },
+          { text: "JSON chart spec", link: "/foundations/chart-spec" },
           { text: "Colors & themes", link: "/foundations/colors-and-themes" },
           { text: "Responsive charts", link: "/foundations/responsive-charts" },
           { text: "Accessibility", link: "/foundations/accessibility" },

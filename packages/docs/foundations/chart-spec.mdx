@@ -1,0 +1,67 @@
+---
+title: JSON chart spec
+description: Render data-driven dashboards with a versioned, validated JSON chart configuration.
+---
+
+Use the optional JSON spec when a dashboard configuration comes from storage, an API or an AI tool. The original JSX API remains available for every chart and custom slot. Version 1 supports line, area, bar, scatter, pie and donut charts.
+
+```tsx
+import { ChartRenderer, type ChartSpec } from "@kamod-ch/charts/spec";
+
+const spec = {
+  version: 1,
+  type: "bar",
+  dataset: "revenue",
+  title: "Monthly revenue",
+  x: { field: "month", scale: "band" },
+  series: [{ id: "revenue", field: "amount", color: "var(--chart-1)" }],
+  showGrid: true,
+  interaction: { tooltip: true },
+  layout: { height: 280, initialWidth: 640 },
+  transforms: [{ type: "filter", field: "amount", operator: "gt", value: 0 }],
+} satisfies ChartSpec;
+
+const datasets = {
+  revenue: [
+    { month: "Jan", amount: 120 },
+    { month: "Feb", amount: 160 },
+    { month: "Mar", amount: 140 },
+  ],
+};
+
+export const Revenue = () => <ChartRenderer spec={spec} datasets={datasets} />;
+```
+
+Import the usual chart theme once in your application. The renderer accepts `data` directly, or resolves the spec's dataset name from `datasets`. It never fetches a URL.
+
+## Validation before rendering
+
+```ts
+import { CHART_SPEC_JSON_SCHEMA, parseChartSpec } from "@kamod-ch/charts/spec";
+
+const result = parseChartSpec(JSON.parse(savedConfiguration));
+if (!result.ok) {
+  console.error(result.issues);
+}
+// CHART_SPEC_JSON_SCHEMA can be passed to a JSON Schema validator or a tool.
+```
+
+Unsupported fields, invalid scale combinations, unsafe colors and duplicate series IDs are rejected. The runtime parser is authoritative and reports paths. Configuration is JSON, so no callbacks, custom formatters, executable expressions or external resources. Use a native JSX chart where those features are needed.
+
+## Transform data independently
+
+```ts
+import { transformChartDataset } from "@kamod-ch/charts/data";
+
+const rows = [{ score: 2 }, { score: 5 }, { score: 1 }];
+const view = transformChartDataset(rows, [
+  { type: "sort", field: "score", direction: "desc" },
+  { type: "limit", count: 2 },
+]);
+// view.rows: [{ score: 5 }, { score: 2 }]
+// view.sourceIndices: [1, 0]
+```
+
+Filter / sort / limit execute in sequence, preserve equal-item order, and do not mutate the dataset. Field access is literal and own-property only. Missing and non-finite values sort last. Numeric values are not implicitly coerced from strings.
+
+Version 1 intentionally does not model every native chart option, multiple axes, custom slots or dashboard layout. It is a Kamod Charts configuration contract, not an ECharts Options parser.

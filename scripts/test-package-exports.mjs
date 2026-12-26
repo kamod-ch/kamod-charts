@@ -137,6 +137,23 @@ for (const symbol of seriesPieTypeExports) {
   }
 }
 
+for (const [subpath, symbols] of Object.entries({
+  runtime: ["createChartController", "useChartControllerProps", "useChartRuntimeSnapshot"],
+  data: ["transformChartDataset", "readChartField"],
+  spec: ["ChartRenderer", "parseChartSpec", "CHART_SPEC_JSON_SCHEMA"],
+})) {
+  const entry = packageJson.exports[`./${subpath}`];
+  const module = await import(resolve(root, "packages/core", entry.import));
+  for (const symbol of symbols) {
+    if (!(symbol in module) || !(symbol in rootModule)) {
+      throw new Error(`Missing ${subpath} or root export: ${symbol}`);
+    }
+  }
+}
+if ("useScatterSeriesGeometry" in rootModule) {
+  throw new Error("Private scatter probe geometry must not become a public API");
+}
+
 console.log("package exports ok");
 
 execFileSync(process.execPath, [resolve(root, "scripts/accessor-type-fixture.mjs")], {

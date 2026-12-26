@@ -25,6 +25,7 @@
     "test:exports": "pnpm build && node scripts/test-package-exports.mjs",
     "size:report": "pnpm build && node scripts/bundle-size-report.mjs",
     "bench:browser": "node scripts/browser-benchmark.mjs",
+    "bench:scatter-integrated": "node scripts/scatter-integrated-benchmark.mjs",
     "bench:comparison": "node scripts/comparison-benchmark.mjs",
     "smoke:consumer": "pnpm --filter @kamod-ch/charts build && node scripts/consumer-smoke.mjs",
     "consumer:report": "node scripts/consumer-bundle-report.mjs",

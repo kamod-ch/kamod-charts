@@ -83,3 +83,53 @@ describe("responsive Chart", () => {
     expect(container.querySelector("svg")?.getAttribute("width")).toBe("300");
   });
 });
+
+describe("responsive hidden containers", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    ResizeObserverMock.instances = [];
+  });
+
+  it("retains the last measurable width in a hidden tab and recovers", () => {
+    vi.stubGlobal("ResizeObserver", ResizeObserverMock);
+    const { container } = render(<Chart data={[{ value: 1 }]} initialWidth={320} responsive />);
+    const observer = ResizeObserverMock.instances[0]!;
+    const width = () => container.querySelector("svg")?.getAttribute("width");
+    act(() => observer.emit(0));
+    expect(width()).toBe("320");
+    act(() => observer.emit(512));
+    expect(width()).toBe("512");
+    act(() => observer.emit(0));
+    expect(width()).toBe("512");
+    act(() => observer.emit(640));
+    expect(width()).toBe("640");
+  });
+
+  it("coalesces latest measurements and ignores callbacks from a disconnected observer", () => {
+    vi.stubGlobal("ResizeObserver", ResizeObserverMock);
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
+      frames.push(callback),
+    );
+    const cancel = vi.fn();
+    vi.stubGlobal("cancelAnimationFrame", cancel);
+    const { container, rerender } = render(<Chart data={[]} initialWidth={320} responsive />);
+    const observer = ResizeObserverMock.instances[0]!;
+    act(() => {
+      observer.emit(400);
+      observer.emit(520);
+    });
+    expect(frames).toHaveLength(1);
+    act(() => frames[0]!(0));
+    expect(container.querySelector("svg")?.getAttribute("width")).toBe("520");
+    act(() => observer.emit(600));
+    rerender(<Chart data={[]} width={700} responsive={false} />);
+    expect(cancel).toHaveBeenCalledWith(2);
+    act(() => {
+      frames[1]!(0);
+      observer.emit(900);
+    });
+    expect(container.querySelector("svg")?.getAttribute("width")).toBe("700");
+    expect(frames).toHaveLength(2);
+  });
+});

@@ -158,7 +158,19 @@
       "types": "./dist/motion/index.d.ts",
       "import": "./dist/motion/index.js"
     },
-    "./theme.css": "./dist/theme/tokens.css"
+    "./theme.css": "./dist/theme/tokens.css",
+    "./data": {
+      "types": "./dist/data/index.d.ts",
+      "import": "./dist/data/index.js"
+    },
+    "./runtime": {
+      "types": "./dist/runtime/index.d.ts",
+      "import": "./dist/runtime/index.js"
+    },
+    "./spec": {
+      "types": "./dist/spec/index.d.ts",
+      "import": "./dist/spec/index.js"
+    }
   },
   "publishConfig": {
     "access": "public"

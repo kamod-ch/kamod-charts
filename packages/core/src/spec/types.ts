@@ -1,0 +1,60 @@
+import type { ChartDatasetTransform } from "../data/dataset";
+
+export type ChartSpecScale = "point" | "band" | "linear" | "time";
+export type ChartSpecCartesianType = "line" | "area" | "bar" | "scatter";
+
+export interface ChartSpecLayout {
+  width?: number;
+  height?: number;
+  initialWidth?: number;
+  responsive?: boolean;
+}
+
+export interface ChartSpecInteraction {
+  tooltip?: boolean;
+  zoom?: boolean;
+}
+
+interface ChartSpecBase {
+  version: 1;
+  dataset?: string;
+  transforms?: readonly ChartDatasetTransform[];
+  title?: string;
+  description?: string;
+  layout?: ChartSpecLayout;
+  interaction?: ChartSpecInteraction;
+  showLegend?: boolean;
+}
+
+export interface ChartSpecSeries {
+  id: string;
+  field: string;
+  label?: string;
+  /** Hex color or a semantic var(--chart-N) token. */
+  color?: string;
+}
+
+export interface CartesianChartSpec extends ChartSpecBase {
+  type: ChartSpecCartesianType;
+  x: { field: string; scale: ChartSpecScale };
+  series: readonly ChartSpecSeries[];
+  showGrid?: boolean;
+}
+
+export interface CircularChartSpec extends ChartSpecBase {
+  type: "pie" | "donut";
+  labelField: string;
+  valueField: string;
+  colors?: readonly string[];
+}
+
+export type ChartSpec = CartesianChartSpec | CircularChartSpec;
+
+export interface ChartSpecIssue {
+  path: string;
+  message: string;
+}
+
+export type ChartSpecResult =
+  | { ok: true; spec: ChartSpec }
+  | { ok: false; issues: readonly ChartSpecIssue[] };

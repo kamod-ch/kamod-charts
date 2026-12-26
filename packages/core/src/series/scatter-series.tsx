@@ -46,7 +46,8 @@ export interface ScatterSeriesProps<TDatum> {
   class?: string;
 }
 
-export const ScatterSeries = <TDatum,>({
+/** @internal Shared projection for SVG and the private renderer benchmark. */
+export const useScatterSeriesGeometry = <TDatum,>({
   yKey,
   xKey,
   xScale,
@@ -68,13 +69,9 @@ export const ScatterSeries = <TDatum,>({
   seriesPointRadius,
   sortByRadius,
   pointIdKey,
-  activeIndex = null,
   categoryContext = null,
-  seriesLabel,
-  renderPoint,
-  class: className,
 }: ScatterSeriesProps<TDatum>) => {
-  const { data, xKey: contextXKey } = useChartContext<TDatum>();
+  const { data, xKey: contextXKey, plotArea } = useChartContext<TDatum>();
   const resolvedXKey = xKey ?? contextXKey;
   const readY = useMemo(() => normalizeAccessor(yKey), [yKey]);
   const scales = useCartesianScales({
@@ -138,6 +135,12 @@ export const ScatterSeries = <TDatum,>({
     ],
   );
 
+  return { layouts, plotArea, readY, seriesId };
+};
+
+export const ScatterSeries = <TDatum,>(props: ScatterSeriesProps<TDatum>) => {
+  const { class: className, id, activeIndex = null, renderPoint, seriesLabel } = props;
+  const { layouts, readY, seriesId } = useScatterSeriesGeometry(props);
   return (
     <g class={className} data-kamod-chart-scatter-series="" data-kamod-chart-series-id={id}>
       {layouts

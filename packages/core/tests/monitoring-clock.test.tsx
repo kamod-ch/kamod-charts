@@ -1,3 +1,4 @@
+/** @jsxImportSource preact */
 import { useEffect } from "preact/hooks";
 import { describe, expect, it } from "vitest";
 import { createMonitoringSimulation } from "../../docs/lib/monitoring-simulation";

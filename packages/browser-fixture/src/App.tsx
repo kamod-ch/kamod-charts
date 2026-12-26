@@ -15,6 +15,7 @@ import { ControlledFixture } from "./ControlledFixture";
 import { StreamingFixture } from "./StreamingFixture";
 import { MonitoringFixture } from "./MonitoringFixture";
 import { LargeSeriesFixture } from "./LargeSeriesFixture";
+import { IntegratedScatterFixture } from "./IntegratedScatterFixture";
 import { CanvasProbeFixture } from "./CanvasProbeFixture";
 import { ExportFixture } from "./ExportFixture";
 import { ExtendedChartsFixture } from "./ExtendedChartsFixture";
@@ -82,6 +83,16 @@ export const App = () => {
 
   if (page === "large-series") {
     return <LargeSeriesFixture />;
+  }
+
+  if (page === "scatter-integrated") {
+    const points = Math.min(50_000, Math.max(1, Number(params.get("points")) || 2_000));
+    return (
+      <IntegratedScatterFixture
+        points={Math.floor(points)}
+        renderer={params.get("renderer") === "canvas" ? "canvas" : "svg"}
+      />
+    );
   }
 
   if (page === "canvas-probe") {
