@@ -15,3 +15,11 @@ export type {
   HistogramBin,
   HistogramBinsResult,
 } from "./histogram-bins";
+export { aggregateChartDataset, validateChartAggregation } from "./aggregate";
+export type {
+  ChartAggregateMetric,
+  ChartAggregateOperation,
+  ChartAggregatedDataset,
+  ChartDatasetAggregation,
+  ChartAggregationIssue,
+} from "./aggregate";

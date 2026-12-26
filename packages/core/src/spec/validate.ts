@@ -1,3 +1,4 @@
+import { validateChartAggregation } from "../data/aggregate";
 import type { ChartSpec, ChartSpecIssue, ChartSpecResult } from "./types";
 
 export const CHART_SPEC_VERSION = 1 as const;
@@ -11,6 +12,8 @@ const commonFields = [
   "type",
   "dataset",
   "transforms",
+  "aggregate",
+  "resultTransforms",
   "title",
   "description",
   "layout",
@@ -154,12 +157,19 @@ export const parseChartSpec = (input: unknown): ChartSpecResult => {
       else Array.from(input.colors).forEach((value, index) => colors(value, `$.colors[${index}]`));
     }
   }
-  if (own(input, "transforms")) {
-    if (!Array.isArray(input.transforms) || input.transforms.length > 64)
-      issue("$.transforms", "Expected at most 64 transformations");
+  if (own(input, "aggregate"))
+    for (const problem of validateChartAggregation(input.aggregate))
+      issue(`$.aggregate${problem.path.slice(1)}`, problem.message);
+  if (own(input, "resultTransforms") && !own(input, "aggregate"))
+    issue("$.resultTransforms", "Result transformations require aggregate");
+  for (const key of ["transforms", "resultTransforms"] as const) {
+    if (!own(input, key)) continue;
+    const transforms = input[key];
+    if (!Array.isArray(transforms) || transforms.length > 64)
+      issue(`$.${key}`, "Expected at most 64 transformations");
     else
-      Array.from(input.transforms).forEach((value, index) => {
-        const path = `$.transforms[${index}]`;
+      Array.from(transforms).forEach((value, index) => {
+        const path = `$.${key}[${index}]`;
         if (!isObject(value)) {
           issue(path, "Expected a transformation object");
           return;
@@ -203,6 +213,26 @@ export const parseChartSpec = (input: unknown): ChartSpecResult => {
             issue(`${path}.type`, "Unsupported transformation");
         }
       });
+  }
+  if (issues.length === 0 && own(input, "aggregate")) {
+    const spec = input as unknown as ChartSpec;
+    const fields = new Set([
+      ...spec.aggregate!.groupBy,
+      ...spec.aggregate!.metrics.map((metric) => metric.as),
+    ]);
+    const checkField = (field: string, path: string) => {
+      if (!fields.has(field)) issue(path, "Field is not produced by the aggregate");
+    };
+    if ("x" in spec) {
+      checkField(spec.x.field, "$.x.field");
+      spec.series.forEach((series, index) => checkField(series.field, `$.series[${index}].field`));
+    } else {
+      checkField(spec.labelField, "$.labelField");
+      checkField(spec.valueField, "$.valueField");
+    }
+    spec.resultTransforms?.forEach((transform, index) => {
+      if ("field" in transform) checkField(transform.field, `$.resultTransforms[${index}].field`);
+    });
   }
   return issues.length === 0
     ? { ok: true, spec: input as unknown as ChartSpec }

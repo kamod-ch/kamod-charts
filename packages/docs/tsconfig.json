@@ -23,6 +23,7 @@
       "@kamod-ch/charts/radar": ["../core/src/charts/radar-chart.tsx"],
       "@kamod-ch/charts/radial-bar": ["../core/src/charts/radial-bar-chart.tsx"],
       "@kamod-ch/charts/line": ["../core/src/charts/line-chart.tsx"],
+      "@kamod-ch/charts/multi-pane": ["../core/src/charts/multi-pane-chart.tsx"],
       "@kamod-ch/charts/runtime": ["../core/src/runtime/index.ts"],
       "@kamod-ch/charts/data": ["../core/src/data/index.ts"],
       "@kamod-ch/charts/spec": ["../core/src/spec/index.ts"],

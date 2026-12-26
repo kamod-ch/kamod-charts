@@ -119,3 +119,6 @@ export type {
   XViewportChangeReason,
 } from "./types";
 export type { ChartAnimate, ChartAnimateOptions } from "../animation";
+
+export { MultiPaneChart } from "./multi-pane-chart";
+export type { MultiPaneChartPane, MultiPaneChartProps } from "./multi-pane-chart";

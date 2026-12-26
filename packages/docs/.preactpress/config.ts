@@ -155,6 +155,10 @@ export default defineConfig({
           replacement: resolve(chartsSrc, "export/index.ts"),
         },
         {
+          find: "@kamod-ch/charts/multi-pane",
+          replacement: resolve(chartsSrc, "charts/multi-pane-chart.tsx"),
+        },
+        {
           find: "@kamod-ch/charts/runtime",
           replacement: resolve(chartsSrc, "runtime/index.ts"),
         },
@@ -254,6 +258,7 @@ export default defineConfig({
         items: [
           { text: "Data", link: "/foundations/data" },
           { text: "Chart runtime", link: "/foundations/chart-runtime" },
+          { text: "Chart groups & multi-pane", link: "/foundations/chart-groups" },
           { text: "JSON chart spec", link: "/foundations/chart-spec" },
           { text: "Colors & themes", link: "/foundations/colors-and-themes" },
           { text: "Responsive charts", link: "/foundations/responsive-charts" },

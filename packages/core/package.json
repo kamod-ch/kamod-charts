@@ -163,6 +163,10 @@
       "types": "./dist/data/index.d.ts",
       "import": "./dist/data/index.js"
     },
+    "./multi-pane": {
+      "types": "./dist/charts/multi-pane-chart.d.ts",
+      "import": "./dist/charts/multi-pane-chart.js"
+    },
     "./runtime": {
       "types": "./dist/runtime/index.d.ts",
       "import": "./dist/runtime/index.js"

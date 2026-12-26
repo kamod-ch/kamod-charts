@@ -16,6 +16,8 @@ export type XViewportWheelZoomMode = "modifier" | "focus";
 
 export interface XViewportInteractionOptions {
   wheelZoom?: boolean | XViewportWheelZoomMode;
+  /** Optional shared continuous extent for coordinated charts with unequal data ranges. */
+  extents?: ChartXViewportDomain;
   /** Minimum viewport span in data units (ms for time). */
   minSpan?: number;
 }
@@ -63,10 +65,27 @@ export const useCartesianXViewportGestures = <TDatum>({
   /** Called synchronously when a pan actually arms, including the touch slop commit. */
   onPanStart?: () => void;
 }) => {
-  const extents = useMemo(
-    () => inferContinuousXDomainFromData(data, xKey, xScale),
-    [data, xKey, xScale],
-  );
+  const extents = useMemo(() => {
+    const shared = interaction.extents;
+    if (shared && (xScale === "linear" || xScale === "time")) {
+      const [a, b] = shared;
+      const start = a instanceof Date ? a.getTime() : a;
+      const end = b instanceof Date ? b.getTime() : b;
+      if (
+        !Number.isFinite(start) ||
+        !Number.isFinite(end) ||
+        (xScale === "linear" && (a instanceof Date || b instanceof Date)) ||
+        (xScale === "time" &&
+          (!Number.isFinite(new Date(start).getTime()) ||
+            !Number.isFinite(new Date(end).getTime())))
+      )
+        throw new RangeError("Invalid shared viewport extents");
+      const min = Math.min(start, end);
+      const max = Math.max(start, end);
+      return xScale === "time" ? ([new Date(min), new Date(max)] as const) : ([min, max] as const);
+    }
+    return inferContinuousXDomainFromData(data, xKey, xScale);
+  }, [data, xKey, xScale, interaction.extents]);
   const [internalDomain, setInternalDomain] = useState<ChartXViewportDomain | undefined>(undefined);
   const isControlled = controlledDomain != null;
   const lastEmittedRef = useRef<ChartXViewportDomain | undefined>(undefined);

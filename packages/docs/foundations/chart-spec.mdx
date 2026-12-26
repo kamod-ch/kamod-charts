@@ -65,3 +65,32 @@ const view = transformChartDataset(rows, [
 Filter / sort / limit execute in sequence, preserve equal-item order, and do not mutate the dataset. Field access is literal and own-property only. Missing and non-finite values sort last. Numeric values are not implicitly coerced from strings.
 
 Version 1 intentionally does not model every native chart option, multiple axes, custom slots or dashboard layout. It is a Kamod Charts configuration contract, not an ECharts Options parser.
+
+## Group, aggregate and rank a dataset
+
+A v1 spec can optionally aggregate source rows after `transforms`, then filter/sort/limit the aggregate rows with `resultTransforms`. For example, compute total revenue per region and show the top three:
+
+```tsx
+const rankedRevenue = {
+  version: 1,
+  type: "bar",
+  x: { field: "region", scale: "band" },
+  series: [{ id: "revenue", field: "total" }],
+  transforms: [{ type: "filter", field: "amount", operator: "gt", value: 0 }],
+  aggregate: {
+    groupBy: ["region"],
+    metrics: [
+      { op: "sum", field: "amount", as: "total" },
+      { op: "count", as: "orders" },
+    ],
+  },
+  resultTransforms: [
+    { type: "sort", field: "total", direction: "desc" },
+    { type: "limit", count: 3 },
+  ],
+} satisfies ChartSpec;
+
+<ChartRenderer spec={rankedRevenue} data={orders} />;
+```
+
+The parser rejects duplicate output fields, unknown aggregate field references and post-aggregation transformations without aggregation. Metrics support count, count-valid, sum, mean, min and max. Missing or non-finite numeric values do not participate in numeric metrics; empty numeric results are null.

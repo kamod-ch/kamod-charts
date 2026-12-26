@@ -35,6 +35,7 @@ Many chart libraries are React-specific or depend on `preact/compat`, while gene
 - **Tree-shakeable** — dedicated subpath exports let you import only the chart or module you need.
 - **Accessible** — keyboard navigation, live regions, chart descriptions, and optional data tables.
 - **Responsive and SSR-safe** — stable initial dimensions avoid hydration mismatches before `ResizeObserver` runs.
+- **Multi-pane charts and chart groups** — synchronized X selection and zoom for different datasets, with independent Y axes.
 - **Chart runtime and JSON spec** — optional controlled state, bounded streaming, deterministic transforms, and validated declarative charts.
 - **Animation is optional** — static imports do not load the Motion integration.
 
@@ -98,6 +99,8 @@ export function RevenueChart() {
 ## Declarative and streaming charts
 
 Use the [Chart runtime](https://kamod-ch.github.io/kamod-charts/foundations/chart-runtime) to coordinate controlled charts, or the [JSON chart spec](https://kamod-ch.github.io/kamod-charts/foundations/chart-spec) to render validated dashboard configuration. Both are optional, additive APIs. JSX remains the primary API and SVG remains the renderer.
+
+For separate datasets and aligned time-series panels, see [Chart groups and multi-pane charts](https://kamod-ch.github.io/kamod-charts/foundations/chart-groups). Dataset aggregation supports group-by, numeric summaries and source-row lineage.
 
 ## Available charts
 
@@ -174,6 +177,7 @@ Static imports such as `@kamod-ch/charts/line` remain motion-free. See the [moti
 | ---------------------------------------------------------------------- | ------------------------------------------------- |
 | `@kamod-ch/charts`                                                     | Complete public API                               |
 | `@kamod-ch/charts/line`, `/area`, `/bar`, `/pie`, `/donut`, `/scatter` | High-level chart components                       |
+| `@kamod-ch/charts/multi-pane`                                          | Synchronized vertical chart panes                 |
 | `@kamod-ch/charts/runtime`                                             | Chart controller and Preact bindings              |
 | `@kamod-ch/charts/data`                                                | Deterministic data transforms                     |
 | `@kamod-ch/charts/spec`                                                | JSON chart schema, parser and renderer            |

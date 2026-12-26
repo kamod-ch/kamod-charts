@@ -138,9 +138,17 @@ for (const symbol of seriesPieTypeExports) {
 }
 
 for (const [subpath, symbols] of Object.entries({
-  runtime: ["createChartController", "useChartControllerProps", "useChartRuntimeSnapshot"],
-  data: ["transformChartDataset", "readChartField"],
+  runtime: [
+    "createChartController",
+    "useChartControllerProps",
+    "useChartRuntimeSnapshot",
+    "createChartGroup",
+    "useChartGroupProps",
+    "inferChartGroupDomain",
+  ],
+  data: ["transformChartDataset", "readChartField", "aggregateChartDataset"],
   spec: ["ChartRenderer", "parseChartSpec", "CHART_SPEC_JSON_SCHEMA"],
+  "multi-pane": ["MultiPaneChart"],
 })) {
   const entry = packageJson.exports[`./${subpath}`];
   const module = await import(resolve(root, "packages/core", entry.import));

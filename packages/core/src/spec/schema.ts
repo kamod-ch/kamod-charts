@@ -44,6 +44,27 @@ const transform = {
     closed({ type: { const: "limit" }, count: integer, offset: integer }, ["type", "count"]),
   ],
 };
+const outputField = { ...field, not: { enum: ["__proto__", "constructor", "prototype"] } };
+const aggregation = closed(
+  {
+    groupBy: { type: "array", maxItems: 16, uniqueItems: true, items: outputField },
+    metrics: {
+      type: "array",
+      minItems: 1,
+      maxItems: 64,
+      items: {
+        oneOf: [
+          closed({ op: { const: "count" }, as: outputField }, ["op", "as"]),
+          closed(
+            { op: { enum: ["sum", "mean", "min", "max", "count-valid"] }, field, as: outputField },
+            ["op", "field", "as"],
+          ),
+        ],
+      },
+    },
+  },
+  ["groupBy", "metrics"],
+);
 const common = {
   version: { const: 1 },
   dataset: field,
@@ -58,6 +79,8 @@ const common = {
   interaction: closed({ tooltip: bool, zoom: bool }),
   showLegend: bool,
   transforms: { type: "array", maxItems: 64, items: transform },
+  aggregate: aggregation,
+  resultTransforms: { type: "array", maxItems: 64, items: transform },
 };
 const series = {
   type: "array",
@@ -69,10 +92,11 @@ const x = (scales: readonly string[]) =>
   closed({ field, scale: { enum: scales } }, ["field", "scale"]);
 const noZoom = closed({ tooltip: bool, zoom: { const: false } });
 
-/** JSON Schema for agent tooling. Runtime validation additionally rejects duplicate series IDs. */
+/** JSON Schema for agent tooling. Runtime validation additionally checks duplicate IDs/output fields and aggregate field references. */
 export const CHART_SPEC_JSON_SCHEMA = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
   title: "Kamod Chart Spec v1",
+  dependentRequired: { resultTransforms: ["aggregate"] },
   oneOf: [
     closed(
       {

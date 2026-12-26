@@ -1,3 +1,4 @@
+import { MultiPaneFixture } from "./MultiPaneFixture";
 import { BarFixture } from "./BarFixture";
 import { StackFixture } from "./StackFixture";
 import { SpecialFixture } from "./SpecialFixture";
@@ -83,6 +84,10 @@ export const App = () => {
 
   if (page === "large-series") {
     return <LargeSeriesFixture />;
+  }
+
+  if (page === "multi-pane") {
+    return <MultiPaneFixture />;
   }
 
   if (page === "scatter-integrated") {

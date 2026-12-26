@@ -8,8 +8,9 @@ const packDir = join(root, "packages/core");
 
 const fixture = `import type { JSX } from "preact";
 import { LineChart, type NumericDataAccessor } from "@kamod-ch/charts";
-import { createChartController, useChartControllerProps } from "@kamod-ch/charts/runtime";
-import { transformChartDataset } from "@kamod-ch/charts/data";
+import { MultiPaneChart } from "@kamod-ch/charts/multi-pane";
+import { createChartGroup, useChartGroupProps, createChartController, useChartControllerProps } from "@kamod-ch/charts/runtime";
+import { aggregateChartDataset, transformChartDataset } from "@kamod-ch/charts/data";
 import { ChartRenderer, parseChartSpec, type ChartSpec } from "@kamod-ch/charts/spec";
 
 type Row = {
@@ -112,6 +113,16 @@ const spec = {
 } satisfies ChartSpec;
 export const declarative: JSX.Element = <ChartRenderer spec={spec} data={rows} />;
 export const parsed = parseChartSpec(spec);
+const grouped = aggregateChartDataset(rows, { groupBy: ["week"], metrics: [{ op: "sum", field: "revenue", as: "total" }] });
+export const totals: JSX.Element = <ChartRenderer spec={spec} data={grouped.rows} />;
+const group = createChartGroup({ xScale: "linear", fullDomain: [0, 100] });
+export function GroupedChart(): JSX.Element {
+  const props = useChartGroupProps(group, { id: "revenue", data: rows, xKey: "revenue", zoom: true });
+  return <LineChart {...props} series={[{ key: "revenue" }]} />;
+}
+export const multiPane: JSX.Element = <MultiPaneChart title="Metrics" xScale="linear" panes={[
+  { id: "one", type: "line", props: { data: rows, xKey: "revenue", series: [{ key: "revenue" }] } },
+]} />;
 export function Controlled(): JSX.Element {
   const props = useChartControllerProps(controller, { xKey: "week", xScale: "point" });
   return <LineChart {...props} xKey="week" series={[{ key: "revenue" }]} />;

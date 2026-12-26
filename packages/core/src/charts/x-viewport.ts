@@ -141,43 +141,27 @@ export const clampXViewportDomain = (
 ): ChartXViewportDomain => {
   const [viewStart, viewEnd] = normalizeChartXDomain(domain);
   const [extentStart, extentEnd] = normalizeChartXDomain(extents);
-  const minSpan = minSpanOverride ?? minXViewportSpan(xScale);
-
-  if (viewStart instanceof Date && viewEnd instanceof Date) {
-    const extentMin = extentStart instanceof Date ? extentStart.getTime() : 0;
-    const extentMax = extentEnd instanceof Date ? extentEnd.getTime() : 0;
-    let start = viewStart.getTime();
-    let end = viewEnd.getTime();
-    if (end - start < minSpan) {
-      end = start + minSpan;
-    }
-    if (start < extentMin) {
-      start = extentMin;
-      end = Math.max(start + minSpan, end);
-    }
-    if (end > extentMax) {
-      end = extentMax;
-      start = Math.min(end - minSpan, start);
-    }
-    return normalizeChartXDomain([new Date(start), new Date(end)]);
-  }
-
-  let start = viewStart as number;
-  let end = viewEnd as number;
-  const extentMin = extentStart as number;
-  const extentMax = extentEnd as number;
-  if (end - start < minSpan) {
-    end = start + minSpan;
-  }
-  if (start < extentMin) {
-    start = extentMin;
-    end = Math.max(start + minSpan, end);
-  }
-  if (end > extentMax) {
-    end = extentMax;
-    start = Math.min(end - minSpan, start);
-  }
-  return normalizeChartXDomain([start, end]);
+  const value = (bound: number | Date) => (bound instanceof Date ? bound.getTime() : bound);
+  const min = value(extentStart);
+  const max = value(extentEnd);
+  const desiredMin = value(viewStart);
+  const desiredMax = value(viewEnd);
+  const requestedMinSpan = minSpanOverride ?? minXViewportSpan(xScale);
+  const minSpan = Number.isFinite(requestedMinSpan)
+    ? Math.max(0, requestedMinSpan)
+    : minXViewportSpan(xScale);
+  const output = (start: number, end: number): ChartXViewportDomain =>
+    xScale === "time" || viewStart instanceof Date
+      ? [new Date(start), new Date(end)]
+      : [start, end];
+  if (![min, max, desiredMin, desiredMax].every(Number.isFinite))
+    return normalizeChartXDomain(extents);
+  const span = Math.min(max - min, Math.max(minSpan, desiredMax - desiredMin));
+  if (span >= max - min) return output(min, max);
+  // Shift a partially or wholly outside window instead of shrinking it on every pan.
+  // This also keeps degenerate extents (one sampled row) inside the data range.
+  const start = Math.max(min, Math.min(desiredMin, max - span));
+  return output(start, Math.min(max, start + span));
 };
 
 export const panXViewportDomain = (

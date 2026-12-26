@@ -5,6 +5,7 @@ import { DonutChart } from "../charts/donut-chart";
 import { LineChart } from "../charts/line-chart";
 import { PieChart } from "../charts/pie-chart";
 import { ScatterChart } from "../charts/scatter-chart";
+import { aggregateChartDataset } from "../data/aggregate";
 import { readChartField, transformChartDataset } from "../data/dataset";
 import type { CartesianChartSpec, ChartSpec } from "./types";
 import { parseChartSpec } from "./validate";
@@ -65,9 +66,8 @@ const ValidChart = <TDatum extends object>({
   spec: ChartSpec;
   data: readonly TDatum[];
 }) => {
-  const view = useMemo(() => transformChartDataset(data, spec.transforms), [data, spec.transforms]);
   const common = {
-    data: view.rows,
+    data,
     title: spec.title,
     description: spec.description,
     initialWidth: spec.layout?.initialWidth ?? 640,
@@ -113,6 +113,33 @@ const ValidChart = <TDatum extends object>({
   }
 };
 
+const PreparedChart = <TDatum extends object>({
+  spec,
+  data,
+}: {
+  spec: ChartSpec;
+  data: readonly TDatum[];
+}) => {
+  const prepared = useMemo(() => {
+    try {
+      const source = transformChartDataset(data, spec.transforms);
+      const aggregated = spec.aggregate
+        ? aggregateChartDataset(source.rows, spec.aggregate, source.sourceIndices)
+        : undefined;
+      const rows: readonly object[] = aggregated
+        ? transformChartDataset(aggregated.rows, spec.resultTransforms).rows
+        : source.rows;
+      return { ok: true as const, rows };
+    } catch (cause) {
+      return {
+        ok: false as const,
+        message: cause instanceof Error ? cause.message : "Dataset preparation failed",
+      };
+    }
+  }, [data, spec.transforms, spec.aggregate, spec.resultTransforms]);
+  return prepared.ok ? <ValidChart spec={spec} data={prepared.rows} /> : error(prepared.message);
+};
+
 /** Renders only the supported spec subset; data is always supplied locally by the caller. */
 export const ChartRenderer = <TDatum extends object>({
   spec: input,
@@ -131,5 +158,5 @@ export const ChartRenderer = <TDatum extends object>({
   if (!Array.isArray(rows)) return error("Chart dataset was not supplied");
   if (Array.from(rows).some((row) => row == null || typeof row !== "object" || Array.isArray(row)))
     return error("Chart dataset rows must be objects");
-  return <ValidChart spec={spec} data={rows as readonly TDatum[]} />;
+  return <PreparedChart spec={spec} data={rows as readonly TDatum[]} />;
 };

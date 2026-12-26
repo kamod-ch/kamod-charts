@@ -42,3 +42,7 @@ Date: 2026-12-26. Baseline: local `feat/recharts` at `0869c4d`. The public `main
 - Passed on the existing installed dependencies: core and docs TypeScript checks; Oxlint; Oxfmt; 803 Vitest tests (89 files); three Node benchmark/graph test files; core ESM/declaration build; browser fixture Vite build; PreactPress client and SSR build; dist subpath module/symbol checks; local consumer declaration fixture against the built workspace package.
 - Restricted environment: Playwright Chromium cannot start (sandbox operation not permitted); the isolated consumer fixture's package/install subprocess was blocked. Repeat browser, fresh packed-consumer and manual screen-reader tests on a normal development workstation. Regenerated dist inventory is not a measured consumer bundle size or an approval to publish.
 - Next: run the integrated experiment and capture browser traces before making a renderer decision; design multi-pane/group synchronization by X value; expand the JSON spec only against tested use cases; then add an OpenUI adapter, comparison documentation and release checks.
+
+## Second delivery
+
+[Phase 2: synchronized analytics and multi-pane charts](./echarts-roadmap-phase-2.md) records the new group controller, indexed selection, multi-pane chart, dataset aggregation/lineage and JSON pipeline, along with verified tests, measured Node lookup performance and the remaining browser, Dashboard Spec, Canvas and OpenUI gates.

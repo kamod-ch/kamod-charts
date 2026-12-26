@@ -36,3 +36,29 @@ Nullish y-values create gaps for line charts unless `connectNulls` is enabled.
 - Prefer centralized datasets in your app so demos and production stay consistent.
 
 Docs examples live in `packages/docs/data/datasets.ts`.
+
+## Group-by aggregation and lineage
+
+```ts
+import { aggregateChartDataset, transformChartDataset } from "@kamod-ch/charts/data";
+
+const selected = transformChartDataset(rows, [
+  { type: "filter", field: "amount", operator: "gt", value: 0 },
+]);
+const grouped = aggregateChartDataset(
+  selected.rows,
+  {
+    groupBy: ["region", "product"],
+    metrics: [
+      { op: "sum", field: "amount", as: "revenue" },
+      { op: "mean", field: "amount", as: "avg" },
+      { op: "count", as: "orders" },
+    ],
+  },
+  selected.sourceIndices,
+);
+```
+
+Each output row has its own original source-index list in `grouped.sourceIndices`. This makes per-group drilldown possible without mutating input rows. Group order follows the first encountered row. Empty groupBy creates a single global summary (including for an empty input); grouping fields distinguish strings, numbers, booleans and null, and valid Date keys become ISO strings.
+
+`count` counts all rows; `count-valid` counts finite numeric values in a field. Sum, mean, min and max return null when no numeric values are present. No numeric string coercion. Result transformations operate on aggregate rows, not on the original rows.

@@ -1,3 +1,4 @@
+import type { ChartDatasetAggregation } from "../data/aggregate";
 import type { ChartDatasetTransform } from "../data/dataset";
 
 export type ChartSpecScale = "point" | "band" | "linear" | "time";
@@ -19,6 +20,9 @@ interface ChartSpecBase {
   version: 1;
   dataset?: string;
   transforms?: readonly ChartDatasetTransform[];
+  /** Applied after source transformations, before result transformations. */
+  aggregate?: ChartDatasetAggregation;
+  resultTransforms?: readonly ChartDatasetTransform[];
   title?: string;
   description?: string;
   layout?: ChartSpecLayout;

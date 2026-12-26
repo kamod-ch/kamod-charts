@@ -21,6 +21,7 @@ export default defineConfig({
     "charts/heatmap-chart": "src/charts/heatmap-chart.tsx",
     "charts/radar-chart": "src/charts/radar-chart.tsx",
     "charts/radial-bar-chart": "src/charts/radial-bar-chart.tsx",
+    "charts/multi-pane-chart": "src/charts/multi-pane-chart.tsx",
     "charts/line-chart": "src/charts/line-chart.tsx",
     "charts/pie-chart": "src/charts/pie-chart.tsx",
     "charts/donut-chart": "src/charts/donut-chart.tsx",
