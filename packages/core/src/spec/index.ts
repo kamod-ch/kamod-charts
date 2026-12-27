@@ -15,3 +15,5 @@ export type {
 } from "./types";
 
 export { CHART_SPEC_JSON_SCHEMA } from "./schema";
+export { prepareChartSpecData } from "./prepare";
+export type { PreparedChartDataset } from "./prepare";

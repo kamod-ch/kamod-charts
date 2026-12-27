@@ -100,7 +100,7 @@ export function RevenueChart() {
 
 Use the [Chart runtime](https://kamod-ch.github.io/kamod-charts/foundations/chart-runtime) to coordinate controlled charts, or the [JSON chart spec](https://kamod-ch.github.io/kamod-charts/foundations/chart-spec) to render validated dashboard configuration. Both are optional, additive APIs. JSX remains the primary API and SVG remains the renderer.
 
-For separate datasets and aligned time-series panels, see [Chart groups and multi-pane charts](https://kamod-ch.github.io/kamod-charts/foundations/chart-groups). Dataset aggregation supports group-by, numeric summaries and source-row lineage.
+For separate datasets and aligned time-series panels, see [Chart groups and multi-pane charts](https://kamod-ch.github.io/kamod-charts/foundations/chart-groups). Dataset aggregation supports group-by, numeric summaries and source-row lineage. Use [time analytics](https://kamod-ch.github.io/kamod-charts/foundations/time-analytics), the [Dashboard Spec](https://kamod-ch.github.io/kamod-charts/foundations/dashboard-spec) or the optional [OpenUI host bridge](https://kamod-ch.github.io/kamod-charts/foundations/openui) to assemble validated, synchronized SVG dashboards from host-owned datasets.
 
 ## Available charts
 
@@ -173,24 +173,26 @@ Static imports such as `@kamod-ch/charts/line` remain motion-free. See the [moti
 
 ## Package exports
 
-| Import                                                                 | Purpose                                           |
-| ---------------------------------------------------------------------- | ------------------------------------------------- |
-| `@kamod-ch/charts`                                                     | Complete public API                               |
-| `@kamod-ch/charts/line`, `/area`, `/bar`, `/pie`, `/donut`, `/scatter` | High-level chart components                       |
-| `@kamod-ch/charts/multi-pane`                                          | Synchronized vertical chart panes                 |
-| `@kamod-ch/charts/runtime`                                             | Chart controller and Preact bindings              |
-| `@kamod-ch/charts/data`                                                | Deterministic data transforms                     |
-| `@kamod-ch/charts/spec`                                                | JSON chart schema, parser and renderer            |
-| `@kamod-ch/charts/core`                                                | Chart container, responsive layout, and context   |
-| `@kamod-ch/charts/series`                                              | Low-level series components and geometry helpers  |
-| `@kamod-ch/charts/primitives`                                          | Grid, legend, tooltip, crosshair, and annotations |
-| `@kamod-ch/charts/axes`                                                | X and Y axes                                      |
-| `@kamod-ch/charts/scales`                                              | Scale and domain utilities                        |
-| `@kamod-ch/charts/accessibility`                                       | Data table and chart-description helpers          |
-| `@kamod-ch/charts/interaction`                                         | Pointer, keyboard, and hit-testing helpers        |
-| `@kamod-ch/charts/performance`                                         | Downsampling helpers                              |
-| `@kamod-ch/charts/motion`                                              | Animated charts and motion utilities              |
-| `@kamod-ch/charts/theme.css`                                           | Default semantic chart tokens                     |
+| Import                                                                 | Purpose                                            |
+| ---------------------------------------------------------------------- | -------------------------------------------------- |
+| `@kamod-ch/charts`                                                     | Complete public API                                |
+| `@kamod-ch/charts/line`, `/area`, `/bar`, `/pie`, `/donut`, `/scatter` | High-level chart components                        |
+| `@kamod-ch/charts/multi-pane`                                          | Synchronized vertical chart panes                  |
+| `@kamod-ch/charts/runtime`                                             | Chart controller and Preact bindings               |
+| `@kamod-ch/charts/data`                                                | Deterministic data transforms                      |
+| `@kamod-ch/charts/dashboard`                                           | Responsive JSON dashboards and synchronized groups |
+| `@kamod-ch/charts/openui`                                              | Bounded, dataset-allowlisted JSON host bridge      |
+| `@kamod-ch/charts/spec`                                                | JSON chart schema, parser and renderer             |
+| `@kamod-ch/charts/core`                                                | Chart container, responsive layout, and context    |
+| `@kamod-ch/charts/series`                                              | Low-level series components and geometry helpers   |
+| `@kamod-ch/charts/primitives`                                          | Grid, legend, tooltip, crosshair, and annotations  |
+| `@kamod-ch/charts/axes`                                                | X and Y axes                                       |
+| `@kamod-ch/charts/scales`                                              | Scale and domain utilities                         |
+| `@kamod-ch/charts/accessibility`                                       | Data table and chart-description helpers           |
+| `@kamod-ch/charts/interaction`                                         | Pointer, keyboard, and hit-testing helpers         |
+| `@kamod-ch/charts/performance`                                         | Downsampling helpers                               |
+| `@kamod-ch/charts/motion`                                              | Animated charts and motion utilities               |
+| `@kamod-ch/charts/theme.css`                                           | Default semantic chart tokens                      |
 
 ## Requirements
 

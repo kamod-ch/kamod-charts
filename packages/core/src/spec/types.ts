@@ -1,5 +1,6 @@
 import type { ChartDatasetAggregation } from "../data/aggregate";
 import type { ChartDatasetTransform } from "../data/dataset";
+import type { ChartTimeBucket, ChartRollingMetric } from "../data/time-analytics";
 
 export type ChartSpecScale = "point" | "band" | "linear" | "time";
 export type ChartSpecCartesianType = "line" | "area" | "bar" | "scatter";
@@ -20,9 +21,13 @@ interface ChartSpecBase {
   version: 1;
   dataset?: string;
   transforms?: readonly ChartDatasetTransform[];
+  /** Applied after source transforms and before aggregation. */
+  timeBucket?: ChartTimeBucket;
   /** Applied after source transformations, before result transformations. */
   aggregate?: ChartDatasetAggregation;
   resultTransforms?: readonly ChartDatasetTransform[];
+  /** Trailing window on the final ordered rows, after result transforms. */
+  rolling?: ChartRollingMetric;
   title?: string;
   description?: string;
   layout?: ChartSpecLayout;

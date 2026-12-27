@@ -167,6 +167,14 @@ export default defineConfig({
           replacement: resolve(chartsSrc, "data/index.ts"),
         },
         {
+          find: "@kamod-ch/charts/dashboard",
+          replacement: resolve(chartsSrc, "dashboard/index.ts"),
+        },
+        {
+          find: "@kamod-ch/charts/openui",
+          replacement: resolve(chartsSrc, "openui/index.tsx"),
+        },
+        {
           find: "@kamod-ch/charts/spec",
           replacement: resolve(chartsSrc, "spec/index.ts"),
         },
@@ -260,6 +268,9 @@ export default defineConfig({
           { text: "Chart runtime", link: "/foundations/chart-runtime" },
           { text: "Chart groups & multi-pane", link: "/foundations/chart-groups" },
           { text: "JSON chart spec", link: "/foundations/chart-spec" },
+          { text: "Time analytics", link: "/foundations/time-analytics" },
+          { text: "Dashboard spec", link: "/foundations/dashboard-spec" },
+          { text: "OpenUI integration", link: "/foundations/openui" },
           { text: "Colors & themes", link: "/foundations/colors-and-themes" },
           { text: "Responsive charts", link: "/foundations/responsive-charts" },
           { text: "Accessibility", link: "/foundations/accessibility" },

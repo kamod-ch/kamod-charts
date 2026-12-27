@@ -29,6 +29,8 @@ export default defineConfig({
     "core/index": "src/core/index.ts",
     "data/index": "src/data/index.ts",
     "runtime/index": "src/runtime/index.ts",
+    "openui/index": "src/openui/index.tsx",
+    "dashboard/index": "src/dashboard/index.ts",
     "spec/index": "src/spec/index.ts",
     "export/index": "src/export/index.ts",
     "export/png": "src/export/png-entry.ts",

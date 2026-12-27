@@ -65,6 +65,36 @@ const aggregation = closed(
   },
   ["groupBy", "metrics"],
 );
+const positive = { type: "integer", minimum: 1, maximum: Number.MAX_SAFE_INTEGER };
+const timeBucket = closed(
+  {
+    field,
+    as: outputField,
+    intervalMs: positive,
+    originMs: { type: "integer", minimum: -8640000000000000, maximum: 8640000000000000 },
+    invalid: { enum: ["error", "skip"] },
+  },
+  ["field", "as", "intervalMs"],
+);
+const rolling = closed(
+  {
+    field,
+    as: outputField,
+    op: { enum: ["sum", "mean", "count-valid"] },
+    window: {
+      oneOf: [
+        closed({ type: { const: "rows" }, size: positive }, ["type", "size"]),
+        closed({ type: { const: "time" }, field, durationMs: positive }, [
+          "type",
+          "field",
+          "durationMs",
+        ]),
+      ],
+    },
+    minPeriods: positive,
+  },
+  ["field", "as", "op", "window"],
+);
 const common = {
   version: { const: 1 },
   dataset: field,
@@ -79,7 +109,9 @@ const common = {
   interaction: closed({ tooltip: bool, zoom: bool }),
   showLegend: bool,
   transforms: { type: "array", maxItems: 64, items: transform },
+  timeBucket,
   aggregate: aggregation,
+  rolling,
   resultTransforms: { type: "array", maxItems: 64, items: transform },
 };
 const series = {

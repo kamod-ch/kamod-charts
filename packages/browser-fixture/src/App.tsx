@@ -1,3 +1,4 @@
+import { DashboardFixture } from "./DashboardFixture";
 import { MultiPaneFixture } from "./MultiPaneFixture";
 import { BarFixture } from "./BarFixture";
 import { StackFixture } from "./StackFixture";
@@ -84,6 +85,10 @@ export const App = () => {
 
   if (page === "large-series") {
     return <LargeSeriesFixture />;
+  }
+
+  if (page === "dashboard") {
+    return <DashboardFixture />;
   }
 
   if (page === "multi-pane") {

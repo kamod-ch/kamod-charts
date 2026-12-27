@@ -1,0 +1,56 @@
+---
+title: OpenUI integration
+description: Render AI-produced dashboard documents using host-approved local datasets.
+---
+
+The optional `@kamod-ch/charts/openui` entry point accepts JSON text containing a Chart Spec or Dashboard Spec. It has no OpenUI, React, LLM or networking dependency; it renders the existing native charts.
+
+```tsx
+import { OpenUIChartHost } from "@kamod-ch/charts/openui";
+
+<OpenUIChartHost
+  document={modelGeneratedJson}
+  datasets={{ cpu: approvedCpuRows }}
+  allowedDatasetIds={["cpu"]}
+/>;
+```
+
+The host must authorize **both datasets and the fields exposed in those datasets**. Project or redact data before passing it to the bridge; never pass private columns that a generated spec should not access. Dataset approval is not a substitute for user authorization. Keep allowed IDs and limits under application control, not model control.
+
+The bridge checks the length of JSON (65,536 UTF-16 code units by default), document structure and allowed dataset IDs before rendering. Default limits: 10,000 rows per panel, 30,000 total rows, 50,000 chart values and 500,000 estimated work units. Invalid JSON, unknown fields, unauthorised IDs and exhausted budgets produce an accessible error. No URLs, inline datasets, arbitrary expressions or callbacks are accepted as configuration.
+
+## Extension for Kamod UI OpenUI
+
+In a host that already uses `@kamod-ch/openui` and its Preact compatibility setup, register this root component using the existing library extension API:
+
+```tsx
+import { createKamodOpenUILibrary, KamodOpenUIRenderer } from "@kamod-ch/openui";
+import { defineComponent } from "@openuidev/react-lang";
+import { z } from "zod";
+import { OpenUIChartHost } from "@kamod-ch/charts/openui";
+
+const ChartDashboard = defineComponent({
+  name: "ChartDashboard",
+  description: "A validated chart or dashboard JSON document.",
+  props: z.object({ document: z.string().max(65_536) }),
+  component: ({ props }: { props: { document: string } }) => (
+    <OpenUIChartHost
+      document={props.document}
+      datasets={approvedDatasets}
+      allowedDatasetIds={approvedIds}
+    />
+  ),
+});
+const library = createKamodOpenUILibrary({
+  extend: [ChartDashboard],
+  root: "ChartDashboard",
+});
+const content = "root = ChartDashboard(" + JSON.stringify(JSON.stringify(spec)) + ")";
+<KamodOpenUIRenderer content={content} library={library} />;
+```
+
+Build the library per authorized host data scope, not as a shared global across tenants. Supply the supported JSON schema and approved dataset field descriptions to the model as context; validate every returned document. A single chart must include a title and a named dataset, and must use responsive width.
+
+The root registration matches the Kamod UI extension API. This is an opt-in host example, not a change to Kamod UI's built-in Stack/Grid component schema. The Charts package does not ship or configure the OpenUI runtime. Full end-to-end integration with the separate OpenUI package and its parser needs host testing.
+
+See the [dashboard spec](/foundations/dashboard-spec) and [time analytics](/foundations/time-analytics) for supported document fields.

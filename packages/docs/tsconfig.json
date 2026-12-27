@@ -26,6 +26,8 @@
       "@kamod-ch/charts/multi-pane": ["../core/src/charts/multi-pane-chart.tsx"],
       "@kamod-ch/charts/runtime": ["../core/src/runtime/index.ts"],
       "@kamod-ch/charts/data": ["../core/src/data/index.ts"],
+      "@kamod-ch/charts/dashboard": ["../core/src/dashboard/index.ts"],
+      "@kamod-ch/charts/openui": ["../core/src/openui/index.tsx"],
       "@kamod-ch/charts/spec": ["../core/src/spec/index.ts"],
       "@kamod-ch/charts/motion": ["../core/src/motion/index.ts"],
       "@kamod-ch/charts/pie": ["../core/src/charts/pie-chart.tsx"],

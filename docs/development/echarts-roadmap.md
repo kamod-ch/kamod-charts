@@ -46,3 +46,7 @@ Date: 2026-12-26. Baseline: local `feat/recharts` at `0869c4d`. The public `main
 ## Second delivery
 
 [Phase 2: synchronized analytics and multi-pane charts](./echarts-roadmap-phase-2.md) records the new group controller, indexed selection, multi-pane chart, dataset aggregation/lineage and JSON pipeline, along with verified tests, measured Node lookup performance and the remaining browser, Dashboard Spec, Canvas and OpenUI gates.
+
+## Third delivery
+
+[Phase 3: declarative dashboards, time analytics and OpenUI bridge](./echarts-roadmap-phase-3.md) records the Dashboard Spec renderer, time-series pipeline, optional host bridge and release-blocking validation.

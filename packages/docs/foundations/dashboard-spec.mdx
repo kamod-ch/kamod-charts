@@ -1,0 +1,71 @@
+---
+title: Dashboard spec
+description: Compose responsive, synchronized dashboards using validated JSON and local datasets.
+---
+
+import { DashboardSpecDemo } from "../components/examples/DashboardSpecDemo";
+
+Dashboard Spec v1 describes multiple charts, layout and interaction groups. The charts still use native Preact SVG renderers. Data is provided by the application and is never fetched by the spec.
+
+## Monitoring example
+
+The example uses simulated CPU and latency data at different sampling rates. Hover either chart or focus it and use the arrow keys. Alt + plus/minus (or Ctrl/Command + wheel) zooms both plots; R resets.
+
+<div class="not-prose my-6 min-w-0 rounded-xl border border-border bg-card p-4">
+  <DashboardSpecDemo />
+</div>
+
+```tsx
+import { DashboardRenderer, type DashboardSpec } from "@kamod-ch/charts/dashboard";
+
+const spec = {
+  version: 1,
+  title: "Monitoring",
+  layout: { columns: 2, minColumnWidth: 300 },
+  groups: [{ id: "time", xScale: "time", zoom: true }],
+  panels: [
+    {
+      id: "cpu",
+      group: "time",
+      chart: {
+        version: 1,
+        type: "area",
+        title: "CPU (%)",
+        dataset: "cpu",
+        x: { field: "timestamp", scale: "time" },
+        series: [{ id: "cpu", field: "value" }],
+        interaction: { tooltip: true },
+      },
+    },
+    {
+      id: "latency",
+      group: "time",
+      chart: {
+        version: 1,
+        type: "line",
+        title: "Latency (ms)",
+        dataset: "latency",
+        x: { field: "timestamp", scale: "time" },
+        series: [{ id: "latency", field: "value" }],
+        interaction: { tooltip: true },
+      },
+    },
+  ],
+} satisfies DashboardSpec;
+
+export function Monitoring({ cpu, latency }) {
+  return <DashboardRenderer spec={spec} datasets={{ cpu, latency }} />;
+}
+```
+
+## Validation and ownership
+
+- `parseDashboardSpec(unknown)` returns the validated spec or path-specific issues.
+- `DASHBOARD_SPEC_JSON_SCHEMA` describes structural constraints. The parser also checks unique IDs, references and scale compatibility.
+- `prepareDashboardData(spec, datasets, limits?)` returns prepared rows and original row indices per panel, or a data error. Pass a validated spec.
+- The dashboard owns responsive widths and group zoom. Panels have independent Y axes and SVGs. Group members must have matching Cartesian X scales; pie and donut remain standalone.
+- Up to 24 panels, 12 groups and 4 columns. Host limits default to 100,000 input rows per panel, 250,000 total input rows, 250,000 chart values and 4 million estimated work units. Repeated source rows count once per panel. These are resource guards, not a frame-rate guarantee.
+- Use immutable spec and dataset references; a changed spec resets group state, whereas replacing datasets preserves the current group controller while valid domains are recalculated. Invalid input or unavailable data renders an accessible error.
+- To align plot margins exactly in stacked time-series panes, use [MultiPaneChart](/foundations/chart-groups). Dashboard columns synchronize X values, not pixel positions.
+
+This version intentionally does not include a drag-and-drop editor, shared tooltip overlay, unified export, remote datasource connectors or arbitrary chart callbacks.

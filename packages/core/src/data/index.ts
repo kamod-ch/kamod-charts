@@ -23,3 +23,18 @@ export type {
   ChartDatasetAggregation,
   ChartAggregationIssue,
 } from "./aggregate";
+export {
+  readChartTimestamp,
+  bucketChartDataset,
+  rollingChartDataset,
+  validateChartTimeBucket,
+  validateChartRollingMetric,
+} from "./time-analytics";
+export type {
+  ChartTimeBucket,
+  ChartRollingWindow,
+  ChartRollingMetric,
+  ChartBucketedDataset,
+  ChartRollingDataset,
+  ChartTimeAnalyticsIssue,
+} from "./time-analytics";

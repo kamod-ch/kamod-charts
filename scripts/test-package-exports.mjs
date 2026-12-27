@@ -146,8 +146,22 @@ for (const [subpath, symbols] of Object.entries({
     "useChartGroupProps",
     "inferChartGroupDomain",
   ],
-  data: ["transformChartDataset", "readChartField", "aggregateChartDataset"],
-  spec: ["ChartRenderer", "parseChartSpec", "CHART_SPEC_JSON_SCHEMA"],
+  data: [
+    "transformChartDataset",
+    "readChartField",
+    "aggregateChartDataset",
+    "bucketChartDataset",
+    "rollingChartDataset",
+    "readChartTimestamp",
+  ],
+  spec: ["ChartRenderer", "parseChartSpec", "CHART_SPEC_JSON_SCHEMA", "prepareChartSpecData"],
+  dashboard: [
+    "DashboardRenderer",
+    "parseDashboardSpec",
+    "DASHBOARD_SPEC_JSON_SCHEMA",
+    "prepareDashboardData",
+  ],
+  openui: ["OpenUIChartHost", "parseOpenUIChartDocument"],
   "multi-pane": ["MultiPaneChart"],
 })) {
   const entry = packageJson.exports[`./${subpath}`];

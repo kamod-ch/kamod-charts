@@ -1,4 +1,5 @@
 import { validateChartAggregation } from "../data/aggregate";
+import { validateChartTimeBucket, validateChartRollingMetric } from "../data/time-analytics";
 import type { ChartSpec, ChartSpecIssue, ChartSpecResult } from "./types";
 
 export const CHART_SPEC_VERSION = 1 as const;
@@ -12,6 +13,8 @@ const commonFields = [
   "type",
   "dataset",
   "transforms",
+  "timeBucket",
+  "rolling",
   "aggregate",
   "resultTransforms",
   "title",
@@ -157,6 +160,12 @@ export const parseChartSpec = (input: unknown): ChartSpecResult => {
       else Array.from(input.colors).forEach((value, index) => colors(value, `$.colors[${index}]`));
     }
   }
+  if (own(input, "timeBucket"))
+    for (const problem of validateChartTimeBucket(input.timeBucket))
+      issue(`$.timeBucket${problem.path.slice(1)}`, problem.message);
+  if (own(input, "rolling"))
+    for (const problem of validateChartRollingMetric(input.rolling))
+      issue(`$.rolling${problem.path.slice(1)}`, problem.message);
   if (own(input, "aggregate"))
     for (const problem of validateChartAggregation(input.aggregate))
       issue(`$.aggregate${problem.path.slice(1)}`, problem.message);
@@ -221,8 +230,20 @@ export const parseChartSpec = (input: unknown): ChartSpecResult => {
       ...spec.aggregate!.metrics.map((metric) => metric.as),
     ]);
     const checkField = (field: string, path: string) => {
-      if (!fields.has(field)) issue(path, "Field is not produced by the aggregate");
+      if (!fields.has(field))
+        issue(path, "Field is not produced by the aggregate or rolling metric");
     };
+    spec.resultTransforms?.forEach((transform, index) => {
+      if ("field" in transform) checkField(transform.field, `$.resultTransforms[${index}].field`);
+    });
+    if (spec.rolling) {
+      checkField(spec.rolling.field, "$.rolling.field");
+      if (spec.rolling.window.type === "time")
+        checkField(spec.rolling.window.field, "$.rolling.window.field");
+      if (fields.has(spec.rolling.as))
+        issue("$.rolling.as", "Output field already produced by aggregate");
+      else fields.add(spec.rolling.as);
+    }
     if ("x" in spec) {
       checkField(spec.x.field, "$.x.field");
       spec.series.forEach((series, index) => checkField(series.field, `$.series[${index}].field`));
@@ -230,9 +251,6 @@ export const parseChartSpec = (input: unknown): ChartSpecResult => {
       checkField(spec.labelField, "$.labelField");
       checkField(spec.valueField, "$.valueField");
     }
-    spec.resultTransforms?.forEach((transform, index) => {
-      if ("field" in transform) checkField(transform.field, `$.resultTransforms[${index}].field`);
-    });
   }
   return issues.length === 0
     ? { ok: true, spec: input as unknown as ChartSpec }
