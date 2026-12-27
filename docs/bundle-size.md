@@ -3,7 +3,7 @@
 This file lists **published dist file sizes**, not minified consumer application bundles.
 For consumer measurements see `docs/performance/consumer-bundles.md` and `pnpm consumer:report`.
 
-Generated from current `packages/core/dist`. Total JS/CSS bytes: 677563 bytes.
+Generated from current `packages/core/dist`. Total JS/CSS bytes: 678304 bytes.
 
 | File                             | Bytes |
 | -------------------------------- | ----: |
@@ -62,13 +62,14 @@ Generated from current `packages/core/dist`. Total JS/CSS bytes: 677563 bytes.
 | chunk-LANREBF7.js                |  7324 |
 | chunk-LGJLHDPB.js                |  5766 |
 | chunk-LS33A2ME.js                |   926 |
-| chunk-LS3Q5TR7.js                | 13361 |
 | chunk-MD6SO2AE.js                |  8053 |
+| chunk-NJ2GTF6U.js                |  2612 |
 | chunk-NMUC5FGQ.js                |  4194 |
 | chunk-NORTLPB6.js                |  3294 |
 | chunk-P2L34B22.js                |  5105 |
 | chunk-POQ2LYFF.js                | 16368 |
 | chunk-Q5BQRNR3.js                |  5200 |
+| chunk-QKT5FH2D.js                | 14102 |
 | chunk-QQRCGID2.js                | 15394 |
 | chunk-RCP4FSGK.js                |  5836 |
 | chunk-RHBJQLDJ.js                |  4293 |
@@ -76,7 +77,6 @@ Generated from current `packages/core/dist`. Total JS/CSS bytes: 677563 bytes.
 | chunk-TW3R2GEG.js                | 14875 |
 | chunk-TWTY7ZW5.js                |  2556 |
 | chunk-UMSQWX52.js                | 78686 |
-| chunk-UXU27UTP.js                |  2612 |
 | chunk-UYZPOCY5.js                | 18209 |
 | chunk-VIG5JHUO.js                | 16657 |
 | chunk-WT53OND4.js                |  5068 |

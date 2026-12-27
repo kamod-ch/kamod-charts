@@ -32,6 +32,7 @@ export const prepareDashboardData = (
     const budget = resolveLimits(limits);
     let totalRows = 0;
     let work = 0;
+    const checkedDatasets = new Set<readonly object[]>();
     for (const panel of spec.panels) {
       const key = panel.chart.dataset;
       const data = Object.hasOwn(datasets, key) ? datasets[key] : undefined;
@@ -56,14 +57,40 @@ export const prepareDashboardData = (
           Number(!!chart.rolling) +
           ("series" in chart ? chart.series.length : 1));
       if (work > budget.maxWorkUnits) throw new Error("Dashboard transform work budget exceeded");
-      for (const row of data)
-        if (!row || typeof row !== "object" || Array.isArray(row))
-          throw new Error("Dataset rows must be objects");
+      if (!checkedDatasets.has(data)) {
+        for (const row of data)
+          if (!row || typeof row !== "object" || Array.isArray(row))
+            throw new Error("Dataset rows must be objects");
+        checkedDatasets.add(data);
+      }
     }
     let chartValues = 0;
     const panels: PreparedDashboardPanel[] = [];
+    // Local to this call: no stale results across immutable dataset replacements or host requests.
+    const preparedByDataset = new Map<readonly object[], Map<string, PreparedChartDataset>>();
     for (const panel of spec.panels) {
-      const prepared = prepareChartSpecData(datasets[panel.chart.dataset]!, panel.chart);
+      const { chart } = panel;
+      const data = datasets[chart.dataset]!;
+      // Only the validated declarative data pipeline participates; presentation and group settings
+      // never affect preparation. Different property orders may miss a reuse opportunity, not change results.
+      const key = JSON.stringify([
+        chart.transforms ?? [],
+        chart.timeBucket ?? null,
+        chart.aggregate ?? null,
+        chart.resultTransforms ?? [],
+        chart.rolling ?? null,
+      ]);
+      let pipelines = preparedByDataset.get(data);
+      if (!pipelines) {
+        pipelines = new Map();
+        preparedByDataset.set(data, pipelines);
+      }
+      let prepared = pipelines.get(key);
+      if (!prepared) {
+        prepared = prepareChartSpecData(data, chart);
+        pipelines.set(key, prepared);
+      }
+      // Budgets count each panel even on a cache hit. Prepared rows and lineage are readonly.
       chartValues +=
         prepared.rows.length * ("series" in panel.chart ? panel.chart.series.length : 1);
       if (chartValues > budget.maxChartValues)

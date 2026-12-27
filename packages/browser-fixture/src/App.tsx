@@ -100,6 +100,7 @@ export const App = () => {
     return (
       <IntegratedScatterFixture
         points={Math.floor(points)}
+        comparison={params.get("protocol") === "comparison"}
         renderer={params.get("renderer") === "canvas" ? "canvas" : "svg"}
       />
     );

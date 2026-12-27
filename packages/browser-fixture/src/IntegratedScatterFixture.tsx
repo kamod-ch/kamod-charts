@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { ScatterChart } from "@kamod-ch/charts/scatter-chart";
 import { ChartMotionContext, defaultChartMotionContext } from "../../core/src/animation/slots";
 import {
@@ -11,6 +11,15 @@ import {
   type ScatterSeriesProps,
 } from "../../core/src/series/scatter-series";
 import { BENCH_MARGIN, BENCH_PLOT, buildBenchSeries, type BenchRow } from "./bench-data";
+import {
+  SCATTER_SEED,
+  SCATTER_Y_DOMAIN,
+  SCATTER_RADIUS,
+  scatterXDomain,
+  scatterSelectionIndex,
+  scatterTooltipText,
+} from "../../../scripts/scatter-comparison-scenario.mjs";
+import type { CartesianTooltipOptions } from "@kamod-ch/charts";
 
 /** PRIVATE experiment: the normal ScatterChart still owns axes, layout, candidates,
  * keyboard, tooltip and selection. Only mark painting is replaced. No export/SSR
@@ -63,6 +72,7 @@ const CanvasScatterSeries = (props: ScatterSeriesProps<unknown>) => {
       context.stroke();
     }
     canvas.dataset.probePainted = String(visibleCount);
+    canvas.dataset.probeActive = String(props.activeIndex ?? "none");
   }, [layouts, plotArea.width, plotArea.height, props.activeIndex, visibleCount]);
   return (
     <foreignObject
@@ -95,33 +105,68 @@ const series = [
   { key: "a", id: "a", label: "A", color: "#2563eb" },
   { key: "c", id: "c", label: "C", color: "#dc2626" },
 ] as const;
-const domain = [-20, 60] as const;
+const domain = SCATTER_Y_DOMAIN as readonly [number, number];
+const comparisonTooltip: CartesianTooltipOptions<BenchRow> = {
+  mode: "nearest",
+  render: ({ index, datum }) => (
+    <span data-probe-tooltip-index={index}>{scatterTooltipText(index, datum.a)}</span>
+  ),
+};
 
 export const IntegratedScatterFixture = ({
   renderer,
   points,
+  comparison = false,
 }: {
   renderer: "svg" | "canvas";
   points: number;
+  comparison?: boolean;
 }) => {
-  const [seed, setSeed] = useState(100);
-  const [data, setData] = useState<readonly BenchRow[]>(() => buildBenchSeries(points, 100));
+  const [seed, setSeed] = useState(SCATTER_SEED);
+  const [data, setData] = useState<readonly BenchRow[]>(() =>
+    buildBenchSeries(points, SCATTER_SEED),
+  );
   const [selection, setSelection] = useState<number | null>(null);
+  const xDomain = useMemo(
+    () => scatterXDomain(points).map((value: number) => new Date(value)) as [Date, Date],
+    [points],
+  );
   return (
     <div
       data-probe-renderer={renderer}
       data-probe-seed={seed}
       data-probe-selection={selection ?? "none"}
+      data-probe-points={points}
+      data-probe-comparison={comparison ? "controlled" : undefined}
+      style={
+        comparison
+          ? {
+              "--chart-tooltip-background": "#fff",
+              "--chart-axis": "#333",
+              "--chart-tooltip-foreground": "#222",
+              "--chart-tooltip-border": "#ccc",
+            }
+          : undefined
+      }
     >
       <button
         data-testid="scatter-probe-update"
         onClick={() => {
           setSeed(seed + 1);
           setData(buildBenchSeries(points, seed + 1));
+          if (comparison) setSelection(null);
         }}
       >
         Update data
       </button>
+      {comparison && (
+        <button
+          data-testid="scatter-probe-select"
+          onClick={() => setSelection(scatterSelectionIndex(seed, points))}
+        >
+          Select sample
+        </button>
+      )}
       <ChartMotionContext.Provider
         value={renderer === "canvas" ? canvasContext : defaultChartMotionContext}
       >
@@ -134,13 +179,15 @@ export const IntegratedScatterFixture = ({
           height={BENCH_PLOT.height}
           margin={BENCH_MARGIN}
           yDomain={domain}
-          pointRadius={3}
-          tooltip
-          showLegend
+          pointRadius={SCATTER_RADIUS}
+          xDomain={comparison ? xDomain : undefined}
+          activeIndex={comparison ? selection : undefined}
+          tooltip={comparison ? comparisonTooltip : true}
+          showLegend={!comparison}
           animate={false}
           clipPlotArea
           title="Integrated scatter benchmark"
-          onActiveChange={(event) => setSelection(event.activeIndex)}
+          onActiveChange={comparison ? undefined : (event) => setSelection(event.activeIndex)}
         />
       </ChartMotionContext.Provider>
     </div>

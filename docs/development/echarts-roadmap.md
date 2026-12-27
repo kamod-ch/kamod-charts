@@ -50,3 +50,7 @@ Date: 2026-12-26. Baseline: local `feat/recharts` at `0869c4d`. The public `main
 ## Third delivery
 
 [Phase 3: declarative dashboards, time analytics and OpenUI bridge](./echarts-roadmap-phase-3.md) records the Dashboard Spec renderer, time-series pipeline, optional host bridge and release-blocking validation.
+
+## Fourth delivery
+
+[Phase 4: measured preparation reuse and renderer comparison](./echarts-roadmap-phase-4.md) records the local CPU result, new four-way benchmark and the remaining browser gates.
