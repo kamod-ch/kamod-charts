@@ -3,7 +3,7 @@
 This file lists **published dist file sizes**, not minified consumer application bundles.
 For consumer measurements see `docs/performance/consumer-bundles.md` and `pnpm consumer:report`.
 
-Generated from current `packages/core/dist`. Total JS/CSS bytes: 678304 bytes.
+Generated from current `packages/core/dist`. Total JS/CSS bytes: 695422 bytes.
 
 | File                             | Bytes |
 | -------------------------------- | ----: |
@@ -31,22 +31,24 @@ Generated from current `packages/core/dist`. Total JS/CSS bytes: 678304 bytes.
 | charts/treemap-chart.js          |   198 |
 | charts/waterfall-chart.js        |   204 |
 | chunk-2MJ5L2DJ.js                |  4789 |
-| chunk-2QGIHU3G.js                | 20940 |
 | chunk-37M45SXD.js                |  3227 |
 | chunk-3AXCVD56.js                |  8225 |
 | chunk-3PNPI7XX.js                |   466 |
 | chunk-4X7VWFAY.js                |  1625 |
+| chunk-4ZJ5LRAN.js                | 30356 |
 | chunk-56TYFB4R.js                |  5059 |
 | chunk-56YZ5Q6N.js                | 22312 |
 | chunk-5NUH7XLL.js                |    86 |
 | chunk-5WEUBNNH.js                |  1686 |
 | chunk-6KQGYC6M.js                |  9302 |
+| chunk-6YD3Q53N.js                |  2738 |
 | chunk-B3WBXP6D.js                |  7612 |
 | chunk-BCU2EE75.js                | 13942 |
 | chunk-BDJ7UIEP.js                |  5341 |
 | chunk-BHHCQFKK.js                | 18072 |
 | chunk-BTFJWZHP.js                | 12798 |
 | chunk-C54QLGVJ.js                |  2161 |
+| chunk-CR3QJVLM.js                | 21546 |
 | chunk-DBSZ4LX7.js                | 10218 |
 | chunk-E7277L5Q.js                |  1528 |
 | chunk-EHJKVQA6.js                |  4587 |
@@ -63,13 +65,11 @@ Generated from current `packages/core/dist`. Total JS/CSS bytes: 678304 bytes.
 | chunk-LGJLHDPB.js                |  5766 |
 | chunk-LS33A2ME.js                |   926 |
 | chunk-MD6SO2AE.js                |  8053 |
-| chunk-NJ2GTF6U.js                |  2612 |
 | chunk-NMUC5FGQ.js                |  4194 |
 | chunk-NORTLPB6.js                |  3294 |
 | chunk-P2L34B22.js                |  5105 |
 | chunk-POQ2LYFF.js                | 16368 |
 | chunk-Q5BQRNR3.js                |  5200 |
-| chunk-QKT5FH2D.js                | 14102 |
 | chunk-QQRCGID2.js                | 15394 |
 | chunk-RCP4FSGK.js                |  5836 |
 | chunk-RHBJQLDJ.js                |  4293 |
@@ -87,11 +87,11 @@ Generated from current `packages/core/dist`. Total JS/CSS bytes: 678304 bytes.
 | chunk-ZSTWVBGC.js                |  1585 |
 | chunk-ZXXZDBRO.js                |  6337 |
 | core/index.js                    |   365 |
-| dashboard/index.js               |  1149 |
+| dashboard/index.js               |  1215 |
 | data/index.js                    |   421 |
 | export/index.js                  |  6958 |
 | export/png.js                    |  5661 |
-| index.js                         | 29566 |
+| index.js                         | 29632 |
 | interaction/index.js             |   242 |
 | motion/index.js                  | 49648 |
 | openui/index.js                  |  1141 |

@@ -61,18 +61,29 @@ interface ChartViewProps {
   group?: ChartViewGroup;
   /** A dashboard owns the available width; individual charts stay responsive. */
   dashboardWidth?: number;
+  onSelectIndex?: (index: number) => void;
+  onInspectIndex?: (index: number) => void;
 }
 type CartesianProps = CommonCartesianChartProps<object> & {
   series: readonly LineSeriesConfig<object>[];
+  onSelectIndex?: (index: number) => void;
 };
-const renderCartesian = (type: CartesianChartSpec["type"], props: CartesianProps) => {
+const renderCartesian = (
+  type: CartesianChartSpec["type"],
+  { onSelectIndex, ...props }: CartesianProps,
+) => {
   switch (type) {
     case "line":
       return <LineChart {...props} />;
     case "area":
       return <AreaChart {...props} />;
     case "bar":
-      return <BarChart {...props} />;
+      return (
+        <BarChart
+          {...props}
+          onBarClick={onSelectIndex ? (_datum, _series, index) => onSelectIndex(index) : undefined}
+        />
+      );
     case "scatter":
       return <ScatterChart {...props} />;
   }
@@ -92,12 +103,20 @@ const GroupedChart = ({
     xKey: props.xKey,
     maxDistance: group.maxDistance,
     zoom: group.zoom,
+    onActiveChange: props.onActiveChange,
   });
   return renderCartesian(type, { ...props, ...binding, clipPlotArea: true });
 };
 
 /** Internal renderer shared by ChartRenderer and DashboardRenderer after validation/preparation. */
-export const PreparedChartView = ({ spec, data, group, dashboardWidth }: ChartViewProps) => {
+export const PreparedChartView = ({
+  spec,
+  data,
+  group,
+  dashboardWidth,
+  onSelectIndex,
+  onInspectIndex,
+}: ChartViewProps) => {
   const common = {
     data,
     title: spec.title,
@@ -107,7 +126,7 @@ export const PreparedChartView = ({ spec, data, group, dashboardWidth }: ChartVi
     height: spec.layout?.height ?? 320,
     responsive: dashboardWidth != null || (spec.layout?.responsive ?? true),
     showLegend: spec.showLegend ?? false,
-    tooltip: spec.interaction?.tooltip ?? false,
+    tooltip: onInspectIndex ? true : (spec.interaction?.tooltip ?? false),
   };
   const cartesian = "x" in spec ? spec : undefined;
   const xKey = useMemo(() => (cartesian ? createSpecXAccessor(cartesian) : undefined), [cartesian]);
@@ -128,6 +147,9 @@ export const PreparedChartView = ({ spec, data, group, dashboardWidth }: ChartVi
       labelKey: (row: object) => label(readChartField(row, circular.labelField)),
       valueKey: (row: object) => numeric(readChartField(row, circular.valueField)),
       colors: circular.colors,
+      onSegmentClick: onSelectIndex
+        ? (_datum: object, index: number) => onSelectIndex(index)
+        : undefined,
     };
     return circular.type === "pie" ? <PieChart {...props} /> : <DonutChart {...props} />;
   }
@@ -138,6 +160,16 @@ export const PreparedChartView = ({ spec, data, group, dashboardWidth }: ChartVi
     series: series!,
     showGrid: cartesian.showGrid ?? false,
     xViewportInteraction: spec.interaction?.zoom ?? false,
+    onSelectIndex,
+    onActiveChange: onInspectIndex
+      ? (selection) => {
+          if (
+            (selection.source === "pointer" || selection.source === "keyboard") &&
+            selection.activeIndex != null
+          )
+            onInspectIndex(selection.activeIndex);
+        }
+      : undefined,
   };
   return group ? (
     <GroupedChart type={cartesian.type} props={props} group={group} />

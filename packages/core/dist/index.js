@@ -1,10 +1,10 @@
 export { bisectDate, downsampleByStride, getLargeDatasetWarning, shouldReduceMarkers } from './chunk-E7277L5Q.js';
 export { computeHistogramBins, formatHistogramBinInterval, histogramBinsToBarData } from './chunk-NORTLPB6.js';
 export { createChartController, scheduleChartFrame, useChartController, useChartControllerProps, useChartRuntimeSnapshot } from './chunk-6KQGYC6M.js';
-export { OpenUIChartHost, parseOpenUIChartDocument } from './chunk-NJ2GTF6U.js';
-export { DASHBOARD_SPEC_JSON_SCHEMA, DASHBOARD_SPEC_VERSION, DashboardRenderer, parseDashboardSpec, prepareDashboardData } from './chunk-QKT5FH2D.js';
+export { OpenUIChartHost, parseOpenUIChartDocument } from './chunk-6YD3Q53N.js';
+export { DASHBOARD_SPEC_JSON_SCHEMA, DASHBOARD_SPEC_VERSION, DashboardRenderer, createDashboardFilterController, parseDashboardSpec, prepareDashboardData, resolveDashboardFilterSelection } from './chunk-4ZJ5LRAN.js';
 import './chunk-5NUH7XLL.js';
-export { CHART_SPEC_JSON_SCHEMA, CHART_SPEC_VERSION, ChartRenderer, parseChartSpec, prepareChartSpecData } from './chunk-2QGIHU3G.js';
+export { CHART_SPEC_JSON_SCHEMA, CHART_SPEC_VERSION, ChartRenderer, parseChartSpec, prepareChartSpecData } from './chunk-CR3QJVLM.js';
 export { aggregateChartDataset, bucketChartDataset, readChartField, readChartTimestamp, rollingChartDataset, transformChartDataset, validateChartAggregation, validateChartRollingMetric, validateChartTimeBucket } from './chunk-QQRCGID2.js';
 export { HeatmapChart } from './chunk-EHJKVQA6.js';
 export { RadarChart } from './chunk-LGJLHDPB.js';

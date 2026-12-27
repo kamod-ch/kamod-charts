@@ -270,6 +270,7 @@ export default defineConfig({
           { text: "JSON chart spec", link: "/foundations/chart-spec" },
           { text: "Time analytics", link: "/foundations/time-analytics" },
           { text: "Dashboard spec", link: "/foundations/dashboard-spec" },
+          { text: "Dashboard cross-filtering", link: "/foundations/dashboard-filters" },
           { text: "OpenUI integration", link: "/foundations/openui" },
           { text: "Colors & themes", link: "/foundations/colors-and-themes" },
           { text: "Responsive charts", link: "/foundations/responsive-charts" },

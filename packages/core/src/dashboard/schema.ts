@@ -12,6 +12,19 @@ const closed = <T extends Record<string, unknown>>(
 });
 const int = (minimum: number, maximum: number) => ({ type: "integer", minimum, maximum });
 const distance = { type: "number", minimum: 0 };
+const filterField = closed(
+  {
+    panel: id,
+    field: {
+      type: "string",
+      minLength: 1,
+      maxLength: 256,
+      pattern: "\\S",
+      not: { enum: ["__proto__", "constructor", "prototype"] },
+    },
+  },
+  ["panel", "field"],
+);
 /** Structural schema; parseDashboardSpec additionally checks IDs, references, scale compatibility and layout ownership. */
 export const DASHBOARD_SPEC_JSON_SCHEMA = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
@@ -33,6 +46,19 @@ export const DASHBOARD_SPEC_JSON_SCHEMA = {
             maxDistance: distance,
           },
           ["id", "xScale"],
+        ),
+      },
+      filters: {
+        type: "array",
+        maxItems: 12,
+        items: closed(
+          {
+            id,
+            label: { type: "string", minLength: 1, maxLength: 256, pattern: "\\S" },
+            source: filterField,
+            targets: { type: "array", minItems: 1, maxItems: 24, items: filterField },
+          },
+          ["id", "label", "targets"],
         ),
       },
       panels: {

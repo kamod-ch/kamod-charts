@@ -51,6 +51,7 @@ export default defineConfig({
         import.meta.dirname,
         "../core/src/charts/scatter-chart.tsx",
       ),
+      "@kamod-ch/charts/dashboard": resolve(import.meta.dirname, "../core/src/dashboard/index.ts"),
       "@kamod-ch/charts": resolve(import.meta.dirname, "../core/src/index.ts"),
     },
   },

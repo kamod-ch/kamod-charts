@@ -11,7 +11,7 @@ import { LineChart, type NumericDataAccessor } from "@kamod-ch/charts";
 import { MultiPaneChart } from "@kamod-ch/charts/multi-pane";
 import { createChartGroup, useChartGroupProps, createChartController, useChartControllerProps } from "@kamod-ch/charts/runtime";
 import { bucketChartDataset, rollingChartDataset, aggregateChartDataset, transformChartDataset } from "@kamod-ch/charts/data";
-import { DashboardRenderer, type DashboardSpec } from "@kamod-ch/charts/dashboard";
+import { DashboardRenderer, createDashboardFilterController, type DashboardSpec } from "@kamod-ch/charts/dashboard";
 import { OpenUIChartHost } from "@kamod-ch/charts/openui";
 import { ChartRenderer, parseChartSpec, type ChartSpec } from "@kamod-ch/charts/spec";
 
@@ -133,9 +133,12 @@ export function Controlled(): JSX.Element {
 const dashboard = {
   version: 1,
   title: "Metrics",
+  filters: [{ id: "week", label: "Week", targets: [{ panel: "revenue", field: "week" }] }],
   panels: [{ id: "revenue", chart: { ...spec, title: "Revenue", dataset: "rows" } }],
 } satisfies DashboardSpec;
-export const board: JSX.Element = <DashboardRenderer spec={dashboard} datasets={{ rows }} />;
+const filters = createDashboardFilterController(dashboard.filters);
+filters.setFilter("week", { type: "eq", value: "Mon" });
+export const board: JSX.Element = <DashboardRenderer spec={dashboard} datasets={{ rows }} filterController={filters} />;
 export const openui: JSX.Element = <OpenUIChartHost document={JSON.stringify(dashboard)} datasets={{ rows }} allowedDatasetIds={["rows"]} />;
 const times = bucketChartDataset([{ ts: 1, value: 5 }], { field: "ts", as: "bucket", intervalMs: 1000 });
 export const rolling = rollingChartDataset(times.rows, { field: "value", as: "mean", op: "mean", window: { type: "rows", size: 2 } });

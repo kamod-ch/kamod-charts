@@ -4,6 +4,8 @@ import {
   parseDashboardSpec,
   type DashboardDatasets,
   type DashboardLimits,
+  type DashboardFilterController,
+  type DashboardFilterSnapshot,
   type DashboardSpecResult,
 } from "../dashboard";
 import { parseChartSpec } from "../spec";
@@ -60,6 +62,8 @@ export interface OpenUIChartHostProps {
   maxDocumentLength?: number;
   limits?: DashboardLimits;
   class?: string;
+  filterController?: DashboardFilterController;
+  onFiltersChange?: (snapshot: DashboardFilterSnapshot) => void;
 }
 
 const bridgeLimits: Required<DashboardLimits> = {
@@ -77,6 +81,8 @@ export const OpenUIChartHost = ({
   maxDocumentLength,
   limits,
   class: className,
+  filterController,
+  onFiltersChange,
 }: OpenUIChartHostProps) => {
   const parsed = useMemo(
     () => parseOpenUIChartDocument(document, allowedDatasetIds, maxDocumentLength),
@@ -99,6 +105,13 @@ export const OpenUIChartHost = ({
       </div>
     );
   return (
-    <DashboardRenderer spec={parsed.spec} datasets={allowed} limits={budget} class={className} />
+    <DashboardRenderer
+      spec={parsed.spec}
+      datasets={allowed}
+      limits={budget}
+      class={className}
+      filterController={filterController}
+      onFiltersChange={onFiltersChange}
+    />
   );
 };

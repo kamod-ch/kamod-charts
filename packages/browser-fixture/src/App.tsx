@@ -1,3 +1,4 @@
+import { DashboardCrossFilterDemo } from "../../docs/components/examples/DashboardCrossFilterDemo";
 import { DashboardFixture } from "./DashboardFixture";
 import { MultiPaneFixture } from "./MultiPaneFixture";
 import { BarFixture } from "./BarFixture";
@@ -87,6 +88,7 @@ export const App = () => {
     return <LargeSeriesFixture />;
   }
 
+  if (page === "cross-filter") return <DashboardCrossFilterDemo />;
   if (page === "dashboard") {
     return <DashboardFixture />;
   }

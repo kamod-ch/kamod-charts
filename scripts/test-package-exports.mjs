@@ -160,6 +160,8 @@ for (const [subpath, symbols] of Object.entries({
     "parseDashboardSpec",
     "DASHBOARD_SPEC_JSON_SCHEMA",
     "prepareDashboardData",
+    "createDashboardFilterController",
+    "resolveDashboardFilterSelection",
   ],
   openui: ["OpenUIChartHost", "parseOpenUIChartDocument"],
   "multi-pane": ["MultiPaneChart"],

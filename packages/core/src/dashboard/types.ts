@@ -1,3 +1,4 @@
+import type { DashboardFilterDefinition } from "./filters";
 import type { ChartSpec, ChartSpecIssue, ChartSpecScale } from "../spec/types";
 
 export interface DashboardLayout {
@@ -27,6 +28,7 @@ export interface DashboardSpec {
   layout?: DashboardLayout;
   groups?: readonly DashboardChartGroup[];
   panels: readonly DashboardPanel[];
+  filters?: readonly DashboardFilterDefinition[];
 }
 export type DashboardSpecResult =
   | { ok: true; spec: DashboardSpec }

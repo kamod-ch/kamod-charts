@@ -1,3 +1,8 @@
+import {
+  compileDashboardFilter,
+  normalizeDashboardFilters,
+  type DashboardActiveFilter,
+} from "./filters";
 import { prepareChartSpecData, type PreparedChartDataset } from "../spec/prepare";
 import type { DashboardDatasets, DashboardLimits, DashboardPanel, DashboardSpec } from "./types";
 
@@ -27,9 +32,26 @@ export const prepareDashboardData = (
   spec: DashboardSpec,
   datasets: DashboardDatasets,
   limits?: DashboardLimits,
+  filters: readonly DashboardActiveFilter[] = [],
 ): PreparedDashboardResult => {
   try {
     const budget = resolveLimits(limits);
+    const definitions = spec.filters ?? [];
+    const active = normalizeDashboardFilters(
+      filters,
+      definitions.map((d) => d.id),
+    );
+    const rulesByPanel = new Map<
+      string,
+      { field: string; criteria: DashboardActiveFilter["criteria"] }[]
+    >();
+    for (const { id, criteria } of active) {
+      for (const target of definitions.find((d) => d.id === id)!.targets) {
+        const rules = rulesByPanel.get(target.panel) ?? [];
+        rules.push({ field: target.field, criteria });
+        rulesByPanel.set(target.panel, rules);
+      }
+    }
     let totalRows = 0;
     let work = 0;
     const checkedDatasets = new Set<readonly object[]>();
@@ -51,6 +73,7 @@ export const prepareDashboardData = (
         Math.max(1, data.length) *
         (1 +
           transformCost +
+          (rulesByPanel.get(panel.id)?.length ?? 0) +
           (chart.aggregate?.metrics.length ?? 0) +
           (chart.aggregate?.groupBy.length ?? 0) +
           Number(!!chart.timeBucket) +
@@ -73,7 +96,9 @@ export const prepareDashboardData = (
       const data = datasets[chart.dataset]!;
       // Only the validated declarative data pipeline participates; presentation and group settings
       // never affect preparation. Different property orders may miss a reuse opportunity, not change results.
+      const rules = rulesByPanel.get(panel.id) ?? [];
       const key = JSON.stringify([
+        rules,
         chart.transforms ?? [],
         chart.timeBucket ?? null,
         chart.aggregate ?? null,
@@ -87,7 +112,22 @@ export const prepareDashboardData = (
       }
       let prepared = pipelines.get(key);
       if (!prepared) {
-        prepared = prepareChartSpecData(data, chart);
+        if (rules.length) {
+          const predicates = rules.map((r) => compileDashboardFilter(r.field, r.criteria));
+          const sourceIndices: number[] = [];
+          const rows = data.filter((row, index) => {
+            if (!predicates.every((match) => match(row))) return false;
+            sourceIndices.push(index);
+            return true;
+          });
+          const result = prepareChartSpecData(rows, chart);
+          prepared = {
+            ...result,
+            sourceIndices: result.sourceIndices.map((indices) =>
+              indices.map((i) => sourceIndices[i]!),
+            ),
+          };
+        } else prepared = prepareChartSpecData(data, chart);
         pipelines.set(key, prepared);
       }
       // Budgets count each panel even on a cache hit. Prepared rows and lineage are readonly.

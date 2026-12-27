@@ -1,3 +1,4 @@
+import { validateDashboardFilters } from "./filters";
 import { parseChartSpec } from "../spec/validate";
 import type { ChartSpecIssue } from "../spec/types";
 import type { DashboardChartGroup, DashboardSpec, DashboardSpecResult } from "./types";
@@ -38,7 +39,15 @@ export const parseDashboardSpec = (input: unknown): DashboardSpecResult => {
   ) => {
     if (Object.hasOwn(value, key) && !check(value[key])) issue(`${path}.${key}`, "Invalid value");
   };
-  const root = obj(input, "$", ["version", "title", "description", "layout", "groups", "panels"]);
+  const root = obj(input, "$", [
+    "version",
+    "title",
+    "description",
+    "layout",
+    "groups",
+    "panels",
+    "filters",
+  ]);
   if (!root) return { ok: false, issues };
   if (root.version !== 1) issue("$.version", "Expected dashboard spec version 1");
   if (!text(root.title, 256)) issue("$.title", "Expected nonempty title");
@@ -108,5 +117,7 @@ export const parseDashboardSpec = (input: unknown): DashboardSpecResult => {
           issue(`${path}.chart.interaction.zoom`, "Group owns the zoom setting");
       }
     }
+  if (Object.hasOwn(root, "filters"))
+    issues.push(...validateDashboardFilters(root.filters, panelIds));
   return issues.length ? { ok: false, issues } : { ok: true, spec: input as DashboardSpec };
 };

@@ -13,3 +13,13 @@ export type {
   DashboardDatasets,
   DashboardLimits,
 } from "./types";
+
+export { createDashboardFilterController, resolveDashboardFilterSelection } from "./filters";
+export type {
+  DashboardFilterField,
+  DashboardFilterDefinition,
+  DashboardFilterCriteria,
+  DashboardActiveFilter,
+  DashboardFilterSnapshot,
+  DashboardFilterController,
+} from "./filters";
