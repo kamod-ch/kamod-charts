@@ -374,7 +374,7 @@ export const ComposedChart = <TDatum,>({
           ...(tooltipEnabled ? { cursor: "crosshair" } : {}),
           touchAction: "pan-y",
         };
-  const { xTickFormatter, yTickFormatter } = useCartesianIntlAxisTicks(format);
+  const { xTickFormatter, yTickFormatter } = useCartesianIntlAxisTicks(format, resolvedXScale);
   const axisCollision = cartesianAxisCollisionProps({
     tickCollision,
     maxTickLabelLength,

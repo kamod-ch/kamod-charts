@@ -5,6 +5,7 @@ import {
   assertGraphIncludesImports,
   collectScenarioGraph,
   deltaFromBaseline,
+  parseModuleSpecifiers,
   sumCompressed,
 } from "./consumer-bundle-graph.mjs";
 
@@ -38,6 +39,12 @@ describe("consumer bundle graph", () => {
     assert.deepEqual(graph.dynamic, ["lazy.js", "late.css"]);
     assert.equal(graph.initial.filter((file) => file === "shared.js").length, 1);
     assertGraphIncludesImports(files, graph);
+  });
+
+  it("keeps a template-literal dynamic import out of the initial graph", () => {
+    const parsed = parseModuleSpecifiers('import(`./png-abc.js`); import "./app.js";');
+    assert.deepEqual(parsed.dynamicSpecs, ["./png-abc.js"]);
+    assert.deepEqual(parsed.staticSpecs, ["./app.js"]);
   });
 
   it("rejects a measurement that stops at the entry", () => {

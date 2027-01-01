@@ -1,0 +1,38 @@
+---
+title: CSV import and snapshot
+description: Local CSV import with explicit separators, a versioned snapshot, and a completeness preview.
+---
+
+import { CsvImportDemo } from "../components/examples/CsvImportDemo";
+
+<p class="not-prose mb-4 text-sm text-muted-foreground">Examples / CSV import</p>
+
+## Local journalism import
+
+The importer is a host module. It reads a file or pasted text. It does not fetch a network source. Delimiter, decimal mark, thousands separator, and date format stay explicit. An empty number stays missing. `0` stays a measured value. Ambiguous numbers, duplicate headers, duplicate canton-year keys, and unexpected codes are reported with line and column.
+
+Draft columns stay separate from released columns. After the mapping is confirmed, a local snapshot stores the source label, the fachlich stand date, the import time, columns, and units. Replacing a snapshot first shows deleted rows, changed values, and new gaps. Preview runs the existing ChartSpec v1 parser and the completeness check.
+
+The acceptance fixture `rows.csv` yields the same typed rows as `rows.json`, including Tessin `0` and Bern `null`. Export and reimport keep that meaning.
+
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <CsvImportDemo instanceId="docs-import" />
+</div>
+
+## Later source: BFE charging infrastructure
+
+The BFE dataset «Kennzahlen öffentliche Ladeinfrastruktur Elektromobilität» is a possible later source. Before any real use, verify at least:
+
+- field names, units, and whether a blank cell means missing or zero
+- the definition of a public charging point and the counting date
+- canton codes and the geographic stand (`Gebietsstand`) of the published table
+- completeness rules when a canton does not report
+- license, attribution, and whether redistribution is allowed
+
+The rows on this page remain fictional test data for three cantons. They are not a Swiss statistic.
+
+```tsx
+import { CsvImportPanel } from "./csv-import-panel";
+
+<CsvImportPanel chartSpec={chartV1} sampleCsv={rowsCsv} />;
+```

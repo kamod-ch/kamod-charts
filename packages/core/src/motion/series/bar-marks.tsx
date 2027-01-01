@@ -8,6 +8,8 @@ import {
   barValueLabelUsesFormat,
 } from "../../charts/bar-value-label";
 import { useChartContext } from "../../core";
+import { chartFormatIsActive, formatChartAxisValue } from "../../formatting/chart-format";
+import { useChartFormat } from "../../formatting/chart-format-context";
 import { AnimatedValue } from "../animated-value";
 import { lerp } from "../interpolate";
 import { useKeyedTransition } from "../presence";
@@ -62,6 +64,10 @@ const AnimatedBarMarks = <TDatum,>({
   const resolved = useResolvedAnimate(animate);
   const suppressed = useMotionSuppressed(resolved);
   const { plotArea } = useChartContext<TDatum>();
+  const format = useChartFormat();
+  const formatValue = chartFormatIsActive(format)
+    ? (value: number) => formatChartAxisValue(value, { format, axis: "y" })
+    : undefined;
   const bars = useSharedBarGeometry(
     {
       data,
@@ -153,6 +159,7 @@ const AnimatedBarMarks = <TDatum,>({
             horizontal,
             stacked,
             active: isActive,
+            formatValue,
           },
         );
 

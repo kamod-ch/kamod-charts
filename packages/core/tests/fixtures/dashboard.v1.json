@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "title": "Ladeinfrastruktur · fiktive Testdaten",
+  "filters": [
+    {
+      "id": "region",
+      "label": "Kanton",
+      "source": {
+        "panel": "ranking",
+        "field": "canton"
+      },
+      "targets": [
+        {
+          "panel": "trend",
+          "field": "canton"
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "id": "ranking",
+      "chart": {
+        "version": 1,
+        "type": "bar",
+        "dataset": "charging",
+        "title": "Ladepunkte 2026 je Kanton · Testdaten",
+        "x": {
+          "field": "canton",
+          "scale": "band"
+        },
+        "transforms": [
+          {
+            "type": "filter",
+            "field": "year",
+            "operator": "eq",
+            "value": 2026
+          },
+          {
+            "type": "sort",
+            "field": "points",
+            "direction": "desc"
+          }
+        ],
+        "series": [
+          {
+            "id": "points",
+            "field": "points",
+            "label": "Ladepunkte"
+          }
+        ],
+        "interaction": {
+          "tooltip": true
+        }
+      }
+    },
+    {
+      "id": "trend",
+      "chart": {
+        "version": 1,
+        "type": "line",
+        "dataset": "charging",
+        "title": "Ladepunkte in drei Beispielkantonen",
+        "description": "Fiktive Testdaten. 2025 fehlt die Meldung aus Bern. Nur vollständige Summen sind vergleichbar.",
+        "x": {
+          "field": "year",
+          "scale": "linear"
+        },
+        "aggregate": {
+          "groupBy": ["year"],
+          "metrics": [
+            {
+              "op": "sum",
+              "field": "points",
+              "as": "total"
+            },
+            {
+              "op": "count-valid",
+              "field": "points",
+              "as": "valid"
+            },
+            {
+              "op": "count",
+              "as": "expected"
+            }
+          ]
+        },
+        "resultTransforms": [
+          {
+            "type": "sort",
+            "field": "year",
+            "direction": "asc"
+          }
+        ],
+        "series": [
+          {
+            "id": "total",
+            "label": "Ladepunkte",
+            "field": "total"
+          }
+        ],
+        "interaction": {
+          "tooltip": true
+        },
+        "showGrid": true
+      }
+    }
+  ]
+}

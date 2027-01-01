@@ -2,7 +2,7 @@ import { useMemo } from "preact/hooks";
 import { getScalePosition } from "../axes";
 import { normalizeAccessor, useChartContext, type DataAccessor } from "../core";
 import type { ScaleKind } from "../scales";
-import { getSignedStackValues } from "../series/stack";
+import { getSignedStackValues, isCompleteStackIndex, type StackMissingMode } from "../series/stack";
 import { useCartesianScales } from "../series/cartesian";
 
 export interface StackGroupMember<TDatum> {
@@ -18,6 +18,7 @@ export const StackGroupSeries = <TDatum,>({
   xDomain,
   yDomain,
   geometryIndices,
+  stackMissing = "zero",
 }: {
   members: readonly StackGroupMember<TDatum>[];
   xKey?: DataAccessor<TDatum, string | number | Date | null | undefined>;
@@ -25,6 +26,7 @@ export const StackGroupSeries = <TDatum,>({
   xDomain?: readonly [number, number] | readonly [Date, Date] | readonly string[];
   yDomain: readonly [number, number];
   geometryIndices?: readonly number[];
+  stackMissing?: StackMissingMode;
 }) => {
   const { data, xKey: contextXKey } = useChartContext<TDatum>();
   const resolvedXKey = xKey ?? contextXKey;
@@ -37,14 +39,11 @@ export const StackGroupSeries = <TDatum,>({
   });
   const readX = normalizeAccessor(resolvedXKey ?? ((_datum: TDatum, index: number) => index));
   const keep = geometryIndices ? new Set(geometryIndices) : null;
-  const layers = useMemo(
-    () =>
-      getSignedStackValues(
-        data,
-        members.map((member) => ({ id: member.id, value: member.key })),
-      ),
-    [data, members],
+  const stackSeries = useMemo(
+    () => members.map((member) => ({ id: member.id, value: member.key })),
+    [members],
   );
+  const layers = useMemo(() => getSignedStackValues(data, stackSeries), [data, stackSeries]);
 
   return (
     <g data-kamod-chart-stack-group="">
@@ -52,6 +51,12 @@ export const StackGroupSeries = <TDatum,>({
         <g key={member.id} data-kamod-chart-series-id={member.id} data-kamod-chart-stack-member="">
           {layers[memberIndex]?.map((point, index) => {
             if (!point.defined || (keep && !keep.has(index))) {
+              return null;
+            }
+            if (
+              stackMissing === "gap" &&
+              !isCompleteStackIndex(data[index] as TDatum, index, stackSeries)
+            ) {
               return null;
             }
             const xValue = readX(data[index] as TDatum, index);

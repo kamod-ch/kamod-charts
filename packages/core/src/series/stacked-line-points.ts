@@ -2,7 +2,13 @@ import type { DataAccessor } from "../core";
 import { normalizeAccessor } from "../core";
 import type { AxisScale } from "../axes";
 import type { CartesianPoint } from "./cartesian";
-import { getStackedValues, type StackSeries, type StackedValue } from "./stack";
+import {
+  getStackedValues,
+  isCompleteStackIndex,
+  type StackMissingMode,
+  type StackSeries,
+  type StackedValue,
+} from "./stack";
 
 const indexAccessor = <TDatum>(_datum: TDatum, index: number): number => index;
 
@@ -13,6 +19,8 @@ export const stackedLayerToCartesianPoints = <TDatum>(
   yScale: AxisScale,
   xKey: DataAccessor<TDatum, string | number | Date | null | undefined> | undefined,
   connectNulls: boolean,
+  stackMissing: StackMissingMode = "zero",
+  stackSeries: readonly StackSeries<TDatum>[] = [],
 ): CartesianPoint<TDatum>[] => {
   const readX = normalizeAccessor(xKey ?? indexAccessor);
   const readValue = normalizeAccessor(valueKey);
@@ -20,6 +28,10 @@ export const stackedLayerToCartesianPoints = <TDatum>(
   return layer.map((stackPoint) => {
     const rawValue = readValue(stackPoint.datum, stackPoint.index);
     const hasFiniteValue = typeof rawValue === "number" && Number.isFinite(rawValue);
+    const stackComplete =
+      stackMissing !== "gap" ||
+      stackSeries.length === 0 ||
+      isCompleteStackIndex(stackPoint.datum, stackPoint.index, stackSeries);
     const xValue = readX(stackPoint.datum, stackPoint.index);
     const x = xValue == null ? null : (xScale(xValue as never) ?? null);
     const y = yScale(stackPoint.y1 as never) ?? null;
@@ -36,6 +48,7 @@ export const stackedLayerToCartesianPoints = <TDatum>(
         typeof y === "number" &&
         Number.isFinite(x) &&
         Number.isFinite(y) &&
+        stackComplete &&
         (connectNulls || hasFiniteValue),
     };
   });

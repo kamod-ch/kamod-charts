@@ -1,0 +1,37 @@
+---
+title: Canton map
+description: A schematic canton view with a separate geometry join, color legend, and region filter.
+---
+
+import { CantonMapDemo } from "../components/examples/CantonMapDemo";
+import { CantonMapRelativeDemo } from "../components/examples/CantonMapRelativeDemo";
+
+# Canton map
+
+Import `CantonMap` from `@kamod-ch/charts/map`. Geometry, the domain join, and the color legend stay separate. The join uses stable canton codes such as `ZH`. Duplicates, unknown IDs, missing territories, and a host geometry stand that differs from the data stand are diagnosed.
+
+The package ships no official Swiss boundaries. Official K4 canton GeoJSON for 1 January 2026 is published by the Federal Statistical Office (`KTKZ`, `KTNR`, `REFDATE` 20260101). The BFS portal lists OPEN-BY, while the geo.admin.ch STAC license link is BY ASK and one data description limits reuse to non-commercial use. Because those terms conflict, this demo is a labeled schematic test grid, not a map of Switzerland. A later `@kamod-ch/maps` package can ship licensed geometries. Hosts may pass their own polygons through `territories` or `territoriesFromGeoJson`.
+
+`0` and a missing report use different fills. A relative map shows the reference size and denominator. The national relative value is `sum(numerator) / sum(denominator)`. Canton rates are not averaged.
+
+```tsx
+import { CantonMap } from "@kamod-ch/charts/map";
+
+export function Points({ rows }) {
+  return <CantonMap data={rows} title="Charging points" />;
+}
+```
+
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <CantonMapDemo />
+</div>
+
+The demo uses the same `region` filter controller as the journalism pilot. The HTML list, focus, and keyboard selection stay equivalent to a click on a territory. Reset clears the filter. SVG and CSV export keep the attribution.
+
+## Relative values
+
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <CantonMapRelativeDemo />
+</div>
+
+Limits: the schematic grid is for tests and layout. It is not a substitute for licensed canton outlines. Slim `@kamod-ch/charts/line` and `@kamod-ch/charts/bar` do not load this map. No GeoJSON library is added to the chart bundle.

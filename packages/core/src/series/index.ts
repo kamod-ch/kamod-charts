@@ -64,7 +64,8 @@ export {
   getSignedStackValues,
   signedStackExtent,
 } from "./stack";
-export type { StackedValue, StackSeries } from "./stack";
+export type { StackedValue, StackSeries, StackMissingMode } from "./stack";
+export { isCompleteStackIndex, isFiniteStackValue } from "./stack";
 export { stackedLayerToCartesianPoints, getStackedSeriesValueAt } from "./stacked-line-points";
 export { StackedAreaSeries } from "./stacked-area-series";
 export type { StackedAreaSeriesProps } from "./stacked-area-series";

@@ -19,6 +19,19 @@ export default defineConfig({
         import.meta.dirname,
         "../core/src/charts/waterfall-chart.tsx",
       ),
+      "@kamod-ch/charts/comparison": resolve(
+        import.meta.dirname,
+        "../core/src/charts/comparison-chart.tsx",
+      ),
+      "@kamod-ch/charts/small-multiples": resolve(
+        import.meta.dirname,
+        "../core/src/charts/small-multiples.tsx",
+      ),
+      "@kamod-ch/charts/survey": resolve(
+        import.meta.dirname,
+        "../core/src/charts/survey-chart.tsx",
+      ),
+      "@kamod-ch/charts/map": resolve(import.meta.dirname, "../core/src/charts/canton-map.tsx"),
       "@kamod-ch/charts/candlestick": resolve(
         import.meta.dirname,
         "../core/src/charts/candlestick-chart.tsx",
@@ -47,11 +60,15 @@ export default defineConfig({
         import.meta.dirname,
         "../core/src/charts/line-chart.tsx",
       ),
+      "@kamod-ch/charts/line": resolve(import.meta.dirname, "../core/src/charts/line-chart.tsx"),
       "@kamod-ch/charts/scatter-chart": resolve(
         import.meta.dirname,
         "../core/src/charts/scatter-chart.tsx",
       ),
       "@kamod-ch/charts/dashboard": resolve(import.meta.dirname, "../core/src/dashboard/index.ts"),
+      "@kamod-ch/charts/data": resolve(import.meta.dirname, "../core/src/data/index.ts"),
+      "@kamod-ch/charts/editorial": resolve(import.meta.dirname, "../core/src/editorial/index.ts"),
+      "@kamod-ch/charts/runtime": resolve(import.meta.dirname, "../core/src/runtime/index.ts"),
       "@kamod-ch/charts": resolve(import.meta.dirname, "../core/src/index.ts"),
     },
   },

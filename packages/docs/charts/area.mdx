@@ -33,6 +33,14 @@ import { areaSpecificProps, commonCartesianProps } from "../data/props";
 
 <AreaExamples />
 
+## Callouts
+
+`callouts` place anchored notes on the area plot. Narrow containers switch to numbered markers and a list. See [Editorial charts](/foundations/editorial).
+
+## Missing stacked values
+
+The default stack still places a missing value on the baseline. Use `stackMissing="gap"` when an incomplete sum must appear as a gap rather than a confirmed total.
+
 ## Props
 
 <PropsTable rows={[...commonCartesianProps, ...areaSpecificProps]} caption="AreaChart props" />

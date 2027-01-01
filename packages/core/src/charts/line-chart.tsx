@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState } from "preact/hooks";
 import { useChartMotionContext } from "../animation/slots";
 import { XAxis, YAxis } from "../axes";
 import { Chart, normalizeAccessor } from "../core";
+import { normalizeMargin } from "../core/chart-layout";
 import { createChartKeyboardHandler } from "../interaction";
 import { Grid, Legend } from "../primitives";
 import {
@@ -41,10 +42,15 @@ import {
 import { getSeriesId } from "./series-identity";
 import { StackGroupSeries } from "./stack-group-series";
 import { planChartGeometry } from "./series-geometry";
+import { isCompleteStackIndex } from "../series/stack";
 import { domainForResolvedGroups, planStackGroups, seriesUseExplicitStacks } from "./stack-groups";
 import { isTooltipEnabled } from "./tooltip-options";
 import type { LineChartProps, LineSeriesConfig } from "./types";
 import { useCartesianPointerState } from "./use-cartesian-pointer-state";
+import { collectEndLabelPoints, planEndLabels, resolveEndLabelOptions } from "./end-labels";
+import { EndLabelLayer, EndLabelList } from "./end-label-layer";
+import { calloutsUseList, resolveCallouts } from "./callouts";
+import { CalloutLayer, CalloutList } from "./callout-layer";
 
 const findSeriesOriginalIndex = <TDatum,>(
   series: readonly LineSeriesConfig<TDatum>[],
@@ -68,6 +74,7 @@ export const LineChart = <TDatum,>({
   showLegend = false,
   tooltip = false,
   stacked = false,
+  stackMissing = "zero",
   yScale: yScaleKind = "linear",
   logBase,
   includeZero = false,
@@ -82,6 +89,8 @@ export const LineChart = <TDatum,>({
   referenceAreas = [],
   referencePoints = [],
   referenceSegments = [],
+  endLabels,
+  callouts = [],
   animate,
   xDomain: xDomainProp,
   yAutoscale = "data",
@@ -232,6 +241,10 @@ export const LineChart = <TDatum,>({
       readX,
       readYs: visibleSeries.map((entry) => normalizeAccessor(entry.key)),
       stacked: stacked || explicitStacks,
+      readStackComplete:
+        stacked && !explicitStacks && stackMissing === "gap"
+          ? (datum, index) => isCompleteStackIndex(datum, index, stackSeries)
+          : undefined,
       plotWidth,
       window: xScale === "linear" || xScale === "time" ? numericWindow : undefined,
       pointsPerPixel: options.pointsPerPixel,
@@ -244,6 +257,8 @@ export const LineChart = <TDatum,>({
     explicitStacks,
     plotWidth,
     resolvedXDomain,
+    stackMissing,
+    stackSeries,
     stacked,
     visibleSeries,
     xKey,
@@ -272,7 +287,7 @@ export const LineChart = <TDatum,>({
       );
     }
     return stacked
-      ? inferStackedDomain(dataForYDomain, stackSeries, ySourceIndices)
+      ? inferStackedDomain(dataForYDomain, stackSeries, ySourceIndices, stackMissing)
       : inferCombinedNumericDomain(
           dataForYDomain,
           visibleSeries.map((entry) => entry.key),
@@ -282,12 +297,53 @@ export const LineChart = <TDatum,>({
     dataForYDomain,
     lineStackPlan,
     stacked,
+    stackMissing,
     stackSeries,
     visibleSeries,
     yScaleKind,
     ySourceIndices,
   ]);
   const yDomain = yDomainProp ?? inferredYDomain;
+  const endLabelOptions = resolveEndLabelOptions(endLabels);
+  const endLabelPoints = useMemo(
+    () =>
+      collectEndLabelPoints({
+        data,
+        xKey,
+        series,
+        hiddenSeriesIds: hiddenSeries,
+        xDomain: resolvedXDomain,
+      }),
+    [data, hiddenSeries, resolvedXDomain, series, xKey],
+  );
+  const endLabelPlan = planEndLabels({
+    enabled: Boolean(endLabelOptions),
+    chartWidth: fallbackWidth,
+    chartHeight,
+    marginRight: normalizeMargin(margin).right,
+    marginLeft: normalizeMargin(margin).left,
+    points: endLabelPoints,
+    labelOptions: endLabelOptions ?? {},
+  });
+  const chartMargin =
+    endLabelPlan.mode === "labels"
+      ? {
+          ...margin,
+          right: Math.max(normalizeMargin(margin).right, endLabelPlan.reservedRight),
+        }
+      : margin;
+  const resolvedCallouts = useMemo(
+    () =>
+      resolveCallouts({
+        data,
+        xKey,
+        series,
+        callouts,
+        hiddenSeriesIds: hiddenSeries,
+        xDomain: resolvedXDomain,
+      }),
+    [callouts, data, hiddenSeries, resolvedXDomain, series, xKey],
+  );
   const resolvedSeriesIndex =
     visibleSeries.length === 0 ? 0 : Math.min(activeSeriesIndex, visibleSeries.length - 1);
   const activeSeriesEntry = visibleEntries[resolvedSeriesIndex];
@@ -306,14 +362,14 @@ export const LineChart = <TDatum,>({
         yDomain,
         width: fallbackWidth,
         height: chartHeight,
-        margin,
+        margin: chartMargin,
         primarySeriesKey,
       }),
     [
       chartHeight,
+      chartMargin,
       data,
       fallbackWidth,
-      margin,
       primarySeriesKey,
       resolvedXDomain,
       xKey,
@@ -418,7 +474,7 @@ export const LineChart = <TDatum,>({
           ...(tooltipEnabled ? { cursor: "crosshair" } : {}),
           touchAction: "pan-y",
         };
-  const { xTickFormatter, yTickFormatter } = useCartesianIntlAxisTicks(format);
+  const { xTickFormatter, yTickFormatter } = useCartesianIntlAxisTicks(format, xScale);
   const axisCollision = cartesianAxisCollisionProps({
     tickCollision,
     maxTickLabelLength,
@@ -459,7 +515,7 @@ export const LineChart = <TDatum,>({
       .flatMap((group) => group.memberIds),
   );
 
-  return (
+  const chart = (
     <CartesianChartFrame format={format}>
       <Chart
         data={data}
@@ -470,7 +526,7 @@ export const LineChart = <TDatum,>({
         initialWidth={initialWidth}
         responsive={responsive}
         aspectRatio={aspectRatio}
-        margin={margin}
+        margin={chartMargin}
         class={className}
         title={title}
         description={description}
@@ -547,6 +603,7 @@ export const LineChart = <TDatum,>({
               defaultMode="axis"
               pointerPlot={pointerPlot}
               stacked={stacked}
+              stackMissing={stackMissing}
               stackSeries={stacked ? stackSeries : undefined}
               format={format}
             />
@@ -597,6 +654,7 @@ export const LineChart = <TDatum,>({
                             ? geometry.sharedIndices
                             : undefined
                         }
+                        stackMissing={stackMissing}
                       />
                     ))}
                   {visibleEntries
@@ -649,6 +707,7 @@ export const LineChart = <TDatum,>({
                     geometry && geometry.mode !== "fallback" ? geometry.sharedIndices : undefined
                   }
                   geometryGapXs={geometry?.series[0]?.gapXs}
+                  stackMissing={stackMissing}
                   {...(animate === undefined ? {} : { animate })}
                 />
               ) : (
@@ -696,6 +755,7 @@ export const LineChart = <TDatum,>({
                 defaultMode="axis"
                 pointerPlot={pointerPlot}
                 stacked={stacked}
+                stackMissing={stackMissing}
                 stackSeries={stacked ? stackSeries : undefined}
               />
               <CartesianReferencePointLayers
@@ -706,6 +766,29 @@ export const LineChart = <TDatum,>({
                 yScale={yScaleKind}
                 referencePoints={referencePoints}
               />
+              {endLabelPlan.mode === "labels" && endLabelOptions ? (
+                <EndLabelLayer
+                  points={endLabelPoints}
+                  options={endLabelOptions}
+                  xKey={xKey}
+                  xScale={xScale}
+                  xDomain={resolvedXDomain}
+                  yDomain={yDomain}
+                  yScale={yScaleKind}
+                  logBase={logBase}
+                />
+              ) : null}
+              {resolvedCallouts.length > 0 ? (
+                <CalloutLayer
+                  callouts={resolvedCallouts}
+                  xKey={xKey}
+                  xScale={xScale}
+                  xDomain={resolvedXDomain}
+                  yDomain={yDomain}
+                  yScale={yScaleKind}
+                  logBase={logBase}
+                />
+              ) : null}
               {plotForeground}
             </>
           ),
@@ -739,5 +822,21 @@ export const LineChart = <TDatum,>({
         }}
       />
     </CartesianChartFrame>
+  );
+
+  if (endLabelPlan.mode !== "list" && resolvedCallouts.length === 0) {
+    return chart;
+  }
+
+  return (
+    <div data-kamod-chart-annotation-host="">
+      {chart}
+      {endLabelPlan.mode === "list" && endLabelOptions ? (
+        <EndLabelList points={endLabelPoints} options={endLabelOptions} />
+      ) : null}
+      {resolvedCallouts.length > 0 ? (
+        <CalloutList callouts={resolvedCallouts} forceVisible={calloutsUseList(fallbackWidth)} />
+      ) : null}
+    </div>
   );
 };

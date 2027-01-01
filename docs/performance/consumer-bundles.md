@@ -10,12 +10,12 @@ This report is not the dist inventory. See `docs/bundle-size.md`.
 
 | Setting        | Value                                                                                                                |
 | -------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Bundler        | Vite 8.4.0                                                                                                           |
+| Bundler        | Vite 8.4.2                                                                                                           |
 | Minify         | true                                                                                                                 |
 | Tree-shaking   | true                                                                                                                 |
 | Source aliases | off                                                                                                                  |
 | Charts         | `packages/core/dist`                                                                                                 |
-| Preact         | bundled 11.2.0                                                                                                       |
+| Preact         | bundled 11.3.0                                                                                                       |
 | CSS            | Chart scenarios import @kamod-ch/charts/theme.css. Vite extracts one stylesheet. The empty app imports no chart CSS. |
 | Outputs        | independent dist/scenarios/<name>                                                                                    |
 
@@ -25,12 +25,13 @@ Reproduce: `pnpm consumer:report`
 
 | Scenario    | JS bytes | JS gzip | JS brotli | CSS bytes | CSS gzip | CSS brotli | Total bytes | Total gzip | Total brotli | Delta bytes | Delta gzip | Delta brotli |
 | ----------- | -------: | ------: | --------: | --------: | -------: | ---------: | ----------: | ---------: | -----------: | ----------: | ---------: | -----------: |
-| empty       |    11547 |    4964 |      4509 |         0 |        0 |          0 |       11547 |       4964 |         4509 |           0 |          0 |            0 |
-| line        |   126687 |   42003 |     37041 |      2054 |      715 |        593 |      128741 |      42718 |        37634 |      117194 |      37754 |        33125 |
-| bar         |    99348 |   35082 |     31080 |      2054 |      715 |        593 |      101402 |      35797 |        31673 |       89855 |      30833 |        27164 |
-| donut       |    61170 |   20240 |     18162 |      2054 |      715 |        593 |       63224 |      20955 |        18755 |       51677 |      15991 |        14246 |
-| dashboard   |   140103 |   45479 |     40214 |      2054 |      715 |        593 |      142157 |      46194 |        40807 |      130610 |      41230 |        36298 |
-| motion-line |   192241 |   61942 |     53202 |      2054 |      715 |        593 |      194295 |      62657 |        53795 |      182748 |      57693 |        49286 |
+| empty       |    11640 |    4981 |      4514 |         0 |        0 |          0 |       11640 |       4981 |         4514 |           0 |          0 |            0 |
+| line        |   155631 |   51448 |     45387 |      2180 |      759 |        637 |      157811 |      52207 |        46024 |      146171 |      47226 |        41510 |
+| bar         |   108659 |   38473 |     34156 |      2180 |      759 |        637 |      110839 |      39232 |        34793 |       99199 |      34251 |        30279 |
+| donut       |    61448 |   20344 |     18243 |      2180 |      759 |        637 |       63628 |      21103 |        18880 |       51988 |      16122 |        14366 |
+| dashboard   |   172754 |   56444 |     49310 |      2180 |      759 |        637 |      174934 |      57203 |        49947 |      163294 |      52222 |        45433 |
+| motion-line |   225255 |   72811 |     62243 |      2180 |      759 |        637 |      227435 |      73570 |        62880 |      215795 |      68589 |        58366 |
+| editorial   |   276010 |   87241 |     75223 |      2180 |      759 |        637 |      278190 |      88000 |        75860 |      266550 |      83019 |        71346 |
 
 ## Dynamic imports
 
@@ -42,6 +43,7 @@ Reproduce: `pnpm consumer:report`
 | donut       |        0 |       0 |         0 |         0 |        0 |          0 |
 | dashboard   |        0 |       0 |         0 |         0 |        0 |          0 |
 | motion-line |        0 |       0 |         0 |         0 |        0 |          0 |
+| editorial   |     2472 |    1148 |       986 |         0 |        0 |          0 |
 
 A zero means the production build had no dynamic import. It is a measurement, not a missing cell.
 

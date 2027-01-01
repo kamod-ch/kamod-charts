@@ -265,6 +265,14 @@ export const galleryExamples = [
     tags: ["basic"],
   },
   {
+    id: "scrollytelling",
+    title: "Charging scrollytelling",
+    description: "Three-step story with a stable chart and no forced scrolling.",
+    kind: "line",
+    href: "/recipes/scrollytelling",
+    tags: ["basic"],
+  },
+  {
     id: "composed-recruiting",
     title: "Calls, applications, and target",
     description: "Bars, area, and a line share one categorical axis and one y domain.",

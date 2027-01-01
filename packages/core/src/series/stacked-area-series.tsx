@@ -13,8 +13,14 @@ import {
   resolveAreaStrokeStyle,
   shouldShowAreaPoints,
 } from "./area-style";
-import { getStackedValues, type StackSeries } from "./stack";
+import {
+  getStackedValues,
+  isCompleteStackIndex,
+  type StackSeries,
+  type StackedValue,
+} from "./stack";
 import { useCartesianScales } from "./cartesian";
+import { applyStackedLayerGeometry, readStackedX } from "./geometry-points";
 import { resolveCurve, type LineCurve } from "./paths";
 
 export interface StackedAreaSeriesProps<TDatum> {
@@ -34,7 +40,11 @@ export interface StackedAreaSeriesProps<TDatum> {
   activeIndex?: number | null;
   activeSeriesId?: string | null;
   geometryIndices?: readonly number[];
+  geometryGapXs?: readonly number[];
+  stackMissing?: import("./stack").StackMissingMode;
 }
+
+type DrawnStackedAreaPoint<TDatum> = StackedValue<TDatum> & { gapBreak?: boolean };
 
 export const StackedAreaSeries = <TDatum,>({
   series,
@@ -53,6 +63,8 @@ export const StackedAreaSeries = <TDatum,>({
   activeIndex = null,
   activeSeriesId = null,
   geometryIndices,
+  geometryGapXs,
+  stackMissing = "zero",
 }: StackedAreaSeriesProps<TDatum>) => {
   const { data, xKey: contextXKey, ids } = useChartContext<TDatum>();
   const resolvedXKey = xKey ?? contextXKey;
@@ -87,14 +99,24 @@ export const StackedAreaSeries = <TDatum,>({
         </defs>
       ) : null}
       {layers.map((layer, layerIndex) => {
-        const keep = geometryIndices ? new Set(geometryIndices) : null;
-        const drawnLayer = keep ? layer.filter((point) => keep.has(point.index)) : layer;
+        const drawnLayer = applyStackedLayerGeometry(
+          layer,
+          geometryIndices,
+          geometryGapXs,
+          (point) => readStackedX(point, readX),
+          (point) => ({ ...point, gapBreak: true }),
+        );
         const seriesId = series[layerIndex]?.id ?? `series-${layerIndex}`;
         const color = series[layerIndex]?.color ?? `var(--chart-${(layerIndex % 4) + 1})`;
         const gradientId = createAreaGradientId(ids.root, seriesId);
         const pathFill = resolveAreaPathFill(fill, color, opacity, gradientId);
         const strokeStyle = resolveAreaStrokeStyle(outline, color, strokeWidth, strokeDasharray);
-        const path = area<(typeof layer)[number]>()
+        const path = area<DrawnStackedAreaPoint<TDatum>>()
+          .defined(
+            (point) =>
+              !point.gapBreak &&
+              (stackMissing !== "gap" || isCompleteStackIndex(point.datum, point.index, series)),
+          )
           .x((point) => scales.xScale(readX(point.datum, point.index) as never) ?? 0)
           .y0((point) => scales.yScale(point.y0 as never) ?? 0)
           .y1((point) => scales.yScale(point.y1 as never) ?? 0)
@@ -105,10 +127,16 @@ export const StackedAreaSeries = <TDatum,>({
           ),
         );
         const markerPoints = drawnLayer.flatMap((point, pointIndex) => {
+          if (point.gapBreak) {
+            return [];
+          }
           const raw = series[layerIndex]?.value;
           const readValue = raw ? normalizeAccessor(raw) : () => 0;
           const value = readValue(point.datum, point.index);
           if (typeof value !== "number" || !Number.isFinite(value)) {
+            return [];
+          }
+          if (stackMissing === "gap" && !isCompleteStackIndex(point.datum, point.index, series)) {
             return [];
           }
 

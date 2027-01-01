@@ -70,6 +70,12 @@ export const commonCartesianProps: PropRow[] = [
       "Enable pointer and keyboard tooltips. `true` uses chart defaults: axis mode for Line and Area, nearest mode for Scatter and Bar. Options may set mode, placement, offset, render, formatValue, and formatLabel. PieChart does not support this prop.",
   },
   {
+    name: "format",
+    type: "ChartFormatOptions",
+    description:
+      'Locale, time zone, number options, and optional x/y kinds (`auto`, `number`, `year`, `date`). Linear numbers stay numbers. Years use no grouping. `style: "percent"` expects 0.23 for 23%; use `y.unit` when the value is already 23.',
+  },
+  {
     name: "series",
     type: "readonly LineSeriesConfig<TDatum>[]",
     description:
@@ -89,6 +95,13 @@ export const lineSpecificProps: PropRow[] = [
     type: "boolean",
     defaultValue: "false",
     description: "Stack series on cumulative y1 geometry. Tooltips still report raw series values.",
+  },
+  {
+    name: "stackMissing",
+    type: '"zero" | "gap"',
+    defaultValue: '"zero"',
+    description:
+      "Default `zero` keeps missing stack values on the baseline and does not treat them as confirmed measurements. `gap` breaks the stack where any visible series is missing.",
   },
   {
     name: "downsample",
@@ -149,6 +162,19 @@ export const lineSpecificProps: PropRow[] = [
     description:
       "Explicit x/y event markers with shape, label, and labelPosition. Kamod does not infer peaks.",
   },
+  {
+    name: "endLabels",
+    type: "boolean | EndLabelOptions",
+    defaultValue: "false",
+    description:
+      "Label each visible series at its last visible original point. Narrow charts show a list under the plot instead of reserving right margin.",
+  },
+  {
+    name: "callouts",
+    type: "readonly ChartCallout<TDatum>[]",
+    description:
+      "Anchored notes with title, text, preferred position, and priority. Out-of-window anchors and missing values are omitted.",
+  },
 ];
 
 export const areaSpecificProps: PropRow[] = [
@@ -157,6 +183,13 @@ export const areaSpecificProps: PropRow[] = [
     type: "boolean",
     defaultValue: "false",
     description: "Stack series on a shared baseline.",
+  },
+  {
+    name: "stackMissing",
+    type: '"zero" | "gap"',
+    defaultValue: '"zero"',
+    description:
+      "Default `zero` keeps missing stack values on the baseline. `gap` shows a hole for an incomplete stacked sum. A true zero stays defined.",
   },
   {
     name: "baseline",
@@ -213,6 +246,12 @@ export const areaSpecificProps: PropRow[] = [
     type: "number",
     defaultValue: "2.5",
     description: "Marker radius in pixels when showPoints is enabled.",
+  },
+  {
+    name: "callouts",
+    type: "readonly ChartCallout<TDatum>[]",
+    description:
+      "Anchored notes with title, text, preferred position, and priority. Out-of-window anchors and missing values are omitted.",
   },
 ];
 

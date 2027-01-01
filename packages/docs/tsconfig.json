@@ -13,6 +13,10 @@
       "@kamod-ch/charts/funnel": ["../core/src/charts/funnel-chart.tsx"],
       "@kamod-ch/charts/treemap": ["../core/src/charts/treemap-chart.tsx"],
       "@kamod-ch/charts/waterfall": ["../core/src/charts/waterfall-chart.tsx"],
+      "@kamod-ch/charts/comparison": ["../core/src/charts/comparison-chart.tsx"],
+      "@kamod-ch/charts/small-multiples": ["../core/src/charts/small-multiples.tsx"],
+      "@kamod-ch/charts/survey": ["../core/src/charts/survey-chart.tsx"],
+      "@kamod-ch/charts/map": ["../core/src/charts/canton-map.tsx"],
       "@kamod-ch/charts/candlestick": ["../core/src/charts/candlestick-chart.tsx"],
       "@kamod-ch/charts/sankey": ["../core/src/charts/sankey-chart.tsx"],
       "@kamod-ch/charts/sunburst": ["../core/src/charts/sunburst-chart.tsx"],
@@ -34,6 +38,7 @@
       "@kamod-ch/charts/scatter": ["../core/src/charts/scatter-chart.tsx"],
       "@kamod-ch/charts/export": ["../core/src/export/index.ts"],
       "@kamod-ch/charts/export/png": ["../core/src/export/png-entry.ts"],
+      "@kamod-ch/charts/editorial": ["../core/src/editorial/index.ts"],
       "@kamod-ch/preactpress/client": ["./types/preactpress-client.d.ts"],
       "@kamod-ch/preactpress/config": ["./types/preactpress-config.ts"]
     }

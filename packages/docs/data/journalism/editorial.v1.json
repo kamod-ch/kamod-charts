@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "snapshot": "charging-2026-12-31",
+  "chart": {
+    "version": 1,
+    "type": "line",
+    "dataset": "charging",
+    "title": "Ladepunkte in drei Beispielkantonen",
+    "description": "Fiktive Testdaten. 2025 fehlt die Meldung aus Bern. Nur vollständige Summen sind vergleichbar.",
+    "x": {
+      "field": "year",
+      "scale": "linear"
+    },
+    "aggregate": {
+      "groupBy": ["year"],
+      "metrics": [
+        { "op": "sum", "field": "points", "as": "total" },
+        { "op": "count-valid", "field": "points", "as": "valid" },
+        { "op": "count", "as": "expected" }
+      ]
+    },
+    "resultTransforms": [{ "type": "sort", "field": "year", "direction": "asc" }],
+    "series": [{ "id": "total", "label": "Ladepunkte", "field": "total" }],
+    "interaction": { "tooltip": true },
+    "showGrid": true
+  },
+  "meta": {
+    "title": "Wie entwickelt sich die Ladeinfrastruktur?",
+    "subtitle": "Fiktive Testdaten · drei Kantone",
+    "unit": "Ladepunkte",
+    "takeaway": "2026 liegt die Summe bei 160. Für 2025 fehlt eine Meldung.",
+    "sources": [
+      { "label": "Fiktive Kantonsmeldungen", "href": "https://example.com/charging-points" }
+    ],
+    "dataStand": "2026-12-31",
+    "credit": "Kamod Charts",
+    "methodology": "Summen nur bei vollständiger Meldung. 0 bleibt ein Messwert.",
+    "status": "publication"
+  },
+  "format": {
+    "locale": "de-CH",
+    "x": { "kind": "year" }
+  },
+  "completeness": {
+    "periodField": "year",
+    "valueField": "total",
+    "validField": "valid",
+    "expectedField": "expected",
+    "keyField": "canton",
+    "expectedKeys": ["ZH", "BE", "TI"]
+  },
+  "endLabels": true,
+  "callouts": [
+    {
+      "id": "missing-2025",
+      "x": 2025,
+      "y": 100,
+      "title": "2025",
+      "text": "2025 fehlt eine Meldung",
+      "mobileText": "2025 fehlt eine Meldung"
+    }
+  ]
+}

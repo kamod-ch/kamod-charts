@@ -5,6 +5,7 @@ import { useCartesianScales } from "../../series/cartesian";
 import { buildLinePath, type LineCurve } from "../../series/paths";
 import { getStackedValues } from "../../series/stack";
 import { stackedLayerToCartesianPoints } from "../../series/stacked-line-points";
+import { applySeriesGeometry } from "../../series/geometry-points";
 import { StackedLineSeries, type StackedLineSeriesProps } from "../../series/stacked-line-series";
 import { shouldShowAreaPoints } from "../../series/area-style";
 import { lerp, lerpOptional } from "../interpolate";
@@ -42,6 +43,7 @@ const AnimatedStackedLineSeries = <TDatum,>({
   series,
   xKey,
   xScale,
+  xDomain,
   yDomain,
   curve = "linear",
   connectNulls = false,
@@ -52,6 +54,9 @@ const AnimatedStackedLineSeries = <TDatum,>({
   activeIndex = null,
   activeSeriesId = null,
   animate,
+  geometryIndices,
+  geometryGapXs,
+  stackMissing = "zero",
 }: MotionStackedLineSeriesProps<TDatum>) => {
   const resolved = useResolvedAnimate(animate);
   const suppressed = useMotionSuppressed(resolved);
@@ -75,6 +80,7 @@ const AnimatedStackedLineSeries = <TDatum,>({
             layer={layer}
             resolvedXKey={resolvedXKey}
             xScale={xScale}
+            xDomain={xDomain}
             yDomain={yDomain}
             curve={curve}
             connectNulls={connectNulls}
@@ -85,10 +91,14 @@ const AnimatedStackedLineSeries = <TDatum,>({
             activeIndex={activeIndex}
             activeSeriesId={activeSeriesId}
             dataLength={data.length}
+            geometryIndices={geometryIndices}
+            geometryGapXs={geometryGapXs}
             duration={resolved.duration}
             easing={resolved.easing}
             enabled={resolved.enabled}
             reducedMotion={suppressed}
+            stackMissing={stackMissing}
+            stackSeries={series}
           />
         );
       })}
@@ -102,6 +112,7 @@ const AnimatedStackedLineLayer = <TDatum,>({
   layer,
   resolvedXKey,
   xScale,
+  xDomain,
   yDomain,
   curve,
   connectNulls,
@@ -112,16 +123,21 @@ const AnimatedStackedLineLayer = <TDatum,>({
   activeIndex,
   activeSeriesId,
   dataLength,
+  geometryIndices,
+  geometryGapXs,
   duration,
   easing,
   enabled,
   reducedMotion,
+  stackMissing = "zero",
+  stackSeries,
 }: {
   entry: StackedLineSeriesProps<TDatum>["series"][number];
   layerIndex: number;
   layer: ReturnType<typeof getStackedValues<TDatum>>[number];
   resolvedXKey: StackedLineSeriesProps<TDatum>["xKey"];
   xScale?: StackedLineSeriesProps<TDatum>["xScale"];
+  xDomain?: StackedLineSeriesProps<TDatum>["xDomain"];
   yDomain: readonly [number, number];
   curve: LineCurve;
   connectNulls: boolean;
@@ -132,10 +148,14 @@ const AnimatedStackedLineLayer = <TDatum,>({
   activeIndex: number | null;
   activeSeriesId: string | null;
   dataLength: number;
+  geometryIndices?: readonly number[];
+  geometryGapXs?: readonly number[];
   duration: number;
   easing: import("../../animation").ChartMotionEasing;
   enabled: boolean;
   reducedMotion: boolean;
+  stackMissing?: StackedLineSeriesProps<TDatum>["stackMissing"];
+  stackSeries: StackedLineSeriesProps<TDatum>["series"];
 }) => {
   const { plotArea } = useChartContext<TDatum>();
   const seriesId = entry.id ?? `series-${layerIndex}`;
@@ -149,21 +169,39 @@ const AnimatedStackedLineLayer = <TDatum,>({
     xKey: resolvedXKey,
     yKey: entry.value,
     xScale,
+    xDomain,
     yDomain,
   });
   const readX = normalizeAccessor(resolvedXKey ?? ((_datum: TDatum, index: number) => index));
   const readValue = normalizeAccessor(entry.value);
   const points = useMemo(
     () =>
-      stackedLayerToCartesianPoints(
-        layer,
-        entry.value,
-        scales.xScale,
-        scales.yScale,
-        resolvedXKey,
-        connectNulls,
+      applySeriesGeometry(
+        stackedLayerToCartesianPoints(
+          layer,
+          entry.value,
+          scales.xScale,
+          scales.yScale,
+          resolvedXKey,
+          connectNulls,
+          stackMissing,
+          stackSeries,
+        ),
+        geometryIndices,
+        geometryGapXs,
       ),
-    [connectNulls, entry.value, layer, resolvedXKey, scales.xScale, scales.yScale],
+    [
+      connectNulls,
+      entry.value,
+      geometryGapXs,
+      geometryIndices,
+      layer,
+      resolvedXKey,
+      scales.xScale,
+      scales.yScale,
+      stackMissing,
+      stackSeries,
+    ],
   );
   const keys = uniquifyKeys(
     points.map((point) => pointKey(seriesId, readX(point.datum, point.index), point.index)),

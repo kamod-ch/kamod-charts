@@ -2,10 +2,23 @@ import type { DataAccessor } from "../core";
 import { normalizeAccessor } from "../core";
 import type { NumericDomain } from "../scales";
 
+export type StackMissingMode = "zero" | "gap";
+
 export interface StackSeries<TDatum> {
   id: string;
   value: DataAccessor<TDatum, number | null | undefined>;
 }
+
+export const isFiniteStackValue = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value);
+
+/** True when every stacked series has a finite value at this row. Zero stays complete. */
+export const isCompleteStackIndex = <TDatum>(
+  datum: TDatum,
+  index: number,
+  series: readonly StackSeries<TDatum>[],
+): boolean =>
+  series.every((entry) => isFiniteStackValue(normalizeAccessor(entry.value)(datum, index)));
 
 export interface StackedValue<TDatum> {
   datum: TDatum;
@@ -50,6 +63,7 @@ export const inferStackedDomain = <TDatum>(
   data: readonly TDatum[],
   series: readonly StackSeries<TDatum>[],
   sourceIndices?: readonly number[],
+  stackMissing: StackMissingMode = "zero",
 ): NumericDomain => {
   let min = 0;
   let max = 0;
@@ -58,6 +72,9 @@ export const inferStackedDomain = <TDatum>(
   for (let position = 0; position < data.length; position += 1) {
     const datum = data[position]!;
     const index = sourceIndices?.[position] ?? position;
+    if (stackMissing === "gap" && !isCompleteStackIndex(datum, index, series)) {
+      continue;
+    }
     let positive = 0;
     let negative = 0;
 

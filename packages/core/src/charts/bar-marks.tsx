@@ -11,6 +11,8 @@ import {
 } from "./bar-geometry";
 import { roundedRectPath } from "./bar-path";
 import { resolveBarValueLabelPresentation } from "./bar-value-label";
+import { chartFormatIsActive, formatChartAxisValue } from "../formatting/chart-format";
+import { useChartFormat } from "../formatting/chart-format-context";
 import type { BarChartProps } from "./types";
 
 export interface BarMarksProps<TDatum> {
@@ -88,6 +90,10 @@ export const BarMarks = <TDatum,>({
   geometryPlot,
 }: BarMarksProps<TDatum>) => {
   const { plotArea } = useChartContext<TDatum>();
+  const format = useChartFormat();
+  const formatValue = chartFormatIsActive(format)
+    ? (value: number) => formatChartAxisValue(value, { format, axis: "y" })
+    : undefined;
   const bars = useSharedBarGeometry(
     {
       data,
@@ -126,6 +132,7 @@ export const BarMarks = <TDatum,>({
           horizontal,
           stacked,
           active: isActive,
+          formatValue,
         });
         const path = roundedRectPath(bar.x, bar.y, bar.width, bar.height, radius);
         const barContext: BarRenderContext<TDatum> = {

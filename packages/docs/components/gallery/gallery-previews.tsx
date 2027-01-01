@@ -40,6 +40,7 @@ import { formatNumber } from "../../data/formatters";
 import { airCargoLanes, airCargoRegions } from "../../data/scatter-datasets";
 import { carrierCapacityMix, regionalParcelVolumes } from "../../data/pie-datasets";
 import { HistogramLatencyExample } from "../examples/HistogramLatencyExample";
+import { ScrollyChargingStory } from "../examples/ScrollyChargingStory";
 
 const palette = [
   chartColors.primary,
@@ -508,6 +509,7 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
     />
   ),
   "histogram-latency": () => <HistogramLatencyExample />,
+  scrollytelling: () => <ScrollyChargingStory instanceId="gallery" />,
   "monitoring-demo": () => <MonitoringGalleryPreview />,
   "composed-recruiting": () => (
     <ComposedChart

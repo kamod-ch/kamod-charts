@@ -18,6 +18,9 @@ import type {
   RenderBar,
   RenderPoint,
 } from "../series";
+import type { StackMissingMode } from "../series/stack";
+import type { ChartCallout } from "./callouts";
+import type { EndLabelOptions } from "./end-labels";
 import type { CartesianYAutoscale, ChartXViewportDomain } from "./x-viewport";
 import type {
   XViewportChangeReason,
@@ -201,10 +204,27 @@ export interface ChartMargin {
   left?: number;
 }
 
+export type ChartFormatKind = "auto" | "number" | "year" | "date";
+
+export interface ChartAxisFormatOptions {
+  /**
+   * Semantic axis kind. `auto` keeps Date values and `xScale="time"` as dates
+   * and never infers a date from numeric magnitude.
+   */
+  kind?: ChartFormatKind;
+  /**
+   * Appended after the formatted value unless `number.style` already includes a symbol.
+   * Use this for `%` when the stored value is already 23 rather than 0.23.
+   */
+  unit?: string;
+}
+
 export interface ChartFormatOptions {
   locale?: string;
   timeZone?: string;
   number?: Intl.NumberFormatOptions;
+  x?: ChartAxisFormatOptions;
+  y?: ChartAxisFormatOptions;
 }
 
 export interface CartesianLegendOptions {
@@ -347,9 +367,17 @@ export interface SeriesDownsampleConfig {
   gapThreshold?: number;
 }
 
+export type { StackMissingMode };
+
 export interface LineChartProps<TDatum> extends CommonCartesianChartProps<TDatum> {
   series: readonly LineSeriesConfig<TDatum>[];
   stacked?: boolean;
+  /**
+   * Default `zero` keeps the historical stack baseline: missing values count as 0
+   * and are not confirmed measurements. `gap` breaks the stack where any visible
+   * series is missing, including an incomplete sum.
+   */
+  stackMissing?: StackMissingMode;
   /**
    * Opt-in min/max geometry for wide series. Tables, export, keyboard, and tooltips
    * keep the original rows. Stacks share one X sample or fall back to every row.
@@ -370,11 +398,20 @@ export interface LineChartProps<TDatum> extends CommonCartesianChartProps<TDatum
   referenceAreas?: readonly CartesianReferenceArea<TDatum>[];
   referencePoints?: readonly CartesianReferencePoint<TDatum>[];
   referenceSegments?: readonly CartesianReferenceSegment<TDatum>[];
+  /**
+   * Direct labels at the last visible original point of each visible series.
+   * Narrow charts fall back to a list under the plot. Off by default.
+   */
+  endLabels?: boolean | EndLabelOptions;
+  /** Editorial notes anchored to data. Missing values and out-of-window anchors are omitted. */
+  callouts?: readonly ChartCallout<TDatum>[];
 }
 
 export interface AreaChartProps<TDatum> extends CommonCartesianChartProps<TDatum> {
   series: readonly CartesianSeriesConfig<TDatum>[];
   stacked?: boolean;
+  /** Same missing-value stack modes as {@link LineChartProps.stackMissing}. */
+  stackMissing?: StackMissingMode;
   /** Same opt-in as {@link LineChartProps.downsample}. */
   downsample?: boolean | SeriesDownsampleConfig;
   baseline?: number;
@@ -390,6 +427,8 @@ export interface AreaChartProps<TDatum> extends CommonCartesianChartProps<TDatum
   referenceAreas?: readonly CartesianReferenceArea<TDatum>[];
   referencePoints?: readonly CartesianReferencePoint<TDatum>[];
   referenceSegments?: readonly CartesianReferenceSegment<TDatum>[];
+  /** Same callouts as {@link LineChartProps.callouts}. */
+  callouts?: readonly ChartCallout<TDatum>[];
 }
 
 export interface BarChartProps<TDatum> extends CommonCartesianChartProps<TDatum> {

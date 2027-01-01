@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { build } from "vite";
 
 const root = import.meta.dirname;
-export const scenarios = ["empty", "line", "bar", "donut", "dashboard", "motion-line"];
+export const scenarios = ["empty", "line", "bar", "donut", "dashboard", "motion-line", "editorial"];
 
 for (const name of scenarios) {
   const scenarioDir = resolve(root, `src/scenarios/${name}`);

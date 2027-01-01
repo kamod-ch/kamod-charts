@@ -285,6 +285,8 @@ export interface PlanChartGeometryInput<TDatum> extends Omit<
 > {
   readYs: readonly ((datum: TDatum, index: number) => number | null | undefined)[];
   stacked?: boolean;
+  /** When set, an incomplete stack is planned as a shared gap on every series. */
+  readStackComplete?: (datum: TDatum, index: number) => boolean;
 }
 
 export interface ChartGeometryPlan {
@@ -303,7 +305,14 @@ export const planChartGeometry = <TDatum>(
   input: PlanChartGeometryInput<TDatum>,
 ): ChartGeometryPlan => {
   const reads = input.readYs.length > 0 ? input.readYs : [() => null];
-  const series = reads.map((readY) =>
+  const plannedReads =
+    input.stacked && input.readStackComplete
+      ? reads.map(
+          (readY) => (datum: TDatum, index: number) =>
+            input.readStackComplete!(datum, index) ? readY(datum, index) : null,
+        )
+      : reads;
+  const series = plannedReads.map((readY) =>
     planSeriesGeometry({
       ...input,
       readY,
@@ -322,7 +331,7 @@ export const planChartGeometry = <TDatum>(
         visibleSources.push(index);
       }
     }
-    if (!sharesRaster(input.data, reads, visibleSources)) {
+    if (!sharesRaster(input.data, plannedReads, visibleSources)) {
       return {
         mode: "fallback",
         rawCount: first.rawCount,

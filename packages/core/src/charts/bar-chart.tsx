@@ -248,7 +248,7 @@ export const BarChart = <TDatum,>({
           ...(tooltipEnabled ? { cursor: "crosshair" } : {}),
           touchAction: "pan-y",
         };
-  const { xTickFormatter, yTickFormatter } = useCartesianIntlAxisTicks(format);
+  const { xTickFormatter, yTickFormatter } = useCartesianIntlAxisTicks(format, xScale);
   const axisCollision = cartesianAxisCollisionProps({
     tickCollision,
     maxTickLabelLength,

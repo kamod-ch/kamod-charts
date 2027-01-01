@@ -35,6 +35,14 @@ Thirteen functional patterns covering curves, forecasts, stacking, and cartesian
 
 <LineExamples />
 
+## End labels and callouts
+
+Set `endLabels` to name each line at its last visible point. Use `callouts` for anchored notes. See [Editorial charts](/foundations/editorial).
+
+## Year and number axes
+
+Set `format={{ x: { kind: "year" } }}` for integer years on a linear axis. See [Axis format](/foundations/axis-format).
+
 ## Logarithmic y
 
 Set `yScale="log"` for positive values. 1, 10, 100, and 1000 are equally spaced. `0`, negatives, `NaN`, and `Infinity` stay gaps and are not replaced with a small number. The raw values stay in the data. `includeZero` and bar or area baselines are rejected. The default scale is still linear.

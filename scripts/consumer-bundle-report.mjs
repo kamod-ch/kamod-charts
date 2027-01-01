@@ -14,8 +14,8 @@ import {
 
 const root = resolve(import.meta.dirname, "..");
 const scenarioRoot = join(root, "packages/consumer-fixtures/dist/scenarios");
-const scenarios = ["empty", "line", "bar", "donut", "dashboard", "motion-line"];
-const chartScenarios = new Set(["line", "bar", "donut", "dashboard", "motion-line"]);
+const scenarios = ["empty", "line", "bar", "donut", "dashboard", "motion-line", "editorial"];
+const chartScenarios = new Set(["line", "bar", "donut", "dashboard", "motion-line", "editorial"]);
 const minimumChartJsBytes = 8_000;
 const contentTypes = {
   ".html": "text/html; charset=utf-8",

@@ -10,11 +10,8 @@ import { createCartesianScales } from "../series/cartesian";
 import { getSeriesId } from "./series-identity";
 import { resolveTooltipOptions } from "./tooltip-options";
 import type { CartesianPointerPlot } from "./use-cartesian-pointer-state";
-import {
-  createChartDateFormatter,
-  createChartNumberFormatter,
-  useChartFormat,
-} from "../formatting/chart-format-context";
+import { formatChartAxisValue } from "../formatting/chart-format";
+import { useChartFormat } from "../formatting/chart-format-context";
 import type {
   CartesianTooltipContext,
   CartesianTooltipMode,
@@ -43,6 +40,7 @@ type ActiveLayersProps<TDatum> = {
   activePoint?: CartesianActivePoint | null;
   pointerPlot?: CartesianPointerPlot | null;
   stacked?: boolean;
+  stackMissing?: import("./types").StackMissingMode;
   stackSeries?: readonly StackSeries<TDatum>[];
   stackBounds?: (seriesId: string, index: number) => { start: number; end: number } | null;
   scatterPoint?: ScatterPointContext<TDatum> | null;
@@ -56,30 +54,27 @@ const missingValue = "–";
 
 const formatDefaultXLabel = (
   value: string | number | Date | null,
-  dateFormatter: Intl.DateTimeFormat,
-  numberFormatter: Intl.NumberFormat,
+  format: ReturnType<typeof useChartFormat>,
+  xScale?: ChartCartesianScaleKind,
 ): string | null => {
   if (value == null) {
     return null;
   }
 
-  if (value instanceof Date) {
-    return Number.isNaN(value.getTime()) ? null : dateFormatter.format(value);
-  }
-
-  if (typeof value === "number") {
-    return Number.isFinite(value) ? numberFormatter.format(value) : null;
-  }
-
-  return String(value);
+  const formatted = formatChartAxisValue(value, { format, axis: "x", xScale });
+  return formatted === "" ? null : formatted;
 };
 
-const formatDefaultValue = (value: number | null, numberFormatter: Intl.NumberFormat): string => {
+const formatDefaultValue = (
+  value: number | null,
+  format: ReturnType<typeof useChartFormat>,
+): string => {
   if (typeof value !== "number" || !Number.isFinite(value)) {
     return missingValue;
   }
 
-  return numberFormatter.format(value);
+  const formatted = formatChartAxisValue(value, { format, axis: "y" });
+  return formatted === "" ? missingValue : formatted;
 };
 
 const toAnnouncementText = (value: ComponentChildren, fallback: string): string => {
@@ -122,6 +117,7 @@ const useActiveInteraction = <TDatum,>({
   tooltip,
   defaultMode,
   stacked = false,
+  stackMissing = "zero",
   stackSeries = [],
   stackBounds,
   scatterPoint = null,
@@ -134,14 +130,6 @@ const useActiveInteraction = <TDatum,>({
 } => {
   const { data, plotArea } = useChartContext<TDatum>();
   const formatOptions = useChartFormat(formatOverride);
-  const numberFormatter = useMemo(
-    () => createChartNumberFormatter(formatOptions),
-    [formatOptions.locale, formatOptions.number, formatOptions.timeZone],
-  );
-  const dateFormatter = useMemo(
-    () => createChartDateFormatter(formatOptions),
-    [formatOptions.locale, formatOptions.timeZone],
-  );
   const stackLayers = useMemo(
     () => (stacked && stackSeries.length > 0 ? buildStackLayers(data, stackSeries) : null),
     [data, stacked, stackSeries],
@@ -219,7 +207,7 @@ const useActiveInteraction = <TDatum,>({
   const readX = normalizeAccessor(xKey ?? ((_datum: TDatum, index: number) => index));
   const xValue =
     activeDatum && activeIndex != null ? (readX(activeDatum, activeIndex) ?? null) : null;
-  const xLabel = formatDefaultXLabel(xValue, dateFormatter, numberFormatter);
+  const xLabel = formatDefaultXLabel(xValue, formatOptions, xScale);
 
   const seriesValues: CartesianTooltipSeriesValue<TDatum>[] =
     activeDatum && activeIndex != null
@@ -233,6 +221,13 @@ const useActiveInteraction = <TDatum,>({
           const bounds = stackBounds?.(seriesId, activeIndex) ?? null;
 
           const numeric = typeof raw === "number" && Number.isFinite(raw) ? raw : null;
+          const stackComplete =
+            stackMissing !== "gap" ||
+            stackSeries.every((member) => {
+              const memberValue = normalizeAccessor(member.value)(activeDatum, activeIndex);
+              return typeof memberValue === "number" && Number.isFinite(memberValue);
+            });
+          const seriesDefined = numeric != null;
           return {
             id: seriesId,
             label: entry.label ?? seriesId,
@@ -240,9 +235,9 @@ const useActiveInteraction = <TDatum,>({
             value: numeric,
             displayValue: entry.valueFormat ? entry.valueFormat(numeric) : undefined,
             series: entry,
-            ...(stackPoint
+            ...(stackPoint && stackComplete && seriesDefined
               ? { stackStart: stackPoint.y0, stackEnd: stackPoint.y1 }
-              : bounds
+              : bounds && stackComplete && seriesDefined
                 ? {
                     stackStart: bounds.start,
                     stackEnd: bounds.end,
@@ -298,9 +293,9 @@ const useActiveInteraction = <TDatum,>({
 const formatScatterSeriesValue = (
   value: number | null,
   scatterPoint: ScatterPointContext<unknown> | null | undefined,
-  numberFormatter: Intl.NumberFormat,
+  format: ReturnType<typeof useChartFormat>,
 ): string => {
-  const formattedValue = formatDefaultValue(value, numberFormatter);
+  const formattedValue = formatDefaultValue(value, format);
   if (
     scatterPoint?.sizeValue == null ||
     typeof scatterPoint.sizeValue !== "number" ||
@@ -309,17 +304,17 @@ const formatScatterSeriesValue = (
     return formattedValue;
   }
 
-  return `${formattedValue} · ${numberFormatter.format(scatterPoint.sizeValue)}`;
+  return `${formattedValue} · ${formatChartAxisValue(scatterPoint.sizeValue, { format, axis: "y" })}`;
 };
 
 const resolveScatterTooltipRow = <TDatum,>(
   series: CartesianTooltipSeriesValue<TDatum>,
   scatterPoint: ScatterPointContext<TDatum> | null | undefined,
-  numberFormatter: Intl.NumberFormat,
+  format: ReturnType<typeof useChartFormat>,
 ): { label: string; color?: string; value: string } => ({
   label: scatterPoint?.categoryLabel ?? series.label,
   color: scatterPoint?.categoryLabel ? scatterPoint.color : series.color,
-  value: formatScatterSeriesValue(series.value, scatterPoint, numberFormatter),
+  value: formatScatterSeriesValue(series.value, scatterPoint, format),
 });
 
 const localizedSeriesValue = <TDatum,>(
@@ -339,11 +334,11 @@ const resolveFormattedChild = (
 const DefaultTooltipContent = <TDatum,>({
   context,
   options,
-  numberFormatter,
+  format,
 }: {
   context: CartesianTooltipContext<TDatum>;
   options: CartesianTooltipOptions<TDatum>;
-  numberFormatter: Intl.NumberFormat;
+  format: ReturnType<typeof useChartFormat>;
 }) => {
   const mode = options.mode ?? "axis";
   const rows = displayedSeriesValues(context.seriesValues, context.seriesId, mode);
@@ -356,7 +351,7 @@ const DefaultTooltipContent = <TDatum,>({
     <div data-kamod-chart-tooltip-content="">
       {formattedLabel ? <div data-kamod-chart-tooltip-label="">{formattedLabel}</div> : null}
       {rows.map((series) => {
-        const row = resolveScatterTooltipRow(series, context.scatterPoint, numberFormatter);
+        const row = resolveScatterTooltipRow(series, context.scatterPoint, format);
         const localized = localizedSeriesValue(series);
         const formattedValue = options.formatValue ? (
           resolveFormattedChild(options.formatValue(series.value, context), missingValue)
@@ -378,7 +373,7 @@ const DefaultTooltipContent = <TDatum,>({
             <span>
               {row.label}: {formattedValue}
               {series.announceStackBounds && series.stackStart != null && series.stackEnd != null
-                ? ` [${numberFormatter.format(series.stackStart)}–${numberFormatter.format(series.stackEnd)}]`
+                ? ` [${formatChartAxisValue(series.stackStart, { format, axis: "y" })}–${formatChartAxisValue(series.stackEnd, { format, axis: "y" })}]`
                 : null}
             </span>
           </div>
@@ -391,7 +386,7 @@ const DefaultTooltipContent = <TDatum,>({
 const announceTooltip = <TDatum,>(
   context: CartesianTooltipContext<TDatum>,
   options: CartesianTooltipOptions<TDatum>,
-  numberFormatter: Intl.NumberFormat,
+  format: ReturnType<typeof useChartFormat>,
 ): string => {
   const mode = options.mode ?? "axis";
   const rows = displayedSeriesValues(context.seriesValues, context.seriesId, mode);
@@ -403,7 +398,7 @@ const announceTooltip = <TDatum,>(
     : null;
   const rowText = rows
     .map((series) => {
-      const row = resolveScatterTooltipRow(series, context.scatterPoint, numberFormatter);
+      const row = resolveScatterTooltipRow(series, context.scatterPoint, format);
       const localized = localizedSeriesValue(series);
       const formattedValue = options.formatValue
         ? resolveFormattedChild(options.formatValue(series.value, context), missingValue)
@@ -427,10 +422,6 @@ export const CartesianActiveOverlay = <TDatum,>(props: ActiveLayersProps<TDatum>
   const { interaction, context } = useActiveInteraction(props);
   const options = resolveTooltipOptions(props.tooltip, props.defaultMode);
   const formatOptions = useChartFormat(props.format);
-  const numberFormatter = useMemo(
-    () => createChartNumberFormatter(formatOptions),
-    [formatOptions.locale, formatOptions.number, formatOptions.timeZone],
-  );
 
   return (
     <>
@@ -440,20 +431,14 @@ export const CartesianActiveOverlay = <TDatum,>(props: ActiveLayersProps<TDatum>
             options.render ? (
               options.render(context)
             ) : (
-              <DefaultTooltipContent
-                context={context}
-                options={options}
-                numberFormatter={numberFormatter}
-              />
+              <DefaultTooltipContent context={context} options={options} format={formatOptions} />
             )
           }
         </Tooltip>
       ) : null}
       <LiveRegion
         interaction={interaction}
-        format={() =>
-          context && options ? announceTooltip(context, options, numberFormatter) : ""
-        }
+        format={() => (context && options ? announceTooltip(context, options, formatOptions) : "")}
       />
     </>
   );

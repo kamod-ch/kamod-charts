@@ -174,8 +174,102 @@ for (const [subpath, symbols] of Object.entries({
     }
   }
 }
+
+const editorialEntry = packageJson.exports["./editorial"];
+if (!editorialEntry?.import) {
+  throw new Error("Missing package export: ./editorial");
+}
+const editorialModule = await import(resolve(root, "packages/core", editorialEntry.import));
+for (const symbol of [
+  "EditorialChart",
+  "serializeEditorialSvg",
+  "serializeEditorialCsv",
+  "evaluateEditorialReadiness",
+  "parseEditorialSpec",
+  "prepareEditorialSpecData",
+  "EditorialChartRenderer",
+  "VisualTable",
+]) {
+  if (!(symbol in editorialModule)) {
+    throw new Error(`Missing editorial export: ${symbol}`);
+  }
+  if (symbol in rootModule) {
+    throw new Error(`Root export must not include editorial symbol: ${symbol}`);
+  }
+}
 if ("useScatterSeriesGeometry" in rootModule) {
   throw new Error("Private scatter probe geometry must not become a public API");
+}
+
+const comparisonEntry = packageJson.exports["./comparison"];
+if (!comparisonEntry?.import) {
+  throw new Error("Missing package export: ./comparison");
+}
+const comparisonModule = await import(resolve(root, "packages/core", comparisonEntry.import));
+for (const symbol of [
+  "ComparisonChart",
+  "DumbbellChart",
+  "SlopeChart",
+  "prepareComparisonRows",
+  "comparisonFromPeriodRows",
+  "serializeComparisonCsv",
+]) {
+  if (!(symbol in comparisonModule)) {
+    throw new Error(`Missing comparison export: ${symbol}`);
+  }
+}
+
+const smallMultiplesEntry = packageJson.exports["./small-multiples"];
+if (!smallMultiplesEntry?.import) {
+  throw new Error("Missing package export: ./small-multiples");
+}
+const smallMultiplesModule = await import(
+  resolve(root, "packages/core", smallMultiplesEntry.import)
+);
+for (const symbol of [
+  "SmallMultiples",
+  "prepareSmallMultiplePanels",
+  "sharedSmallMultipleDomain",
+  "syntheticSmallMultiples",
+]) {
+  if (!(symbol in smallMultiplesModule)) {
+    throw new Error(`Missing small-multiples export: ${symbol}`);
+  }
+}
+
+const surveyEntry = packageJson.exports["./survey"];
+if (!surveyEntry?.import) {
+  throw new Error("Missing package export: ./survey");
+}
+const surveyModule = await import(resolve(root, "packages/core", surveyEntry.import));
+for (const symbol of [
+  "SurveyChart",
+  "SurveyIntervalChart",
+  "prepareSurveyQuestion",
+  "prepareSurveyEstimate",
+  "percentagePointChange",
+  "serializeSurveyCsv",
+]) {
+  if (!(symbol in surveyModule)) {
+    throw new Error(`Missing survey export: ${symbol}`);
+  }
+}
+
+const mapEntry = packageJson.exports["./map"];
+if (!mapEntry?.import) {
+  throw new Error("Missing package export: ./map");
+}
+const mapModule = await import(resolve(root, "packages/core", mapEntry.import));
+for (const symbol of [
+  "CantonMap",
+  "joinMapData",
+  "schematicCantonTerritories",
+  "territoriesFromGeoJson",
+  "serializeCantonMapCsv",
+]) {
+  if (!(symbol in mapModule)) {
+    throw new Error(`Missing map export: ${symbol}`);
+  }
 }
 
 console.log("package exports ok");

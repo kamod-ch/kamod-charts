@@ -1,13 +1,19 @@
 import { useMemo } from "preact/hooks";
 import type { TickFormatter, TickValue } from "../axes";
+import type { ChartCartesianScaleKind } from "../core";
 import {
+  chartFormatIsActive,
   createChartDateFormatter,
   createChartNumberFormatter,
-  useChartFormat,
-} from "../formatting/chart-format-context";
+  formatChartAxisValue,
+} from "../formatting/chart-format";
+import { useChartFormat } from "../formatting/chart-format-context";
 import type { ChartFormatOptions } from "./types";
 
-export const useCartesianAxisFormatters = (format?: ChartFormatOptions) => {
+export const useCartesianAxisFormatters = (
+  format?: ChartFormatOptions,
+  xScale?: ChartCartesianScaleKind,
+) => {
   const resolved = useChartFormat(format);
   const numberFormatter = useMemo(
     () => createChartNumberFormatter(resolved),
@@ -19,34 +25,25 @@ export const useCartesianAxisFormatters = (format?: ChartFormatOptions) => {
   );
 
   const yTickFormatter = useMemo<TickFormatter>(
-    () => (value) => {
-      if (typeof value === "number" && Number.isFinite(value)) {
-        return numberFormatter.format(value);
-      }
-      return String(value);
-    },
-    [numberFormatter],
+    () => (value) => formatChartAxisValue(value, { format: resolved, axis: "y" }),
+    [resolved],
   );
 
   const xTickFormatter = useMemo<TickFormatter<TickValue>>(
-    () => (value) => {
-      if (value instanceof Date) {
-        return Number.isNaN(value.getTime()) ? "" : dateFormatter.format(value);
-      }
-      if (typeof value === "number" && Number.isFinite(value)) {
-        return dateFormatter.format(new Date(value));
-      }
-      return String(value);
-    },
-    [dateFormatter],
+    () => (value) => formatChartAxisValue(value, { format: resolved, axis: "x", xScale }),
+    [resolved, xScale],
   );
 
   return { xTickFormatter, yTickFormatter, numberFormatter, dateFormatter };
 };
 
-export const useCartesianIntlAxisTicks = (format?: ChartFormatOptions) => {
-  const { xTickFormatter, yTickFormatter } = useCartesianAxisFormatters(format);
-  const enabled = format?.locale != null || format?.timeZone != null || format?.number != null;
+export const useCartesianIntlAxisTicks = (
+  format?: ChartFormatOptions,
+  xScale?: ChartCartesianScaleKind,
+) => {
+  const resolved = useChartFormat(format);
+  const { xTickFormatter, yTickFormatter } = useCartesianAxisFormatters(format, xScale);
+  const enabled = chartFormatIsActive(format) || chartFormatIsActive(resolved);
   return {
     xTickFormatter: enabled ? xTickFormatter : undefined,
     yTickFormatter: enabled ? yTickFormatter : undefined,

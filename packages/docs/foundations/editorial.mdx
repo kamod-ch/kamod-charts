@@ -1,0 +1,93 @@
+---
+title: Editorial charts
+description: Article figures with sources, data stand, end labels, callouts, and export.
+---
+
+import { EditorialChart } from "@kamod-ch/charts/editorial";
+import { LineChart } from "@kamod-ch/charts/line";
+
+`@kamod-ch/charts/editorial` is an optional entry. Slim `@kamod-ch/charts/line` and `@kamod-ch/charts/bar` stay independent of this frame, PNG rasterization, dashboard, and motion.
+
+`EditorialChart` wraps any chart in a `figure` with a visible title, subtitle, unit, takeaway, linked sources, data stand, credit, methodology, optional correction, and a data table. Sources and the data stand stay in the HTML without JavaScript. Drafts warn when title, sources, or data stand are missing. Publication uses the same required fields. Only `http` and `https` source URLs are rendered. Text is treated as text.
+
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <EditorialChart
+    id="charging-points"
+    title="Öffentliche Ladepunkte in drei Kantonen"
+    subtitle="Fiktive Jahreswerte für die Dokumentation"
+    unit="Ladepunkte"
+    takeaway="2026 liegt die Summe bei 160. Für 2025 fehlt eine Meldung."
+    sources={[{ label: "Fiktive Kantonsmeldungen", href: "https://example.com/charging-points" }]}
+    dataStand="2026-12-31"
+    credit="Kamod Charts"
+    methodology="Summen nur bei vollständiger Meldung. 0 bleibt ein Messwert."
+    status="publication"
+    table={{
+      caption: "Ladepunkte",
+      data: [
+        { year: 2024, points: 100 },
+        { year: 2025, points: null },
+        { year: 2026, points: 160 },
+      ],
+      columns: [
+        { id: "year", header: "Jahr", accessor: "year" },
+        { id: "points", header: "Ladepunkte", accessor: "points" },
+      ],
+    }}
+  >
+    <LineChart
+      data={[
+        { year: 2024, points: 100 },
+        { year: 2025, points: null },
+        { year: 2026, points: 160 },
+      ]}
+      xKey="year"
+      xScale="linear"
+      format={{ x: { kind: "year" } }}
+      width={640}
+      height={280}
+      series={[{ key: "points", label: "Alle", color: "var(--chart-1)" }]}
+      endLabels
+      callouts={[
+        {
+          id: "missing-2025",
+          x: 2025,
+          y: 100,
+          title: "2025",
+          text: "2025 fehlt eine Meldung",
+          mobileText: "2025 fehlt eine Meldung",
+        },
+      ]}
+    />
+  </EditorialChart>
+</div>
+
+## Line end labels
+
+`endLabels` reads the last visible original point of each visible series. Downsampling does not move that anchor. A stale end is marked with its period. Below 480 px the chart keeps the default margin and lists the same labels under the plot.
+
+## Callouts
+
+`callouts` on `LineChart` and `AreaChart` keep the existing `reference*` props. An anchor outside the current X window is not moved to another point. A missing Y value is not invented. Narrow containers use numbered markers and a full list.
+
+## Export
+
+The editorial frame can download a standalone SVG with wrapped metadata, a PNG through a lazy `@kamod-ch/charts/export/png` import, and CSV of the published fields. Completeness rows include `status`, `valid`, `expected`, and `partial`. `0` stays `0`. A missing value stays empty. Source CSV is a separate, explicit download.
+
+## Editorial JSON
+
+`parseEditorialSpec` wraps ChartSpec v1. The host still supplies datasets. Completeness can hide an incomplete aggregate such as `80` when only two of three cantons reported. `EditorialChartRenderer` uses the same prepared chart view as ChartSpec. Invalid JSON renders an alert and no chart.
+
+```ts
+import {
+  parseEditorialSpec,
+  EditorialChartRenderer,
+  EDITORIAL_SPEC_JSON_SCHEMA,
+} from "@kamod-ch/charts/editorial";
+```
+
+See the [charging infrastructure pilot](/examples/charging-infrastructure).
+
+## VisualTable
+
+`VisualTable` is a semantic ranking table with shared zero-based bars. Missing values stay last and have no rank. Sort buttons expose `aria-sort`. Selection uses the original row key, not the visual order.

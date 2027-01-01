@@ -3,7 +3,8 @@ import { area } from "d3-shape";
 import { pointKey, uniquifyKeys, type ChartAnimate } from "../../animation";
 import { normalizeAccessor, useChartContext } from "../../core";
 import { useCartesianScales } from "../../series/cartesian";
-import { getStackedValues } from "../../series/stack";
+import { getStackedValues, isCompleteStackIndex } from "../../series/stack";
+import { applyStackedLayerGeometry, readStackedX } from "../../series/geometry-points";
 import { resolveCurve, type LineCurve } from "../../series/paths";
 import type { AreaFill } from "../../series/area-fill";
 import { isAreaGradientFill } from "../../series/area-fill";
@@ -33,6 +34,7 @@ interface MotionStackPoint<TDatum> {
   x: number;
   y0: number;
   y1: number;
+  defined: boolean;
 }
 
 export const MotionStackedAreaSeries = <TDatum,>(props: MotionStackedAreaSeriesProps<TDatum>) => {
@@ -49,6 +51,7 @@ const AnimatedStackedAreaSeries = <TDatum,>({
   series,
   xKey,
   xScale,
+  xDomain,
   yDomain,
   opacity = 0.2,
   fill = "solid",
@@ -61,6 +64,9 @@ const AnimatedStackedAreaSeries = <TDatum,>({
   activeIndex = null,
   activeSeriesId = null,
   animate,
+  geometryIndices,
+  geometryGapXs,
+  stackMissing = "zero",
 }: MotionStackedAreaSeriesProps<TDatum>) => {
   const resolved = useResolvedAnimate(animate);
   const suppressed = useMotionSuppressed(resolved);
@@ -70,6 +76,7 @@ const AnimatedStackedAreaSeries = <TDatum,>({
     xKey: resolvedXKey,
     yKey: series[0]?.value ?? (() => 0),
     xScale,
+    xDomain,
     yDomain,
   });
   const readX = normalizeAccessor(resolvedXKey ?? ((_datum: TDatum, index: number) => index));
@@ -97,21 +104,39 @@ const AnimatedStackedAreaSeries = <TDatum,>({
       ) : null}
       {layers.map((layer, layerIndex) => {
         const seriesId = series[layerIndex]?.id ?? `series-${layerIndex}`;
-        const keys = uniquifyKeys(
-          layer.map((point) => pointKey(seriesId, readX(point.datum, point.index), point.index)),
+        const drawnLayer = applyStackedLayerGeometry(
+          layer,
+          geometryIndices,
+          geometryGapXs,
+          (point) => readStackedX(point, readX),
+          (point) => ({ ...point, gapBreak: true as const }),
         );
-        const motionPoints: MotionStackPoint<TDatum>[] = layer.map((point, index) => ({
+        const keys = uniquifyKeys(
+          drawnLayer.map((point) =>
+            pointKey(seriesId, readX(point.datum, point.index), point.index),
+          ),
+        );
+        const motionPoints: MotionStackPoint<TDatum>[] = drawnLayer.map((point, index) => ({
           key: keys[index] ?? pointKey(seriesId, readX(point.datum, point.index), point.index),
           datum: point.datum,
           index: point.index,
           x: scales.xScale(readX(point.datum, point.index) as never) ?? 0,
           y0: scales.yScale(point.y0 as never) ?? 0,
           y1: scales.yScale(point.y1 as never) ?? 0,
+          defined:
+            !("gapBreak" in point && point.gapBreak) &&
+            (stackMissing !== "gap" || isCompleteStackIndex(point.datum, point.index, series)),
         }));
         const readValue = normalizeAccessor(series[layerIndex]?.value ?? (() => 0));
-        const markerPoints = layer.flatMap((point, pointIndex) => {
+        const markerPoints = drawnLayer.flatMap((point, pointIndex) => {
+          if ("gapBreak" in point && point.gapBreak) {
+            return [];
+          }
           const value = readValue(point.datum, point.index);
           if (typeof value !== "number" || !Number.isFinite(value)) {
+            return [];
+          }
+          if (stackMissing === "gap" && !isCompleteStackIndex(point.datum, point.index, series)) {
             return [];
           }
 
@@ -216,6 +241,7 @@ const AnimatedStackLayer = <TDatum,>({
   });
   const path =
     area<MotionStackPoint<TDatum>>()
+      .defined((point) => point.defined)
       .x((point) => point.x)
       .y0((point) => point.y0)
       .y1((point) => point.y1)

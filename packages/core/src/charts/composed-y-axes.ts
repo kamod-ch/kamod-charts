@@ -1,7 +1,7 @@
 import { scaleLinear } from "d3-scale";
 import { estimateTickLabelWidth, type TickCollisionStrategy } from "../axes/tick-collision";
 import { defaultChartMargin } from "../core/chart-layout";
-import { createChartNumberFormatter } from "../formatting/chart-format-context";
+import { formatChartAxisValue } from "../formatting/chart-format";
 import { normalizeAccessor } from "../core";
 import {
   inferPositiveDomain,
@@ -83,12 +83,16 @@ export const formatComposedAxisValue = (
     }
     return `${formatted} ${axis.unit}`;
   }
-  const formatted = createChartNumberFormatter({
-    locale: axis.format?.locale ?? chartFormat?.locale,
-    timeZone: axis.format?.timeZone ?? chartFormat?.timeZone,
-    number: axis.format?.number ?? chartFormat?.number,
-  }).format(value);
-  if (!axis.unit || styleHasSymbol(style)) {
+  const formatted = formatChartAxisValue(value, {
+    format: {
+      locale: axis.format?.locale ?? chartFormat?.locale,
+      timeZone: axis.format?.timeZone ?? chartFormat?.timeZone,
+      number: axis.format?.number ?? chartFormat?.number,
+      y: axis.format?.y ?? chartFormat?.y,
+    },
+    axis: "y",
+  });
+  if (!axis.unit || styleHasSymbol(style) || formatted.includes(axis.unit)) {
     return formatted;
   }
   return `${formatted} ${axis.unit}`;

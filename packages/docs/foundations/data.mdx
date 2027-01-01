@@ -62,3 +62,11 @@ const grouped = aggregateChartDataset(
 Each output row has its own original source-index list in `grouped.sourceIndices`. This makes per-group drilldown possible without mutating input rows. Group order follows the first encountered row. Empty groupBy creates a single global summary (including for an empty input); grouping fields distinguish strings, numbers, booleans and null, and valid Date keys become ISO strings.
 
 `count` counts all rows; `count-valid` counts finite numeric values in a field. Sum, mean, min and max return null when no numeric values are present. No numeric string coercion. Result transformations operate on aggregate rows, not on the original rows.
+
+## Editorial completeness
+
+`evaluateChartCompleteness` reads prepared `total`, `valid` and `expected` fields. It does not aggregate again. A partial sum such as 80 stays on `partial`, while `value` is `null` until every expected report is present. Check completeness after aggregation and before rolling or smoothing. Pass `expectedKeys` when a missing row would otherwise disappear from `count`.
+
+## Stacked missing values
+
+Stacked areas and lines treat a missing value as `0` by default so the historical baseline stays compatible. That placeholder is not a confirmed measurement. Set `stackMissing="gap"` to break the stack where any visible series is missing. A true zero stays defined.

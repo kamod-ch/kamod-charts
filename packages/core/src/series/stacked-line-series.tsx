@@ -36,6 +36,7 @@ export interface StackedLineSeriesProps<TDatum> {
   activeSeriesId?: string | null;
   geometryIndices?: readonly number[];
   geometryGapXs?: readonly number[];
+  stackMissing?: import("./stack").StackMissingMode;
 }
 
 interface StackedLineLayerProps<TDatum> {
@@ -78,7 +79,12 @@ const StackedLineLayer = <TDatum,>({
   dataLength,
   geometryIndices,
   geometryGapXs,
-}: StackedLineLayerProps<TDatum>) => {
+  stackMissing = "zero",
+  stackSeries,
+}: StackedLineLayerProps<TDatum> & {
+  stackMissing?: import("./stack").StackMissingMode;
+  stackSeries: readonly StackSeries<TDatum>[];
+}) => {
   const seriesId = entry.id ?? `series-${layerIndex}`;
   const color = entry.color ?? `var(--chart-${(layerIndex % 4) + 1})`;
   const strokeWidth = entry.strokeWidth ?? chartStrokeWidth ?? 2;
@@ -104,6 +110,8 @@ const StackedLineLayer = <TDatum,>({
           scales.yScale,
           resolvedXKey,
           connectNulls,
+          stackMissing,
+          stackSeries,
         ),
         geometryIndices,
         geometryGapXs,
@@ -117,6 +125,8 @@ const StackedLineLayer = <TDatum,>({
       resolvedXKey,
       scales.xScale,
       scales.yScale,
+      stackMissing,
+      stackSeries,
     ],
   );
   const keys = uniquifyKeys(
@@ -198,6 +208,7 @@ export const StackedLineSeries = <TDatum,>({
   activeSeriesId = null,
   geometryIndices,
   geometryGapXs,
+  stackMissing = "zero",
 }: StackedLineSeriesProps<TDatum>) => {
   const { data, xKey: contextXKey } = useChartContext<TDatum>();
   const resolvedXKey = xKey ?? contextXKey;
@@ -232,6 +243,8 @@ export const StackedLineSeries = <TDatum,>({
             dataLength={data.length}
             geometryIndices={geometryIndices}
             geometryGapXs={geometryGapXs}
+            stackMissing={stackMissing}
+            stackSeries={series}
           />
         );
       })}

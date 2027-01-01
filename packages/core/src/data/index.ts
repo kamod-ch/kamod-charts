@@ -16,6 +16,12 @@ export type {
   HistogramBinsResult,
 } from "./histogram-bins";
 export { aggregateChartDataset, validateChartAggregation } from "./aggregate";
+export { evaluateChartCompleteness } from "./completeness";
+export type {
+  ChartCompletenessOptions,
+  ChartCompletenessRow,
+  ChartCompletenessStatus,
+} from "./completeness";
 export type {
   ChartAggregateMetric,
   ChartAggregateOperation,

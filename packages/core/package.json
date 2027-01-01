@@ -74,6 +74,22 @@
       "types": "./dist/charts/waterfall-chart.d.ts",
       "import": "./dist/charts/waterfall-chart.js"
     },
+    "./comparison": {
+      "types": "./dist/charts/comparison-chart.d.ts",
+      "import": "./dist/charts/comparison-chart.js"
+    },
+    "./small-multiples": {
+      "types": "./dist/charts/small-multiples.d.ts",
+      "import": "./dist/charts/small-multiples.js"
+    },
+    "./survey": {
+      "types": "./dist/charts/survey-chart.d.ts",
+      "import": "./dist/charts/survey-chart.js"
+    },
+    "./map": {
+      "types": "./dist/charts/canton-map.d.ts",
+      "import": "./dist/charts/canton-map.js"
+    },
     "./candlestick": {
       "types": "./dist/charts/candlestick-chart.d.ts",
       "import": "./dist/charts/candlestick-chart.js"
@@ -109,6 +125,10 @@
     "./export/png": {
       "types": "./dist/export/png.d.ts",
       "import": "./dist/export/png.js"
+    },
+    "./editorial": {
+      "types": "./dist/editorial/index.d.ts",
+      "import": "./dist/editorial/index.js"
     },
     "./interaction": {
       "types": "./dist/interaction/index.d.ts",

@@ -9,7 +9,7 @@ const BROTLI_QUALITY = 11;
 export function parseModuleSpecifiers(source) {
   const dynamicSpecs = [];
   const withoutDynamic = source.replace(
-    /import\s*\(\s*["'](\.[^"']+)["']\s*\)/g,
+    /import\s*\(\s*["'`](\.[^"'`]+)["'`]\s*\)/g,
     (_match, specifier) => {
       dynamicSpecs.push(specifier);
       return "";

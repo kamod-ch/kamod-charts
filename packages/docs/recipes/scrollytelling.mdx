@@ -1,0 +1,40 @@
+---
+title: Scrollytelling recipe
+description: Three-step charging story with a stable chart, idempotent steps, and no forced scrolling.
+---
+
+import { ScrollyChargingStory } from "../components/examples/ScrollyChargingStory";
+
+<p class="not-prose mb-4 text-sm text-muted-foreground">Recipes / Scrollytelling</p>
+
+## Charging infrastructure in three steps
+
+The story covers overall totals, the 2025 gap, and the canton comparison. All three steps stay in the document. Previous, next, and reset change the step without moving focus or hijacking scroll. IntersectionObserver starts after hydration and disconnects on cleanup. Small or short viewports keep a normal article flow.
+
+A conscious canton choice uses the `region` filter and stays until **Alle** or **Zurücksetzen**. Temporary highlighting on the canton step never overwrites that choice. Going backward or skipping a step yields the same chart state as opening the target step directly.
+
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <ScrollyChargingStory instanceId="recipe-a" />
+</div>
+
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <ScrollyChargingStory instanceId="recipe-b" />
+</div>
+
+```tsx
+import { LineChart } from "@kamod-ch/charts/line";
+import { createDashboardFilterController } from "@kamod-ch/charts/dashboard";
+import {
+  createChartController,
+  createChartGroup,
+  useChartControllerProps,
+} from "@kamod-ch/charts/runtime";
+
+const chart = createChartController({ data: rows });
+const region = createDashboardFilterController([
+  { id: "region", label: "Kanton", targets: [{ panel: "trend", field: "canton" }] },
+]);
+const years = createChartGroup({ xScale: "linear", fullDomain: [2024, 2026] });
+```
+
+Fictional test data: 2024 = 100, 2025 gap (2 of 3 reported), 2026 = 160. Bern has no 2025 report. Zero remains a measured value.

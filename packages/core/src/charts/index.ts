@@ -27,6 +27,28 @@ export { TreemapChart } from "./treemap-chart";
 export type { TreemapChartProps } from "./treemap-chart";
 export { WaterfallChart } from "./waterfall-chart";
 export type { WaterfallChartProps } from "./waterfall-chart";
+export {
+  ComparisonChart,
+  DumbbellChart,
+  SlopeChart,
+  serializeComparisonCsv,
+} from "./comparison-chart";
+export type { ComparisonChartProps, ComparisonVariant } from "./comparison-chart";
+export {
+  comparisonDomain,
+  comparisonFromPeriodRows,
+  formatComparisonDelta,
+  formatComparisonRelative,
+  prepareComparisonRows,
+} from "./comparison-model";
+export type {
+  ComparisonDomain,
+  ComparisonInput,
+  ComparisonPeriodRow,
+  ComparisonRow,
+  ComparisonSort,
+  ComparisonStatus,
+} from "./comparison-model";
 export { CandlestickChart } from "./candlestick-chart";
 export type { CandlestickChartProps } from "./candlestick-chart";
 export { SankeyChart } from "./sankey-chart";
@@ -88,6 +110,8 @@ export type {
   ComposedSeriesConfig,
   ComposedYAxisConfig,
   CartesianXBrushOptions,
+  ChartAxisFormatOptions,
+  ChartFormatKind,
   ChartFormatOptions,
   CartesianTooltipContext,
   CartesianTooltipMode,
@@ -118,7 +142,96 @@ export type {
   TooltipPlacement,
   XViewportChangeReason,
 } from "./types";
+export type { ChartCallout, CalloutPreferredPosition } from "./callouts";
+export type { EndLabelOptions, EndLabelStaleMode } from "./end-labels";
 export type { ChartAnimate, ChartAnimateOptions } from "../animation";
 
 export { MultiPaneChart } from "./multi-pane-chart";
 export type { MultiPaneChartPane, MultiPaneChartProps } from "./multi-pane-chart";
+export { SmallMultiples } from "./small-multiples";
+export type { SmallMultiplesProps } from "./small-multiples";
+export {
+  panelSmallMultipleDomain,
+  prepareSmallMultiplePanels,
+  sharedSmallMultipleDomain,
+  smallMultipleYearStatus,
+  smallMultipleYears,
+  syntheticSmallMultiples,
+} from "./small-multiples-model";
+export type {
+  SmallMultipleDomain,
+  SmallMultipleLongRow,
+  SmallMultiplePanel,
+  SmallMultipleRow,
+  SmallMultipleYearStatus,
+} from "./small-multiples-model";
+export {
+  SurveyChart,
+  SurveyIntervalChart,
+  serializeSurveyCsv,
+  serializeSurveyIntervalCsv,
+} from "./survey-chart";
+export type { SurveyChartProps, SurveyIntervalChartProps, SurveyView } from "./survey-chart";
+export {
+  SURVEY_NEUTRAL_POLICY,
+  formatPercentagePointChange,
+  formatSurveyPercent,
+  percentagePointChange,
+  prepareSurveyEstimate,
+  prepareSurveyEstimates,
+  prepareSurveyQuestion,
+  prepareSurveyQuestions,
+  roundSurveyPercent,
+  surveyEstimateDomain,
+  surveyMetadataLine,
+} from "./survey-model";
+export type {
+  PreparedSurveyEstimate,
+  PreparedSurveyQuestion,
+  SurveyEstimateInput,
+  SurveyEstimateStatus,
+  SurveyOptionInput,
+  SurveyOptionShare,
+  SurveyPole,
+  SurveyQuestionInput,
+  SurveyShareStatus,
+} from "./survey-model";
+export { CantonMap, serializeCantonMapCsv } from "./canton-map";
+export type { CantonMapProps } from "./canton-map";
+export {
+  SCHEMATIC_MAP_SOURCE,
+  SCHEMATIC_MAP_VIEWBOX,
+  SWISS_CANTONS,
+  ringPath,
+  schematicCantonTerritories,
+  territoriesFromGeoJson,
+  territoriesViewBox,
+  territoryCentroid,
+} from "./map-geometry";
+export type {
+  HostGeoJsonCollection,
+  HostGeoJsonFeature,
+  MapGeometryKind,
+  MapGeometrySource,
+  MapRing,
+  MapTerritory,
+  SwissCanton,
+} from "./map-geometry";
+export {
+  MAP_EMPTY_FILL,
+  MAP_INVALID_FILL,
+  MAP_MISSING_FILL,
+  MAP_ZERO_FILL,
+  formatMapValue,
+  joinMapData,
+} from "./map-model";
+export type {
+  JoinedMapRegion,
+  MapDatum,
+  MapJoinOptions,
+  MapJoinResult,
+  MapLegendStop,
+  MapNationalValue,
+  MapRegionStatus,
+  MapValueKind,
+} from "./map-model";

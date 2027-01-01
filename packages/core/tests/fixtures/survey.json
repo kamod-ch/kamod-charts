@@ -1,0 +1,73 @@
+{
+  "questions": [
+    {
+      "key": "transit",
+      "prompt": "ÖV ausbauen?",
+      "denominator": 200,
+      "period": "März 2026",
+      "client": "Redaktion",
+      "method": "Telefon",
+      "sampleLabel": "Stichprobe 200",
+      "options": [
+        { "key": "against", "label": "Dagegen", "count": 46, "pole": "negative" },
+        { "key": "neutral", "label": "Neutral", "count": 38, "pole": "neutral" },
+        { "key": "for", "label": "Dafür", "count": 92, "pole": "positive" },
+        { "key": "unknown", "label": "weiss nicht", "count": 16, "pole": "unknown" }
+      ]
+    }
+  ],
+  "change": { "startPercent": 23, "endPercent": 27 },
+  "estimates": [
+    {
+      "key": "yes",
+      "label": "Dafür",
+      "estimate": 46,
+      "lower": 41,
+      "upper": 51,
+      "unit": "Prozent",
+      "sample": 200,
+      "period": "März 2026",
+      "client": "Redaktion",
+      "method": "Telefon",
+      "intervalLevel": "95%"
+    },
+    {
+      "key": "point",
+      "label": "Neutral",
+      "estimate": 19,
+      "unit": "Prozent"
+    },
+    {
+      "key": "overlap-a",
+      "label": "Welle A",
+      "estimate": 25,
+      "lower": 20,
+      "upper": 30,
+      "unit": "Prozent"
+    },
+    {
+      "key": "overlap-b",
+      "label": "Welle B",
+      "estimate": 32,
+      "lower": 25,
+      "upper": 40,
+      "unit": "Prozent"
+    },
+    {
+      "key": "swing",
+      "label": "Veränderung",
+      "estimate": -4,
+      "lower": -9,
+      "upper": 1,
+      "unit": "Prozentpunkte"
+    },
+    {
+      "key": "bad",
+      "label": "Ungültig",
+      "estimate": 20,
+      "lower": 30,
+      "upper": 25,
+      "unit": "Prozent"
+    }
+  ]
+}

@@ -9,7 +9,13 @@ import { readChartField } from "../data/dataset";
 import { readChartTimestamp } from "../data/time-analytics";
 import { useChartGroupProps } from "../runtime/group-preact";
 import type { ChartGroupController } from "../runtime/group";
-import type { CommonCartesianChartProps, LineSeriesConfig } from "../charts/types";
+import type { ChartCallout } from "../charts/callouts";
+import type { EndLabelOptions } from "../charts/end-labels";
+import type {
+  ChartFormatOptions,
+  CommonCartesianChartProps,
+  LineSeriesConfig,
+} from "../charts/types";
 import { prepareChartSpecData } from "./prepare";
 import type { CartesianChartSpec, ChartSpec } from "./types";
 import { parseChartSpec } from "./validate";
@@ -63,10 +69,15 @@ interface ChartViewProps {
   dashboardWidth?: number;
   onSelectIndex?: (index: number) => void;
   onInspectIndex?: (index: number) => void;
+  format?: ChartFormatOptions;
+  endLabels?: boolean | EndLabelOptions;
+  callouts?: readonly ChartCallout<object>[];
 }
 type CartesianProps = CommonCartesianChartProps<object> & {
   series: readonly LineSeriesConfig<object>[];
   onSelectIndex?: (index: number) => void;
+  endLabels?: boolean | EndLabelOptions;
+  callouts?: readonly ChartCallout<object>[];
 };
 const renderCartesian = (
   type: CartesianChartSpec["type"],
@@ -116,6 +127,9 @@ export const PreparedChartView = ({
   dashboardWidth,
   onSelectIndex,
   onInspectIndex,
+  format,
+  endLabels,
+  callouts,
 }: ChartViewProps) => {
   const common = {
     data,
@@ -127,6 +141,7 @@ export const PreparedChartView = ({
     responsive: dashboardWidth != null || (spec.layout?.responsive ?? true),
     showLegend: spec.showLegend ?? false,
     tooltip: onInspectIndex ? true : (spec.interaction?.tooltip ?? false),
+    format,
   };
   const cartesian = "x" in spec ? spec : undefined;
   const xKey = useMemo(() => (cartesian ? createSpecXAccessor(cartesian) : undefined), [cartesian]);
@@ -160,6 +175,8 @@ export const PreparedChartView = ({
     series: series!,
     showGrid: cartesian.showGrid ?? false,
     xViewportInteraction: spec.interaction?.zoom ?? false,
+    endLabels: cartesian.type === "line" ? endLabels : undefined,
+    callouts: cartesian.type === "line" || cartesian.type === "area" ? callouts : undefined,
     onSelectIndex,
     onActiveChange: onInspectIndex
       ? (selection) => {

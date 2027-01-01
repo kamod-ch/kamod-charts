@@ -1,12 +1,12 @@
 {
   "config": {
     "bundler": "vite",
-    "vite": "8.4.0",
+    "vite": "8.4.2",
     "minify": true,
     "treeshake": true,
     "sourceAliases": false,
     "charts": "packages/core/dist",
-    "preact": "bundled 11.2.0",
+    "preact": "bundled 11.3.0",
     "css": "Chart scenarios import @kamod-ch/charts/theme.css. Vite extracts one stylesheet. The empty app imports no chart CSS.",
     "compression": {
       "perFile": true,
@@ -24,13 +24,13 @@
     {
       "name": "empty",
       "initial": {
-        "bytes": 11547,
-        "gzip": 4964,
-        "brotli": 4509,
+        "bytes": 11640,
+        "gzip": 4981,
+        "brotli": 4514,
         "js": {
-          "bytes": 11547,
-          "gzip": 4964,
-          "brotli": 4509
+          "bytes": 11640,
+          "gzip": 4981,
+          "brotli": 4514
         },
         "css": {
           "bytes": 0,
@@ -59,7 +59,7 @@
         "brotli": 0
       },
       "files": {
-        "initial": ["assets/index-BkLj0TRU.js"],
+        "initial": ["assets/index-B7abbKpB.js"],
         "dynamic": []
       },
       "browser": {
@@ -72,18 +72,18 @@
     {
       "name": "line",
       "initial": {
-        "bytes": 128741,
-        "gzip": 42718,
-        "brotli": 37634,
+        "bytes": 157811,
+        "gzip": 52207,
+        "brotli": 46024,
         "js": {
-          "bytes": 126687,
-          "gzip": 42003,
-          "brotli": 37041
+          "bytes": 155631,
+          "gzip": 51448,
+          "brotli": 45387
         },
         "css": {
-          "bytes": 2054,
-          "gzip": 715,
-          "brotli": 593
+          "bytes": 2180,
+          "gzip": 759,
+          "brotli": 637
         }
       },
       "dynamic": {
@@ -102,12 +102,12 @@
         }
       },
       "deltaFromEmpty": {
-        "bytes": 117194,
-        "gzip": 37754,
-        "brotli": 33125
+        "bytes": 146171,
+        "gzip": 47226,
+        "brotli": 41510
       },
       "files": {
-        "initial": ["assets/index-BYFKPtVM.js", "assets/index-BO5X4pZ1.css"],
+        "initial": ["assets/index-CN6WVOiw.js", "assets/index-FqqU5_Uf.css"],
         "dynamic": []
       },
       "browser": {
@@ -120,18 +120,18 @@
     {
       "name": "bar",
       "initial": {
-        "bytes": 101402,
-        "gzip": 35797,
-        "brotli": 31673,
+        "bytes": 110839,
+        "gzip": 39232,
+        "brotli": 34793,
         "js": {
-          "bytes": 99348,
-          "gzip": 35082,
-          "brotli": 31080
+          "bytes": 108659,
+          "gzip": 38473,
+          "brotli": 34156
         },
         "css": {
-          "bytes": 2054,
-          "gzip": 715,
-          "brotli": 593
+          "bytes": 2180,
+          "gzip": 759,
+          "brotli": 637
         }
       },
       "dynamic": {
@@ -150,12 +150,12 @@
         }
       },
       "deltaFromEmpty": {
-        "bytes": 89855,
-        "gzip": 30833,
-        "brotli": 27164
+        "bytes": 99199,
+        "gzip": 34251,
+        "brotli": 30279
       },
       "files": {
-        "initial": ["assets/index-BB3k2Zyk.js", "assets/index-BO5X4pZ1.css"],
+        "initial": ["assets/index-CoWcMPEv.js", "assets/index-FqqU5_Uf.css"],
         "dynamic": []
       },
       "browser": {
@@ -168,18 +168,18 @@
     {
       "name": "donut",
       "initial": {
-        "bytes": 63224,
-        "gzip": 20955,
-        "brotli": 18755,
+        "bytes": 63628,
+        "gzip": 21103,
+        "brotli": 18880,
         "js": {
-          "bytes": 61170,
-          "gzip": 20240,
-          "brotli": 18162
+          "bytes": 61448,
+          "gzip": 20344,
+          "brotli": 18243
         },
         "css": {
-          "bytes": 2054,
-          "gzip": 715,
-          "brotli": 593
+          "bytes": 2180,
+          "gzip": 759,
+          "brotli": 637
         }
       },
       "dynamic": {
@@ -198,12 +198,12 @@
         }
       },
       "deltaFromEmpty": {
-        "bytes": 51677,
-        "gzip": 15991,
-        "brotli": 14246
+        "bytes": 51988,
+        "gzip": 16122,
+        "brotli": 14366
       },
       "files": {
-        "initial": ["assets/index-CLPy8jQm.js", "assets/index-BO5X4pZ1.css"],
+        "initial": ["assets/index-B5bBYrle.js", "assets/index-FqqU5_Uf.css"],
         "dynamic": []
       },
       "browser": {
@@ -216,18 +216,18 @@
     {
       "name": "dashboard",
       "initial": {
-        "bytes": 142157,
-        "gzip": 46194,
-        "brotli": 40807,
+        "bytes": 174934,
+        "gzip": 57203,
+        "brotli": 49947,
         "js": {
-          "bytes": 140103,
-          "gzip": 45479,
-          "brotli": 40214
+          "bytes": 172754,
+          "gzip": 56444,
+          "brotli": 49310
         },
         "css": {
-          "bytes": 2054,
-          "gzip": 715,
-          "brotli": 593
+          "bytes": 2180,
+          "gzip": 759,
+          "brotli": 637
         }
       },
       "dynamic": {
@@ -246,12 +246,12 @@
         }
       },
       "deltaFromEmpty": {
-        "bytes": 130610,
-        "gzip": 41230,
-        "brotli": 36298
+        "bytes": 163294,
+        "gzip": 52222,
+        "brotli": 45433
       },
       "files": {
-        "initial": ["assets/index-CsIYkutG.js", "assets/index-BO5X4pZ1.css"],
+        "initial": ["assets/index-DlwS_eE2.js", "assets/index-FqqU5_Uf.css"],
         "dynamic": []
       },
       "browser": {
@@ -264,18 +264,18 @@
     {
       "name": "motion-line",
       "initial": {
-        "bytes": 194295,
-        "gzip": 62657,
-        "brotli": 53795,
+        "bytes": 227435,
+        "gzip": 73570,
+        "brotli": 62880,
         "js": {
-          "bytes": 192241,
-          "gzip": 61942,
-          "brotli": 53202
+          "bytes": 225255,
+          "gzip": 72811,
+          "brotli": 62243
         },
         "css": {
-          "bytes": 2054,
-          "gzip": 715,
-          "brotli": 593
+          "bytes": 2180,
+          "gzip": 759,
+          "brotli": 637
         }
       },
       "dynamic": {
@@ -294,12 +294,12 @@
         }
       },
       "deltaFromEmpty": {
-        "bytes": 182748,
-        "gzip": 57693,
-        "brotli": 49286
+        "bytes": 215795,
+        "gzip": 68589,
+        "brotli": 58366
       },
       "files": {
-        "initial": ["assets/index-BsSGS33q.js", "assets/index-BO5X4pZ1.css"],
+        "initial": ["assets/index-Dob23imX.js", "assets/index-FqqU5_Uf.css"],
         "dynamic": []
       },
       "browser": {
@@ -308,6 +308,54 @@
         "motionRequests": 0
       },
       "motionModules": 9
+    },
+    {
+      "name": "editorial",
+      "initial": {
+        "bytes": 278190,
+        "gzip": 88000,
+        "brotli": 75860,
+        "js": {
+          "bytes": 276010,
+          "gzip": 87241,
+          "brotli": 75223
+        },
+        "css": {
+          "bytes": 2180,
+          "gzip": 759,
+          "brotli": 637
+        }
+      },
+      "dynamic": {
+        "bytes": 2472,
+        "gzip": 1148,
+        "brotli": 986,
+        "js": {
+          "bytes": 2472,
+          "gzip": 1148,
+          "brotli": 986
+        },
+        "css": {
+          "bytes": 0,
+          "gzip": 0,
+          "brotli": 0
+        }
+      },
+      "deltaFromEmpty": {
+        "bytes": 266550,
+        "gzip": 83019,
+        "brotli": 71346
+      },
+      "files": {
+        "initial": ["assets/index-CHBYjUDL.js", "assets/index-FqqU5_Uf.css"],
+        "dynamic": ["assets/png-B5fs5MCG.js"]
+      },
+      "browser": {
+        "rendered": true,
+        "chartSurfaces": 1,
+        "motionRequests": 0
+      },
+      "motionModules": 0
     }
   ]
 }

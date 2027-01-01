@@ -23,6 +23,15 @@ import { CanvasProbeFixture } from "./CanvasProbeFixture";
 import { ExportFixture } from "./ExportFixture";
 import { ExtendedChartsFixture } from "./ExtendedChartsFixture";
 import { A11yFixture } from "./A11yFixture";
+import { EditorialFixture } from "./EditorialFixture";
+import { JournalismFixture } from "./JournalismFixture";
+import { ComparisonFixture } from "./ComparisonFixture";
+import { SmallMultiplesFixture } from "./SmallMultiplesFixture";
+import { SurveyFixture } from "./SurveyFixture";
+import { CantonMapFixture } from "./CantonMapFixture";
+import { ScrollyFixture } from "./ScrollyFixture";
+import { CsvImportFixture } from "./CsvImportFixture";
+import { EditorialEditorFixture } from "./EditorialEditorFixture";
 
 export const App = () => {
   const params = new URLSearchParams(location.search);
@@ -122,6 +131,42 @@ export const App = () => {
 
   if (page === "a11y") {
     return <A11yFixture />;
+  }
+
+  if (page === "editorial") {
+    return <EditorialFixture />;
+  }
+
+  if (page === "journalism") {
+    return <JournalismFixture />;
+  }
+
+  if (page === "comparison") {
+    return <ComparisonFixture />;
+  }
+
+  if (page === "small-multiples") {
+    return <SmallMultiplesFixture />;
+  }
+
+  if (page === "survey") {
+    return <SurveyFixture />;
+  }
+
+  if (page === "canton-map") {
+    return <CantonMapFixture />;
+  }
+
+  if (page === "scrolly") {
+    return <ScrollyFixture empty={params.get("empty") === "1"} />;
+  }
+
+  if (page === "csv-import") {
+    return <CsvImportFixture />;
+  }
+
+  if (page === "editorial-editor") {
+    return <EditorialEditorFixture />;
   }
 
   if (page === "bench") {

@@ -71,6 +71,22 @@ export default defineConfig({
           replacement: resolve(chartsSrc, "charts/waterfall-chart.tsx"),
         },
         {
+          find: "@kamod-ch/charts/comparison",
+          replacement: resolve(chartsSrc, "charts/comparison-chart.tsx"),
+        },
+        {
+          find: "@kamod-ch/charts/small-multiples",
+          replacement: resolve(chartsSrc, "charts/small-multiples.tsx"),
+        },
+        {
+          find: "@kamod-ch/charts/survey",
+          replacement: resolve(chartsSrc, "charts/survey-chart.tsx"),
+        },
+        {
+          find: "@kamod-ch/charts/map",
+          replacement: resolve(chartsSrc, "charts/canton-map.tsx"),
+        },
+        {
           find: "@kamod-ch/charts/candlestick",
           replacement: resolve(chartsSrc, "charts/candlestick-chart.tsx"),
         },
@@ -153,6 +169,10 @@ export default defineConfig({
         {
           find: "@kamod-ch/charts/export",
           replacement: resolve(chartsSrc, "export/index.ts"),
+        },
+        {
+          find: "@kamod-ch/charts/editorial",
+          replacement: resolve(chartsSrc, "editorial/index.ts"),
         },
         {
           find: "@kamod-ch/charts/multi-pane",
@@ -254,6 +274,10 @@ export default defineConfig({
           { text: "Gauge", link: "/charts/gauge" },
           { text: "Treemap", link: "/charts/treemap" },
           { text: "Waterfall", link: "/charts/waterfall" },
+          { text: "Comparison", link: "/charts/comparison" },
+          { text: "Small multiples", link: "/charts/small-multiples" },
+          { text: "Survey", link: "/charts/survey" },
+          { text: "Canton map", link: "/charts/canton-map" },
           { text: "Candlestick", link: "/charts/candlestick" },
           { text: "Sankey", link: "/charts/sankey" },
           { text: "Sunburst", link: "/charts/sunburst" },
@@ -265,6 +289,8 @@ export default defineConfig({
         text: "Foundations",
         items: [
           { text: "Data", link: "/foundations/data" },
+          { text: "Axis format", link: "/foundations/axis-format" },
+          { text: "Editorial charts", link: "/foundations/editorial" },
           { text: "Chart runtime", link: "/foundations/chart-runtime" },
           { text: "Chart groups & multi-pane", link: "/foundations/chart-groups" },
           { text: "JSON chart spec", link: "/foundations/chart-spec" },
@@ -286,7 +312,11 @@ export default defineConfig({
           { text: "Examples", link: "/examples/" },
           { text: "Monitoring demo", link: "/examples/monitoring" },
           { text: "Devjobs demo", link: "/examples/devjobs" },
+          { text: "Charging infrastructure", link: "/examples/charging-infrastructure" },
+          { text: "CSV import", link: "/examples/csv-import" },
+          { text: "Editorial editor", link: "/examples/editorial-editor" },
           { text: "Histogram recipe", link: "/recipes/histogram" },
+          { text: "Scrollytelling recipe", link: "/recipes/scrollytelling" },
           { text: "API", link: "/api/" },
           { text: "Playground", link: "/playground/" },
         ],
