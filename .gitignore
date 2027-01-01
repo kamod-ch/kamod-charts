@@ -3,3 +3,4 @@ dist/
 tmp/test-results/
 tmp/
 kamod-charts-cursor/
+.cursor/
