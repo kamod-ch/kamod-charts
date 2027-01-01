@@ -529,15 +529,23 @@ export const ScatterChart = <TDatum,>({
               }
             : undefined
         }
-        onKeyDown={createScatterKeyboardHandler({
-          targets: interactionTargets,
-          activeIndex: effectiveActiveIndex,
-          activeSeriesIndex: resolvedSeriesIndex,
-          onChange: (state) => {
-            proposeSelection(state.activeIndex, state.activeSeriesIndex, "keyboard");
-          },
-          onEscape: () => proposeSelection(null, null, "keyboard"),
-        })}
+        onKeyDown={(event) => {
+          if (viewportGestures.handleViewportKeyboard(event)) {
+            if (event.key === "Escape") {
+              proposeSelection(null, null, "keyboard");
+            }
+            return;
+          }
+          createScatterKeyboardHandler({
+            targets: interactionTargets,
+            activeIndex: effectiveActiveIndex,
+            activeSeriesIndex: resolvedSeriesIndex,
+            onChange: (state) => {
+              proposeSelection(state.activeIndex, state.activeSeriesIndex, "keyboard");
+            },
+            onEscape: () => proposeSelection(null, null, "keyboard"),
+          })(event);
+        }}
         overlay={
           <>
             {showLegend ? (

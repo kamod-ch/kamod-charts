@@ -91,7 +91,7 @@ export const ChartSurface = ({
             [chartPlotAttribute.height]: plotArea.height,
           }
         : {})}
-      tabIndex={tabIndex}
+      tabindex={tabIndex}
       onKeyDown={composeSvgEventHandlers(onKeyDown, events.onKeyDown)}
       onPointerMove={composeSvgEventHandlers(onPointerMove, events.onPointerMove)}
       onPointerLeave={composeSvgEventHandlers(onPointerLeave, events.onPointerLeave)}
