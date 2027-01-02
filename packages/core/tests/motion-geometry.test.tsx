@@ -51,6 +51,9 @@ const tooltipLabel = (container: ParentNode) =>
     "",
   );
 
+const formattedIndex = (value: number) =>
+  new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value).replace(/\s/g, "");
+
 const renderStaticArea = (rows: Row[], extra: Record<string, unknown> = {}) =>
   render(
     <StaticAreaChart
@@ -129,9 +132,9 @@ describe("motion geometry alignment", () => {
         expect(rows[peak]?.y).toBe(50);
 
         fireEvent.keyDown(motionSurface, { key: "Home" });
-        expect(tooltipLabel(motionView.container)).toBe("0");
+        expect(tooltipLabel(motionView.container)).toBe(formattedIndex(0));
         fireEvent.keyDown(motionSurface, { key: "End" });
-        expect(tooltipLabel(motionView.container)).toBe(String(count - 1));
+        expect(tooltipLabel(motionView.container)).toBe(formattedIndex(count - 1));
 
         staticView.unmount();
         motionView.unmount();
@@ -258,7 +261,7 @@ describe("motion geometry alignment", () => {
     expect(pathOf(view.container, "[data-kamod-chart-area-series] path")).not.toBe(before);
     expect(Number(zoomed.getAttribute("data-kamod-chart-visible-count"))).toBeLessThan(rows.length);
     fireEvent.keyDown(zoomed, { key: "Home" });
-    expect(tooltipLabel(view.container)).toBe("0");
+    expect(tooltipLabel(view.container)).toBe(formattedIndex(0));
     expect(rows[peak]?.y).toBe(50);
   });
 
@@ -284,9 +287,9 @@ describe("motion geometry alignment", () => {
     );
 
     fireEvent.keyDown(surface, { key: "Home" });
-    expect(tooltipLabel(container)).toBe("0");
+    expect(tooltipLabel(container)).toBe(formattedIndex(0));
     fireEvent.keyDown(surface, { key: "End" });
-    expect(tooltipLabel(container)).toBe("4999");
+    expect(tooltipLabel(container)).toBe(formattedIndex(4_999));
     expect(rows[peak]?.y).toBe(50);
 
     const csv = serializeChartDataCsv({
