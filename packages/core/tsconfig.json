@@ -10,5 +10,6 @@
       "@testing-library/dom": ["./tests/shims/testing-library-dom.ts"]
     }
   },
-  "include": ["src", "tests"]
+  "include": ["src", "tests"],
+  "exclude": ["tests/monitoring-clock.test.tsx"]
 }

@@ -353,7 +353,13 @@ describe("DonutChart legend and empty states", () => {
       />,
     );
     const empty = renderToString(
-      <DonutChart data={[]} valueKey="value" labelKey="name" width={320} height={320} />,
+      <DonutChart
+        data={[] as { name: string; value: number }[]}
+        valueKey="value"
+        labelKey="name"
+        width={320}
+        height={320}
+      />,
     );
 
     expect(invalid).toContain("No positive values");

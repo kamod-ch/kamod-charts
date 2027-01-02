@@ -1,0 +1,47 @@
+---
+title: Local editorial editor
+description: Local draft, review, and CMS handoff for the journalism pilot.
+---
+
+import { EditorialEditorDemo } from "../components/examples/EditorialEditorDemo";
+
+<p class="not-prose mb-4 text-sm text-muted-foreground">Examples / Editorial editor</p>
+
+## Local editorial prototype
+
+This demo is separate from the playground. It reuses ChartLab's controlled fields and live preview, the local CSV import, EditorialSpec v1, `EditorialChartRenderer`, the horizontal `VisualTable`, and the checked 2025 callout. There is no second schema and no second rendering engine.
+
+The pilot stays on the time series, the 2026 ranking, and the existing annotation. Title, subtitle, unit, source, data stand, correction note, and text alternative are controlled fields. Invalid values appear on the field. Preview widths are 320, 390, and 768 px.
+
+The local workflow is draft, review, release-ready snapshot, and reopen. Changing the dataset or a field makes the previous review visibly invalid. Export writes a versioned JSON config with a dataset reference. The released snapshot is a separate JSON file. A roundtrip from import through preview and test export back to reopen keeps Tessin `0`, Bern `null`, and the editorial fields.
+
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <EditorialEditorDemo instanceId="docs-editor" />
+</div>
+
+## CMS adapter boundary
+
+A CMS stores two host documents: the versioned editorial config and the released data snapshot. The adapter does not invent a chart schema.
+
+- **SSR.** Parse the config with `parseEditorialSpec`, load the snapshot rows named by `datasetRef`, and render `EditorialChartRenderer` plus the ranking table on the server.
+- **Optional hydration.** Hydrate the same Preact tree when interaction is required. The static HTML already contains title, takeaway, source, data stand, and the table.
+- **Static fallback.** Without JavaScript, keep the server HTML, the completeness table, and the text alternative. Do not fetch a second dataset in the browser.
+- **Rollback.** Keep the previous snapshot revision. Point `datasetRef` back to that revision and render it. Do not mutate the released snapshot in place.
+
+This prototype has no credentials, no external publishing, and no automated release. A person still has to review and create the release-ready snapshot.
+
+## Still missing for real editorial use
+
+- Roles for author, reviewer, and publisher, with a four-eyes check
+- Persistent draft storage, audit log, and conflict handling
+- CMS authentication, permissions, and preview URLs
+- License, attribution, and embargo checks
+- Accessibility review with a screen reader and zoom
+- Production mapping for a real source such as the BFE charging table
+- Monitoring after publication and a documented correction workflow
+
+```tsx
+import { EditorialEditorPanel } from "./editorial-editor";
+
+<EditorialEditorPanel baseSpec={editorialV1} sampleCsv={rowsCsv} />;
+```

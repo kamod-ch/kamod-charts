@@ -1,0 +1,76 @@
+---
+title: Time analytics
+description: Bucket timestamps and compute trailing metrics without mutating source rows.
+---
+
+Use the pure data API or the optional Chart Spec pipeline for monitoring, events and other time series.
+
+```ts
+import {
+  bucketChartDataset,
+  aggregateChartDataset,
+  rollingChartDataset,
+} from "@kamod-ch/charts/data";
+
+const rows = [
+  { timestamp: "2026-01-01T09:01:00Z", value: 20 },
+  { timestamp: "2026-01-01T09:04:00Z", value: 40 },
+  { timestamp: "2026-01-01T09:06:00Z", value: 50 },
+];
+
+const buckets = bucketChartDataset(rows, {
+  field: "timestamp",
+  as: "bucket",
+  intervalMs: 300_000,
+});
+const totals = aggregateChartDataset(
+  buckets.rows,
+  {
+    groupBy: ["bucket"],
+    metrics: [{ op: "mean", field: "value", as: "average" }],
+  },
+  buckets.sourceIndices,
+);
+const result = rollingChartDataset(totals.rows, {
+  field: "average",
+  as: "trend",
+  op: "mean",
+  window: { type: "rows", size: 2 },
+});
+// trend: 30, 40
+```
+
+- Fixed integer millisecond UTC intervals, optionally aligned to an epoch origin. No local calendar/DST buckets.
+- Dates, integer epoch milliseconds and explicit ISO dates/timezones are accepted. Invalid dates are errors by default; bucketing can explicitly skip them and reports skipped indices. Empty time buckets are not invented.
+- Rolling operations: `sum`, `mean`, `count-valid`. Only finite numbers count. `minPeriods` defaults to 1; insufficient observations yield null. Arithmetic uses normal floating-point precision; nonfinite results become null.
+- Row windows preserve current row order. Duration windows require ascending timestamps and include earlier/equal timestamps within `(t - durationMs, t]`, never later rows even at equal timestamps.
+- Output fields must not overwrite existing fields. Inputs are not mutated.
+
+## Chart Spec pipeline
+
+The order is fixed: source transforms → time bucket → aggregate → result transforms → rolling. For time windows after aggregation, sort by the bucket field before rolling. Rolling operates on final rows, so a limit also limits the available window history.
+
+```json
+{
+  "version": 1,
+  "type": "line",
+  "title": "Latency trend",
+  "dataset": "requests",
+  "x": { "field": "bucket", "scale": "time" },
+  "timeBucket": { "field": "timestamp", "as": "bucket", "intervalMs": 300000 },
+  "aggregate": {
+    "groupBy": ["bucket"],
+    "metrics": [{ "op": "mean", "field": "latency", "as": "average" }]
+  },
+  "resultTransforms": [{ "type": "sort", "field": "bucket", "direction": "asc" }],
+  "rolling": {
+    "field": "average",
+    "as": "trend",
+    "op": "mean",
+    "window": { "type": "time", "field": "bucket", "durationMs": 900000 }
+  },
+  "series": [{ "id": "trend", "field": "trend" }]
+}
+```
+
+`prepareChartSpecData(rows, validatedSpec)` provides final rows, original source indices (including grouped rows), and optional `rollingWindowStarts`. Each lineage entry refers to its endpoint row; use the rolling start and endpoint indices to inspect overlapping windows without quadratic duplication.

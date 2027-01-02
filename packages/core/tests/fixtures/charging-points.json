@@ -1,0 +1,11 @@
+[
+  { "year": 2024, "canton": "ZH", "points": 60 },
+  { "year": 2024, "canton": "BE", "points": 40 },
+  { "year": 2024, "canton": "TI", "points": 0 },
+  { "year": 2025, "canton": "ZH", "points": 75 },
+  { "year": 2025, "canton": "BE", "points": null },
+  { "year": 2025, "canton": "TI", "points": 5 },
+  { "year": 2026, "canton": "ZH", "points": 90 },
+  { "year": 2026, "canton": "BE", "points": 60 },
+  { "year": 2026, "canton": "TI", "points": 10 }
+]

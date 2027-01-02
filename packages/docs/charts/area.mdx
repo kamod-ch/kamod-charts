@@ -33,6 +33,18 @@ import { areaSpecificProps, commonCartesianProps } from "../data/props";
 
 <AreaExamples />
 
+## Callouts
+
+`callouts` place anchored notes on the area plot. Narrow containers switch to numbered markers and a list. See [Editorial charts](/foundations/editorial).
+
+## Large series
+
+`downsample` keeps min and max values for the measured plot width. Static and motion series use the same prepared indices. Nulls break the path. Tables, export, keyboard, and tooltips still read the original row.
+
+## Missing stacked values
+
+The default stack still places a missing value on the baseline. Use `stackMissing="gap"` when a missing series must appear as a gap rather than a confirmed total. Lower series with complete measurements stay visible.
+
 ## Props
 
 <PropsTable rows={[...commonCartesianProps, ...areaSpecificProps]} caption="AreaChart props" />

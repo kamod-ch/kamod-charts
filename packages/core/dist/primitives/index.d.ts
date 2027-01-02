@@ -1,9 +1,10 @@
 import * as preact from 'preact';
 import { ComponentChildren } from 'preact';
-import { DataAccessor, ChartCartesianScaleKind, ChartInteraction } from '../core/index.js';
-import { T as TooltipPlacement } from '../x-viewport-DnjNKMMu.js';
+import { DataAccessor } from '../charts/radial-bar-chart.js';
+import { ChartCartesianScaleKind, ChartInteraction } from '../core/index.js';
+import { T as TooltipPlacement } from '../x-viewport-hoWGuPqn.js';
 import { ChartXViewportDomain } from '../index.js';
-export { R as ResolvedTooltipPlacement, b as TooltipPlacementInput, c as TooltipPlacementResult, d as calculateTooltipPlacement, e as clampTooltipPosition, v as viewBoxToContainerPixels } from '../x-viewport-DnjNKMMu.js';
+export { R as ResolvedTooltipPlacement, b as TooltipPlacementInput, c as TooltipPlacementResult, d as calculateTooltipPlacement, e as clampTooltipPosition, v as viewBoxToContainerPixels } from '../x-viewport-hoWGuPqn.js';
 import { ScaleKind, DomainPadding } from '../index.js';
 
 type CartesianXBrushChangeReason = "brush" | "keyboard";
@@ -99,8 +100,10 @@ interface ReferenceAreaProps<TDatum> {
     fill?: string;
     fillOpacity?: number;
     class?: string;
+    showArea?: boolean;
+    showLabel?: boolean;
 }
-declare const ReferenceArea: <TDatum>({ x1, x2, y1, y2, xKey, yKey, xScale, yScale, xDomain, yDomain, xPadding, yPadding, id, label, fill, fillOpacity, class: className, }: ReferenceAreaProps<TDatum>) => preact.JSX.Element | null;
+declare const ReferenceArea: <TDatum>({ x1, x2, y1, y2, xKey, yKey, xScale, yScale, xDomain, yDomain, xPadding, yPadding, id, label, fill, fillOpacity, class: className, showArea, showLabel, }: ReferenceAreaProps<TDatum>) => preact.JSX.Element | null;
 
 type ReferencePointShape = "circle" | "square" | "diamond";
 type ReferencePointLabelPosition = "top" | "right" | "bottom" | "left";

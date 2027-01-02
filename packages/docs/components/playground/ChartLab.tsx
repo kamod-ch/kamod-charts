@@ -1,5 +1,6 @@
 import { AreaChart } from "@kamod-ch/charts/area";
 import { BarChart } from "@kamod-ch/charts/bar";
+import { ComposedChart } from "@kamod-ch/charts/composed";
 import { LineChart } from "@kamod-ch/charts/line";
 import { PieChart } from "@kamod-ch/charts/pie";
 import { ScatterChart } from "@kamod-ch/charts/scatter";
@@ -73,7 +74,35 @@ function showPointsValue(value: PlaygroundState["showPoints"]): boolean | "auto"
   return "auto";
 }
 
+const recruiting = [
+  { month: "Jan", calls: 42, applications: 18 },
+  { month: "Feb", calls: 36, applications: 22 },
+  { month: "Mar", calls: 28, applications: 15 },
+  { month: "Apr", calls: 51, applications: 28 },
+];
+
 function generateCode(state: PlaygroundState): string {
+  if (state.chart === "composed") {
+    return `import { ComposedChart } from "@kamod-ch/charts/composed";
+
+<ComposedChart
+  data={recruiting}
+  xKey="month"
+  series={[
+    { type: "area", key: "applications", label: "Applications" },
+    { type: "bar", key: "calls", label: "Calls" },
+    { type: "line", key: () => 30, id: "target", label: "Target" },
+  ]}
+  height={${state.height}}
+  initialWidth={720}
+  responsive={${state.responsive}}
+  showGrid={${state.showGrid}}
+  showLegend={${state.showLegend}}
+  tooltip={${state.tooltip}}
+  title="Recruiting"
+/>`;
+  }
+
   if (state.chart === "pie") {
     return `import { PieChart } from "@kamod-ch/charts/pie";
 
@@ -259,6 +288,31 @@ export function ChartLab(): JSX.Element {
             description="Interactive scatter chart playground."
           />
         );
+      case "composed":
+        return (
+          <ComposedChart
+            {...shared}
+            data={recruiting}
+            xKey="month"
+            series={[
+              {
+                type: "area",
+                key: "applications",
+                label: "Applications",
+                color: chartColors.secondary,
+              },
+              { type: "bar", key: "calls", label: "Calls", color: chartColors.primary },
+              {
+                type: "line",
+                key: () => 30,
+                id: "target",
+                label: "Target",
+                color: chartColors.tertiary,
+              },
+            ]}
+            description="Calls, applications, and a target."
+          />
+        );
     }
   })();
 
@@ -276,8 +330,13 @@ export function ChartLab(): JSX.Element {
             <SelectItem value="bar">Bar</SelectItem>
             <SelectItem value="pie">Pie</SelectItem>
             <SelectItem value="scatter">Scatter</SelectItem>
+            <SelectItem value="composed">Composed</SelectItem>
           </SelectContent>
         </Select>
+        <p class="text-sm text-muted-foreground">
+          Treemap, waterfall, candlestick, sankey, sunburst, box plot, and calendar heatmap use
+          their own data shapes. Open the matching chart page for a runnable example.
+        </p>
       </div>
 
       {state.chart !== "pie" && (
@@ -448,7 +507,17 @@ export function ChartLab(): JSX.Element {
         <li>Tooltips use a polite live region for pointer/keyboard updates.</li>
         <li>Prefer a data table summary for critical dashboards.</li>
       </ul>
-      {state.chart !== "pie" && state.chart !== "scatter" ? (
+      {state.chart === "composed" ? (
+        <DataTable
+          caption="Recruiting sample"
+          columns={[
+            { id: "month", header: "Month", accessor: "month" },
+            { id: "calls", header: "Calls", accessor: "calls" },
+            { id: "applications", header: "Applications", accessor: "applications" },
+          ]}
+          data={recruiting}
+        />
+      ) : state.chart !== "pie" && state.chart !== "scatter" ? (
         <DataTable
           caption="Playground data sample"
           columns={[

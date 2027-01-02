@@ -11,20 +11,9 @@ import {
 } from "d3-shape";
 import type { CartesianPoint } from "./cartesian";
 
-export type LineCurve =
-  | "linear"
-  | "monotoneX"
-  | "basis"
-  | "step"
-  | "stepBefore"
-  | "stepAfter"
-  | CurveFactory;
+export type LineCurve = "linear" | "monotoneX" | "basis" | "step" | "stepBefore" | "stepAfter";
 
 export const resolveCurve = (curve: LineCurve = "linear"): CurveFactory => {
-  if (typeof curve === "function") {
-    return curve;
-  }
-
   switch (curve) {
     case "monotoneX":
       return curveMonotoneX;

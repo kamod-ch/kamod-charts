@@ -77,3 +77,7 @@ Performed 2026-10-20 on docs monitoring demo (`/examples/monitoring`) with keybo
 - Sparkline KPIs: `Sparkline` sets `title` + `description` (trend summary) on the embedded `LineChart`.
 
 Automated tests cover ARIA presence on fixtures; they do **not** certify screen reader UX in every browser/OS combination.
+
+## Phase 4 comparison
+
+The [dense scatter renderer comparison](../performance/renderer-comparison.md) keeps the original GO gate. No new browser measurements or public Canvas contract are asserted by Phase 4.

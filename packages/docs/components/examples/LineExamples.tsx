@@ -1,5 +1,5 @@
 import { LineChart } from "@kamod-ch/charts/line";
-import { chartColors, halfYearMetrics } from "../../data/datasets";
+import { chartColors, emptyMetrics, halfYearMetrics } from "../../data/datasets";
 import {
   actualVsForecast,
   channelStackMetrics,
@@ -75,6 +75,37 @@ export function LineExamples(): JSX.Element {
   tooltip
   title="Monthly revenue"
   description="First-half revenue trend with keyboard-accessible tooltips."
+/>`}
+      />
+
+      <ExampleFrame
+        id="empty-state"
+        title="Empty state"
+        description="When data is missing, LineChart keeps a quiet frame and the default empty message instead of drawing axes."
+        badges={["empty"]}
+        preview={
+          <LineChart
+            {...sharedFrame}
+            data={emptyMetrics}
+            xKey="month"
+            xScale="point"
+            series={[{ key: "revenue", label: "Revenue" }]}
+            title="Empty state"
+            description="Default empty rendering when the series has no rows."
+          />
+        }
+        code={`import { LineChart } from "@kamod-ch/charts/line";
+
+<LineChart
+  data={[]}
+  xKey="month"
+  xScale="point"
+  series={[{ key: "revenue", label: "Revenue" }]}
+  height={220}
+  initialWidth={640}
+  responsive
+  title="Empty state"
+  description="Default empty rendering when the series has no rows."
 />`}
       />
 

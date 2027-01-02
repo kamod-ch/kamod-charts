@@ -8,6 +8,7 @@ import {
   zoomXViewportDomain,
   type ChartXViewportDomain,
 } from "./x-viewport";
+import { readChartPlotArea } from "../core/chart-layout";
 import { invertPlotXToComparable, panDomainByPlotDelta } from "./x-viewport-coordinates";
 import { resolvePointerPlot } from "./chart-pointer";
 
@@ -15,11 +16,15 @@ export type XViewportWheelZoomMode = "modifier" | "focus";
 
 export interface XViewportInteractionOptions {
   wheelZoom?: boolean | XViewportWheelZoomMode;
+  /** Optional shared continuous extent for coordinated charts with unequal data ranges. */
+  extents?: ChartXViewportDomain;
   /** Minimum viewport span in data units (ms for time). */
   minSpan?: number;
 }
 
 export type XViewportChangeReason = "pan" | "zoom" | "reset" | "keyboard";
+
+const TOUCH_SLOP_PX = 8;
 
 const composeHandlers = <T extends TargetedEvent<EventTarget>>(
   first?: (event: T) => void,
@@ -45,6 +50,7 @@ export const useCartesianXViewportGestures = <TDatum>({
   plotWidth,
   fallbackWidth,
   chartHeight,
+  onPanStart,
 }: {
   enabled: boolean;
   data: readonly TDatum[];
@@ -56,11 +62,30 @@ export const useCartesianXViewportGestures = <TDatum>({
   plotWidth: number;
   fallbackWidth: number;
   chartHeight: number;
+  /** Called synchronously when a pan actually arms, including the touch slop commit. */
+  onPanStart?: () => void;
 }) => {
-  const extents = useMemo(
-    () => inferContinuousXDomainFromData(data, xKey, xScale),
-    [data, xKey, xScale],
-  );
+  const extents = useMemo(() => {
+    const shared = interaction.extents;
+    if (shared && (xScale === "linear" || xScale === "time")) {
+      const [a, b] = shared;
+      const start = a instanceof Date ? a.getTime() : a;
+      const end = b instanceof Date ? b.getTime() : b;
+      if (
+        !Number.isFinite(start) ||
+        !Number.isFinite(end) ||
+        (xScale === "linear" && (a instanceof Date || b instanceof Date)) ||
+        (xScale === "time" &&
+          (!Number.isFinite(new Date(start).getTime()) ||
+            !Number.isFinite(new Date(end).getTime())))
+      )
+        throw new RangeError("Invalid shared viewport extents");
+      const min = Math.min(start, end);
+      const max = Math.max(start, end);
+      return xScale === "time" ? ([new Date(min), new Date(max)] as const) : ([min, max] as const);
+    }
+    return inferContinuousXDomainFromData(data, xKey, xScale);
+  }, [data, xKey, xScale, interaction.extents]);
   const [internalDomain, setInternalDomain] = useState<ChartXViewportDomain | undefined>(undefined);
   const isControlled = controlledDomain != null;
   const lastEmittedRef = useRef<ChartXViewportDomain | undefined>(undefined);
@@ -69,6 +94,15 @@ export const useCartesianXViewportGestures = <TDatum>({
     startPlotX: number;
     startDomain: ChartXViewportDomain;
   } | null>(null);
+  const touchCandidateRef = useRef<{
+    pointerId: number;
+    startClientX: number;
+    startClientY: number;
+    startPlotX: number;
+    startDomain: ChartXViewportDomain;
+  } | null>(null);
+  const onPanStartRef = useRef(onPanStart);
+  onPanStartRef.current = onPanStart;
   const rafRef = useRef<number>(0);
   const pendingDomainRef = useRef<ChartXViewportDomain | null>(null);
   const [isPanning, setIsPanning] = useState(false);
@@ -127,6 +161,7 @@ export const useCartesianXViewportGestures = <TDatum>({
         cancelAnimationFrame(rafRef.current);
       }
       panRef.current = null;
+      touchCandidateRef.current = null;
     },
     [],
   );
@@ -140,17 +175,25 @@ export const useCartesianXViewportGestures = <TDatum>({
 
   const cancelPan = useCallback(() => {
     panRef.current = null;
+    touchCandidateRef.current = null;
     setIsPanning(false);
   }, []);
 
-  const panByPlotDelta = useCallback(
-    (deltaPlotPx: number, domain: ChartXViewportDomain, reason: XViewportChangeReason) => {
-      if (!extents) {
-        return;
+  const armPan = useCallback(
+    (
+      target: SVGSVGElement,
+      pointerId: number,
+      startPlotX: number,
+      startDomain: ChartXViewportDomain,
+    ) => {
+      panRef.current = { pointerId, startPlotX, startDomain };
+      if (typeof target.setPointerCapture === "function") {
+        target.setPointerCapture(pointerId);
       }
-      scheduleDomain(panDomainByPlotDelta(domain, deltaPlotPx, plotWidth, extents, xScale), reason);
+      setIsPanning(true);
+      onPanStartRef.current?.();
     },
-    [extents, plotWidth, scheduleDomain, xScale],
+    [],
   );
 
   const onPointerDown = useCallback(
@@ -158,41 +201,72 @@ export const useCartesianXViewportGestures = <TDatum>({
       if (!enabled || !baseDomain || event.button !== 0 || plotWidth <= 0) {
         return;
       }
-      const { position } = resolvePointerPlot(event, fallbackWidth, chartHeight);
-      panRef.current = {
-        pointerId: event.pointerId,
-        startPlotX: position.plotX,
-        startDomain: baseDomain,
-      };
-      event.currentTarget.setPointerCapture(event.pointerId);
-      setIsPanning(true);
+      const { plot, position } = resolvePointerPlot(event, fallbackWidth, chartHeight);
+      if (plot.width <= 0) {
+        return;
+      }
+      if (event.pointerType === "touch") {
+        touchCandidateRef.current = {
+          pointerId: event.pointerId,
+          startClientX: event.clientX,
+          startClientY: event.clientY,
+          startPlotX: position.plotX,
+          startDomain: baseDomain,
+        };
+        return;
+      }
+      armPan(event.currentTarget, event.pointerId, position.plotX, baseDomain);
     },
-    [baseDomain, chartHeight, enabled, fallbackWidth, plotWidth],
+    [armPan, baseDomain, chartHeight, enabled, fallbackWidth, plotWidth],
   );
 
   const onPointerMove = useCallback(
     (event: TargetedPointerEvent<SVGSVGElement>) => {
+      const candidate = touchCandidateRef.current;
+      if (candidate && candidate.pointerId === event.pointerId && panRef.current == null) {
+        const dx = event.clientX - candidate.startClientX;
+        const dy = event.clientY - candidate.startClientY;
+        if (Math.abs(dy) >= TOUCH_SLOP_PX && Math.abs(dy) >= Math.abs(dx)) {
+          touchCandidateRef.current = null;
+          return;
+        }
+        if (Math.abs(dx) >= TOUCH_SLOP_PX && Math.abs(dx) > Math.abs(dy)) {
+          touchCandidateRef.current = null;
+          armPan(event.currentTarget, event.pointerId, candidate.startPlotX, candidate.startDomain);
+        } else {
+          return;
+        }
+      }
       const pan = panRef.current;
       if (!pan || pan.pointerId !== event.pointerId) {
         return;
       }
-      const { position } = resolvePointerPlot(event, fallbackWidth, chartHeight);
+      const { plot, position } = resolvePointerPlot(event, fallbackWidth, chartHeight);
       const delta = position.plotX - pan.startPlotX;
-      if (Math.abs(delta) < 1) {
+      if (!extents || plot.width <= 0 || Math.abs(delta) < 1) {
         return;
       }
-      panByPlotDelta(delta, pan.startDomain, "pan");
+      scheduleDomain(
+        panDomainByPlotDelta(pan.startDomain, delta, plot.width, extents, xScale),
+        "pan",
+      );
     },
-    [chartHeight, fallbackWidth, panByPlotDelta],
+    [armPan, chartHeight, extents, fallbackWidth, scheduleDomain, xScale],
   );
 
   const onPointerUp = useCallback(
     (event: TargetedPointerEvent<SVGSVGElement>) => {
+      if (touchCandidateRef.current?.pointerId === event.pointerId) {
+        touchCandidateRef.current = null;
+      }
       const pan = panRef.current;
       if (!pan || pan.pointerId !== event.pointerId) {
         return;
       }
-      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      if (
+        typeof event.currentTarget.hasPointerCapture === "function" &&
+        event.currentTarget.hasPointerCapture(event.pointerId)
+      ) {
         event.currentTarget.releasePointerCapture(event.pointerId);
       }
       cancelPan();
@@ -202,12 +276,17 @@ export const useCartesianXViewportGestures = <TDatum>({
 
   const onPointerCancel = useCallback(
     (event: TargetedPointerEvent<SVGSVGElement>) => {
+      if (touchCandidateRef.current?.pointerId === event.pointerId) {
+        touchCandidateRef.current = null;
+      }
       if (panRef.current?.pointerId === event.pointerId) {
         cancelPan();
       }
     },
     [cancelPan],
   );
+
+  const isPanActive = useCallback(() => panRef.current != null, []);
 
   const wheelMode: XViewportWheelZoomMode | false = useMemo(() => {
     if (!enabled || interaction.wheelZoom === false) {
@@ -230,15 +309,18 @@ export const useCartesianXViewportGestures = <TDatum>({
       if (wheelMode === "focus" && !isFocused) {
         return;
       }
+      const { plot, position } = resolvePointerPlot(event, fallbackWidth, chartHeight);
+      if (plot.width <= 0) {
+        return;
+      }
       event.preventDefault();
-      const { position } = resolvePointerPlot(event, fallbackWidth, chartHeight);
       const anchor =
         invertPlotXToComparable(position.plotX, {
           data,
           xKey,
           xScale,
           xDomain: baseDomain,
-          plotWidth,
+          plotWidth: plot.width,
         }) ??
         (baseDomain[0] instanceof Date
           ? (baseDomain[0] as Date).getTime()
@@ -289,14 +371,17 @@ export const useCartesianXViewportGestures = <TDatum>({
       if (!event.altKey) {
         return false;
       }
-      if (event.key === "ArrowLeft") {
+      const keyboardPlotWidth = readChartPlotArea(event.currentTarget)?.width ?? plotWidth;
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        if (keyboardPlotWidth <= 0) {
+          return true;
+        }
         event.preventDefault();
-        panByPlotDelta(-plotWidth * 0.08, baseDomain, "keyboard");
-        return true;
-      }
-      if (event.key === "ArrowRight") {
-        event.preventDefault();
-        panByPlotDelta(plotWidth * 0.08, baseDomain, "keyboard");
+        const delta = (event.key === "ArrowLeft" ? -1 : 1) * keyboardPlotWidth * 0.08;
+        scheduleDomain(
+          panDomainByPlotDelta(baseDomain, delta, keyboardPlotWidth, extents, xScale),
+          "keyboard",
+        );
         return true;
       }
       if (event.key === "+" || event.key === "=") {
@@ -324,17 +409,7 @@ export const useCartesianXViewportGestures = <TDatum>({
       }
       return false;
     },
-    [
-      baseDomain,
-      cancelPan,
-      enabled,
-      extents,
-      panByPlotDelta,
-      plotWidth,
-      resetViewport,
-      scheduleDomain,
-      xScale,
-    ],
+    [baseDomain, cancelPan, enabled, extents, plotWidth, resetViewport, scheduleDomain, xScale],
   );
 
   const svgProps = useMemo(
@@ -369,6 +444,7 @@ export const useCartesianXViewportGestures = <TDatum>({
   return {
     effectiveXDomain: baseDomain,
     isPanning,
+    isPanActive,
     resetViewport,
     handleViewportKeyboard,
     svgProps,

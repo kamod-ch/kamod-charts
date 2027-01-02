@@ -1,0 +1,61 @@
+---
+title: Sunburst chart
+description: Rings whose angles match the treemap leaf totals.
+---
+
+import { SunburstChart } from "@kamod-ch/charts/sunburst";
+
+export const storageNodes = [
+  {
+    id: "disk",
+    label: "Disk",
+    children: [
+      {
+        id: "logs",
+        label: "Logs",
+        children: [
+          { id: "app", label: "App", value: 4 },
+          { id: "sys", label: "Sys", value: 2 },
+        ],
+      },
+      { id: "cache", label: "Cache", value: 3 },
+      { id: "tmp", label: "Temp", value: 1 },
+    ],
+  },
+];
+
+# Sunburst chart
+
+Import `SunburstChart` from `@kamod-ch/charts/sunburst`. It uses the same hierarchy as the treemap. Child angles split the parent arc in input order. Values 1 and 3 of a full root are 90° and 270°. Click a parent ring or press Enter to drill in. The center, Backspace, or Escape moves up. Labels narrower than 12° stay in the list. Set `responsive` to fill the host width.
+
+```tsx
+import { SunburstChart } from "@kamod-ch/charts/sunburst";
+
+const nodes = [
+  {
+    id: "disk",
+    label: "Disk",
+    children: [
+      { id: "logs", label: "Logs", value: 1 },
+      { id: "cache", label: "Cache", value: 3 },
+    ],
+  },
+];
+
+export function StorageSunburst() {
+  return <SunburstChart nodes={nodes} title="Storage sunburst" />;
+}
+```
+
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <SunburstChart
+    nodes={storageNodes}
+    height={360}
+    initialWidth={360}
+    responsive
+    title="Storage sunburst"
+  />
+  <p class="mt-3 mb-0 text-sm text-muted-foreground">
+    Synthetic folder sizes. Logs split into App 4 and Sys 2. Cache is 3, Temp is 1.
+  </p>
+</div>

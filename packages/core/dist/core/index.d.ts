@@ -1,5 +1,5 @@
-import { D as DataAccessor, o as ChartSize, g as ChartMargin, l as ChartRect, c as ChartContextValue, a as ChartAccessibilityOptions, p as ChartSurfaceSvgOptions, m as ChartRootProps } from '../types-B5951TWW.js';
-export { C as ChartCartesianScaleKind, b as ChartClippingOptions, d as ChartDefsSlotOptions, e as ChartDimensionsInput, f as ChartInteraction, h as ChartNullableValue, i as ChartOrientation, j as ChartPlotLayers, k as ChartPrimitiveValue, n as ChartSeries, q as ChartSvgProps, r as DomainDataAccessor, N as NumericDataAccessor } from '../types-B5951TWW.js';
+import { D as DataAccessor, p as ChartSize, a as ChartMargin, m as ChartRect, e as ChartContextValue, c as ChartAccessibilityOptions, q as ChartSurfaceSvgOptions, n as ChartRootProps } from '../types-DSgph6Vm.js';
+export { A as AccessorFor, C as ChartCartesianScaleKind, d as ChartClippingOptions, f as ChartDefsSlotOptions, g as ChartDimensionsInput, h as ChartInteraction, i as ChartNullableValue, j as ChartOrientation, k as ChartPlotLayers, l as ChartPrimitiveValue, o as ChartSeries, r as ChartSvgProps, b as DomainDataAccessor, K as KeysAssignableTo, N as NumericDataAccessor } from '../types-DSgph6Vm.js';
 import * as preact from 'preact';
 import { ComponentChildren, CSSProperties, KeyboardEventHandler, PointerEventHandler } from 'preact';
 
@@ -25,6 +25,7 @@ declare const ChartProvider: preact.Provider<ChartContextValue<unknown> | null>;
 declare const useChartContext: <TDatum>() => ChartContextValue<TDatum>;
 
 interface ChartSurfaceProps extends ChartAccessibilityOptions, ChartSize, ChartSurfaceSvgOptions {
+    plotArea?: ChartRect;
     children?: ComponentChildren;
     class?: string;
     style?: CSSProperties | string;
@@ -33,7 +34,7 @@ interface ChartSurfaceProps extends ChartAccessibilityOptions, ChartSize, ChartS
     onPointerMove?: PointerEventHandler<SVGSVGElement>;
     onPointerLeave?: PointerEventHandler<SVGSVGElement>;
 }
-declare const ChartSurface: ({ id, title, description, labelledBy, describedBy, role, width, height, class: className, style, tabIndex, onKeyDown, onPointerMove, onPointerLeave, svgRef, svgProps, children, }: ChartSurfaceProps) => preact.JSX.Element;
+declare const ChartSurface: ({ id, title, description, labelledBy, describedBy, role, width, height, plotArea, class: className, style, tabIndex, onKeyDown, onPointerMove, onPointerLeave, svgRef, svgProps, children, }: ChartSurfaceProps) => preact.JSX.Element;
 
 declare const createPlotClipPathId: (rootId: string) => string;
 

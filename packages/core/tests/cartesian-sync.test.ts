@@ -23,4 +23,44 @@ describe("findNearestDatumIndexByX", () => {
     });
     expect(index).toBeNull();
   });
+
+  it("does not parse year labels as dates on point or band scales", () => {
+    const years = [{ label: "2025" }, { label: "2027" }];
+    expect(findNearestDatumIndexByX(years, "label", "2026", { xScale: "point" })).toBeNull();
+    expect(findNearestDatumIndexByX(years, "label", "2026", { xScale: "band" })).toBeNull();
+    expect(findNearestDatumIndexByX(years, "label", "2025", { xScale: "point" })).toBe(0);
+  });
+
+  it("matches numeric categories exactly and keeps the first duplicate", () => {
+    const rows = [{ x: 2025 }, { x: 2025 }, { x: 2027 }];
+    expect(findNearestDatumIndexByX(rows, "x", 2026, { xScale: "point" })).toBeNull();
+    expect(findNearestDatumIndexByX(rows, "x", 2025, { xScale: "band" })).toBe(0);
+    expect(findNearestDatumIndexByX(rows, "x", "2025", { xScale: "point" })).toBe(0);
+  });
+
+  it("uses numeric distance for linear scales and ignores invalid rows", () => {
+    const rows = [{ x: Number.NaN }, { x: 0 }, { x: 10 }, { x: 10 }];
+    expect(findNearestDatumIndexByX(rows, "x", 9, { xScale: "linear" })).toBe(2);
+    expect(findNearestDatumIndexByX(rows, "x", 10, { xScale: "linear" })).toBe(2);
+    expect(findNearestDatumIndexByX(rows, "x", 9, { xScale: "linear", maxDeltaMs: 0 })).toBe(2);
+  });
+
+  it("skips invalid timestamps and reports a gap beyond maxDeltaMs", () => {
+    const rows = [{ t: Number.NaN }, { t: 0 }, { t: 10_000 }];
+    expect(
+      findNearestDatumIndexByX(rows, "t", 5_000, { xScale: "time", maxDeltaMs: 1_000 }),
+    ).toBeNull();
+    expect(
+      findNearestDatumIndexByX(rows, "t", new Date(Number.NaN), { xScale: "time" }),
+    ).toBeNull();
+    expect(findNearestDatumIndexByX(rows, "t", 4_000, { xScale: "time" })).toBe(1);
+  });
+
+  it("keeps the omitted-scale fallback that parses date strings", () => {
+    const years = [{ label: "2025" }, { label: "2027" }];
+    expect(findNearestDatumIndexByX(years, "label", "2026")).toBe(0);
+    expect(
+      findNearestDatumIndexByX(data, "t", "2024-01-01T01:10:00Z", { maxDeltaMs: 60 * 60 * 1000 }),
+    ).toBe(1);
+  });
 });

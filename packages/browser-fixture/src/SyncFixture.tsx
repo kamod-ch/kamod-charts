@@ -15,7 +15,7 @@ const clicks = [
 ];
 
 export const SyncFixture = () => {
-  const { xValue, createChartHandlers } = useSynchronizedCartesianSelection({
+  const { xValue, setXValue, createChartHandlers } = useSynchronizedCartesianSelection({
     maxDeltaMs: 90 * 60 * 1000,
   });
   const trafficHandlers = useMemo(
@@ -30,6 +30,46 @@ export const SyncFixture = () => {
   return (
     <div data-testid="sync-fixture">
       <p data-testid="sync-x-value">{String(xValue ?? "")}</p>
+      <p data-testid="sync-traffic-index">{String(trafficHandlers.activeIndex ?? "")}</p>
+      <p data-testid="sync-clicks-index">{String(clickHandlers.activeIndex ?? "")}</p>
+      <div class="fixture-controls">
+        <button type="button" data-testid="sync-external" onClick={() => setXValue(hourly[2]!.t)}>
+          External
+        </button>
+        <button
+          type="button"
+          data-testid="sync-user"
+          onClick={() =>
+            trafficHandlers.onActiveChange({
+              activeIndex: 5,
+              activeSeriesId: "views",
+              source: "pointer",
+            })
+          }
+        >
+          User
+        </button>
+        <button
+          type="button"
+          data-testid="sync-miss"
+          onClick={() => setXValue(Date.UTC(2020, 0, 1))}
+        >
+          Miss
+        </button>
+        <button
+          type="button"
+          data-testid="sync-leave"
+          onClick={() =>
+            trafficHandlers.onActiveChange({
+              activeIndex: null,
+              activeSeriesId: null,
+              source: "keyboard",
+            })
+          }
+        >
+          Leave
+        </button>
+      </div>
       <LineChart
         data={hourly}
         xKey="t"
@@ -39,6 +79,7 @@ export const SyncFixture = () => {
         tooltip
         title="Hourly traffic"
         series={[{ key: "views", label: "Views", color: "var(--chart-1)" }]}
+        activeIndex={trafficHandlers.activeIndex}
         onActiveChange={trafficHandlers.onActiveChange}
       />
       <LineChart

@@ -13,6 +13,7 @@ export interface CartesianViewportReferenceProps<TDatum> {
   xScale?: ChartCartesianScaleKind;
   xDomain?: ChartXViewportDomain;
   yDomain: readonly [number, number];
+  yScale?: "linear" | "log";
 }
 
 export interface CartesianReferenceCollectionProps<
@@ -30,11 +31,12 @@ export const CartesianReferenceClippedLayers = <TDatum,>({
   xScale,
   xDomain,
   yDomain,
+  yScale,
   referenceAreas = [],
   referenceSegments = [],
 }: Pick<
   CartesianReferenceCollectionProps<TDatum>,
-  "xKey" | "xScale" | "xDomain" | "yDomain" | "referenceAreas" | "referenceSegments"
+  "xKey" | "xScale" | "xDomain" | "yDomain" | "yScale" | "referenceAreas" | "referenceSegments"
 >) => (
   <>
     {referenceAreas.map((area, index) => (
@@ -50,6 +52,7 @@ export const CartesianReferenceClippedLayers = <TDatum,>({
         xScale={xScale}
         xDomain={xDomain}
         yDomain={yDomain}
+        yScale={yScale}
         label={area.label}
         fill={area.fill}
         fillOpacity={area.fillOpacity}
@@ -67,6 +70,7 @@ export const CartesianReferenceClippedLayers = <TDatum,>({
         xScale={xScale}
         xDomain={xDomain}
         yDomain={yDomain}
+        yScale={yScale}
         label={segment.label}
         labelPosition={segment.labelPosition}
         color={segment.color}
@@ -84,10 +88,11 @@ export const CartesianReferencePointLayers = <TDatum,>({
   xScale,
   xDomain,
   yDomain,
+  yScale,
   referencePoints = [],
 }: Pick<
   CartesianReferenceCollectionProps<TDatum>,
-  "xKey" | "xScale" | "xDomain" | "yDomain" | "referencePoints"
+  "xKey" | "xScale" | "xDomain" | "yDomain" | "yScale" | "referencePoints"
 >) => (
   <>
     {referencePoints.map((point, index) => (
@@ -101,6 +106,7 @@ export const CartesianReferencePointLayers = <TDatum,>({
         xScale={xScale}
         xDomain={xDomain}
         yDomain={yDomain}
+        yScale={yScale}
         label={point.label}
         color={point.color}
         size={point.size}
@@ -118,10 +124,11 @@ export const CartesianReferenceLineLayers = <TDatum,>({
   xScale,
   xDomain,
   yDomain,
+  yScale,
   referenceLines = [],
 }: Pick<
   CartesianReferenceCollectionProps<TDatum>,
-  "xKey" | "xScale" | "xDomain" | "yDomain" | "referenceLines"
+  "xKey" | "xScale" | "xDomain" | "yDomain" | "yScale" | "referenceLines"
 >) => (
   <>
     {referenceLines.map((line, index) => (
@@ -130,6 +137,7 @@ export const CartesianReferenceLineLayers = <TDatum,>({
         x={line.x}
         y={line.y}
         yDomain={yDomain}
+        yScale={yScale}
         label={line.label}
         color={line.color}
         strokeWidth={line.strokeWidth}

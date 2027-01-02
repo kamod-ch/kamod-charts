@@ -1,0 +1,31 @@
+---
+title: Axis format
+description: Format years, numbers, and time axes without treating linear values as dates.
+---
+
+import { LineChart } from "@kamod-ch/charts/line";
+
+Numeric years on a linear axis stay years. Kamod Charts does not convert `2025` to a 1970 timestamp. Set `format.x.kind` to `year`, `number`, or `date`. `auto` uses a date only for `Date` values or `xScale="time"`.
+
+`style: "percent"` follows Intl and expects a fraction such as `0.23` for 23%. If the stored value is already `23`, keep a plain number and set `format.y.unit` to `%`.
+
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <LineChart
+    data={[
+      { year: 2019, value: 12 },
+      { year: 2025, value: 18.5 },
+      { year: 2026, value: 21 },
+    ]}
+    xKey="year"
+    xScale="linear"
+    format={{ locale: "de-CH", x: { kind: "year" } }}
+    series={[{ key: "value", id: "value", label: "Value" }]}
+    height={240}
+    initialWidth={640}
+    responsive
+    showGrid
+    tooltip
+  />
+</div>
+
+CSV export keeps the raw year and measurement values.

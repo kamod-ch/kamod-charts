@@ -7,6 +7,7 @@ import {
   type CartesianPoint,
 } from "../../series/cartesian";
 import { LineSeries, type LineSeriesProps } from "../../series/line-series";
+import { applySeriesGeometry } from "../../series/geometry-points";
 import { buildLinePath } from "../../series/paths";
 import { lerp, lerpOptional } from "../interpolate";
 import { usePathReveal } from "../path-reveal";
@@ -51,6 +52,8 @@ const AnimatedLineSeries = <TDatum,>({
   activeIndex = null,
   class: className,
   animate,
+  geometryIndices,
+  geometryGapXs,
 }: MotionLineSeriesProps<TDatum>) => {
   const resolved = useResolvedAnimate(animate);
   const suppressed = useMotionSuppressed(resolved);
@@ -65,8 +68,13 @@ const AnimatedLineSeries = <TDatum,>({
     yDomain,
   });
   const points = useMemo(
-    () => getCartesianPoints(data, scales.xScale, scales.yScale, resolvedXKey, dataKey),
-    [data, dataKey, resolvedXKey, scales.xScale, scales.yScale],
+    () =>
+      applySeriesGeometry(
+        getCartesianPoints(data, scales.xScale, scales.yScale, resolvedXKey, dataKey),
+        geometryIndices,
+        geometryGapXs,
+      ),
+    [data, dataKey, geometryGapXs, geometryIndices, resolvedXKey, scales.xScale, scales.yScale],
   );
   const keys = uniquifyKeys(points.map((point) => pointKey(seriesId, point.xValue, point.index)));
   const activePointRadius = pointRadius + 1.5;
@@ -105,6 +113,14 @@ const AnimatedLineSeries = <TDatum,>({
     path,
   });
   const shouldShowPoints = showPoints === true || (showPoints === "auto" && points.length <= 500);
+  const geometryMax = geometryIndices
+    ? points.reduce<number | null>((max, point) => {
+        if (!point.defined || typeof point.yValue !== "number") {
+          return max;
+        }
+        return max == null || point.yValue > max ? point.yValue : max;
+      }, null)
+    : null;
 
   return (
     <g
@@ -112,6 +128,10 @@ const AnimatedLineSeries = <TDatum,>({
       data-kamod-chart-line-series=""
       data-kamod-chart-series-id={id}
       data-kamod-chart-motion=""
+      data-kamod-chart-geometry-count={
+        geometryIndices ? points.filter((point) => point.defined).length : undefined
+      }
+      data-kamod-chart-geometry-max={geometryMax ?? undefined}
     >
       <path
         ref={pathRef}

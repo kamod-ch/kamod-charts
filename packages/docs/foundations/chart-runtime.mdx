@@ -1,0 +1,82 @@
+---
+title: Chart runtime
+description: Share chart state and batch streaming data without changing the SVG rendering engine.
+---
+
+The optional runtime provides a framework-independent state owner for chart data, active row, hidden series and continuous X viewport. The Preact adapter binds this state to the existing controlled chart props.
+
+## Streaming data
+
+```tsx
+import { LineChart } from "@kamod-ch/charts/line";
+import {
+  scheduleChartFrame,
+  useChartController,
+  useChartControllerProps,
+} from "@kamod-ch/charts/runtime";
+import { useEffect } from "preact/hooks";
+
+type Sample = { time: number; value: number };
+const series = [{ id: "value", key: "value", label: "Value" }] as const;
+
+export function Monitor() {
+  const controller = useChartController<Sample>({
+    maxPoints: 1000,
+    scheduler: scheduleChartFrame,
+  });
+  const chart = useChartControllerProps(controller, {
+    xKey: "time",
+    xScale: "linear",
+  });
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      controller.appendData([{ time: Date.now(), value: Math.random() * 100 }]);
+    }, 100);
+    return () => clearInterval(timer);
+  }, [controller]);
+
+  return (
+    <>
+      <button onClick={controller.resetZoom}>Reset zoom</button>
+      <button onClick={() => controller.toggleSeries("value")}>Toggle value</button>
+      <LineChart
+        {...chart}
+        xKey="time"
+        xScale="linear"
+        series={series}
+        xViewportInteraction
+        height={280}
+        initialWidth={640}
+        responsive
+        tooltip
+        showLegend
+        title="Live samples"
+      />
+    </>
+  );
+}
+```
+
+The frame scheduler coalesces publications; it does not defer mutation of controller state. `flush()` publishes immediately. The default is synchronous. `maxPoints` keeps the newest rows and adjusts or clears an evicted active index. Pass immutable rows and arrays, not in-place mutations.
+
+## Controller outside a component
+
+```ts
+import { createChartController } from "@kamod-ch/charts/runtime";
+
+const controller = createChartController({ data: [{ x: 1, y: 2 }] });
+const unsubscribe = controller.subscribe(({ snapshot, changes }) => {
+  console.log(snapshot.revision, changes);
+});
+controller.dispatchMany([
+  { type: "appendData", data: [{ x: 2, y: 4 }] },
+  { type: "setViewport", domain: [1, 2] },
+]);
+unsubscribe();
+controller.dispose();
+```
+
+One controller can drive multiple Cartesian charts with the **same row order, compatible series IDs and X domain**. Use `useChartRuntimeSnapshot` for custom read-only consumers and `useChartControllerProps` for chart bindings. External controllers must be disposed by their owner; the hook-owned controller is disposed on unmount. Setup options are initial values, not reactive inputs.
+
+Viewport control applies to continuous X (linear/time) charts that support it; use the correct `xKey` and `xScale`. Categorical charts do not support this binding. Selection is row-based; active series IDs are available for observation, not controlled mark selection. Synchronizing different datasets by X value needs a separate mapping layer. The runtime does not replace the chart geometry or enable Canvas.

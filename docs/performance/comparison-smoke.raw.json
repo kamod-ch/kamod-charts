@@ -1,0 +1,3180 @@
+{
+  "runClass": "smoke",
+  "samplesRequested": 2,
+  "warmup": 1,
+  "generatedAt": "2026-12-16T10:02:37.291Z",
+  "commit": "13311f938364390b4fdfef08b9bfe92a04b75696",
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13700H",
+    "cores": 20,
+    "memoryBytes": 67142828032,
+    "platform": "linux 7.0.0-113043-tuxedo"
+  },
+  "browser": {
+    "name": "chromium",
+    "version": "159.0.8154.6"
+  },
+  "versions": {
+    "kamod": "0.2.0",
+    "react": "19.2.0",
+    "reactDom": "19.2.0",
+    "recharts": "3.11.3",
+    "vite": "8.4.0"
+  },
+  "rechartsError": null,
+  "setup": [
+    "React and Recharts are installed in a temporary project outside this repository.",
+    "The repository does not depend on react, react-dom, or recharts.",
+    "Both pages share scripts/bench-series.mjs, plot 960×320, margin 16/16/32/48, tooltip on, animation off, and the same y domain.",
+    "Line charts draw series A and C as strokes. Recharts dots are off. Bars draw the shared stride subset and report raw and drawn counts. Scatter draws one circle per raw point.",
+    "A sample ends at the first double requestAnimationFrame after the DOM signature changes. That is a commit observation, not GPU timing.",
+    "Bundle rows use the task-10 method: independent minified Vite builds, tree-shaking, per-file gzip and brotli sums, delta against that library's empty app."
+  ],
+  "kinds": ["line", "bar", "scatter"],
+  "sizes": [100, 2000, 10000],
+  "bundles": {
+    "kamod": {
+      "scenarios": [
+        {
+          "name": "empty",
+          "initial": {
+            "bytes": 11513,
+            "gzip": 4947,
+            "brotli": 4495,
+            "js": {
+              "bytes": 11513,
+              "gzip": 4947,
+              "brotli": 4495
+            },
+            "css": {
+              "bytes": 0,
+              "gzip": 0,
+              "brotli": 0
+            }
+          },
+          "graph": {
+            "initial": ["assets/index-KVC0KFI-.js"],
+            "dynamic": []
+          },
+          "delta": {
+            "bytes": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        {
+          "name": "line",
+          "initial": {
+            "bytes": 130071,
+            "gzip": 43296,
+            "brotli": 38135,
+            "js": {
+              "bytes": 128017,
+              "gzip": 42581,
+              "brotli": 37542
+            },
+            "css": {
+              "bytes": 2054,
+              "gzip": 715,
+              "brotli": 593
+            }
+          },
+          "graph": {
+            "initial": ["assets/index-DWwvUqB7.js", "assets/index-BO5X4pZ1.css"],
+            "dynamic": []
+          },
+          "delta": {
+            "bytes": 118558,
+            "gzip": 38349,
+            "brotli": 33640
+          }
+        },
+        {
+          "name": "bar",
+          "initial": {
+            "bytes": 102729,
+            "gzip": 36353,
+            "brotli": 32226,
+            "js": {
+              "bytes": 100675,
+              "gzip": 35638,
+              "brotli": 31633
+            },
+            "css": {
+              "bytes": 2054,
+              "gzip": 715,
+              "brotli": 593
+            }
+          },
+          "graph": {
+            "initial": ["assets/index-BCU_yxj4.js", "assets/index-BO5X4pZ1.css"],
+            "dynamic": []
+          },
+          "delta": {
+            "bytes": 91216,
+            "gzip": 31406,
+            "brotli": 27731
+          }
+        },
+        {
+          "name": "scatter",
+          "initial": {
+            "bytes": 117844,
+            "gzip": 40741,
+            "brotli": 36101,
+            "js": {
+              "bytes": 115790,
+              "gzip": 40026,
+              "brotli": 35508
+            },
+            "css": {
+              "bytes": 2054,
+              "gzip": 715,
+              "brotli": 593
+            }
+          },
+          "graph": {
+            "initial": ["assets/index-BWkKS48D.js", "assets/index-BO5X4pZ1.css"],
+            "dynamic": []
+          },
+          "delta": {
+            "bytes": 106331,
+            "gzip": 35794,
+            "brotli": 31606
+          }
+        }
+      ]
+    },
+    "recharts": {
+      "scenarios": [
+        {
+          "name": "empty",
+          "initial": {
+            "bytes": 189655,
+            "gzip": 59093,
+            "brotli": 50865,
+            "js": {
+              "bytes": 189655,
+              "gzip": 59093,
+              "brotli": 50865
+            },
+            "css": {
+              "bytes": 0,
+              "gzip": 0,
+              "brotli": 0
+            }
+          },
+          "graph": {
+            "initial": ["assets/index-BcS-iZ0j.js"],
+            "dynamic": []
+          },
+          "delta": {
+            "bytes": 0,
+            "gzip": 0,
+            "brotli": 0
+          }
+        },
+        {
+          "name": "line",
+          "initial": {
+            "bytes": 645673,
+            "gzip": 185084,
+            "brotli": 154636,
+            "js": {
+              "bytes": 645673,
+              "gzip": 185084,
+              "brotli": 154636
+            },
+            "css": {
+              "bytes": 0,
+              "gzip": 0,
+              "brotli": 0
+            }
+          },
+          "graph": {
+            "initial": ["assets/index-Dy9bXiSw.js"],
+            "dynamic": []
+          },
+          "delta": {
+            "bytes": 456018,
+            "gzip": 125991,
+            "brotli": 103771
+          }
+        },
+        {
+          "name": "bar",
+          "initial": {
+            "bytes": 645675,
+            "gzip": 185084,
+            "brotli": 154775,
+            "js": {
+              "bytes": 645675,
+              "gzip": 185084,
+              "brotli": 154775
+            },
+            "css": {
+              "bytes": 0,
+              "gzip": 0,
+              "brotli": 0
+            }
+          },
+          "graph": {
+            "initial": ["assets/index-BQ56wUoP.js"],
+            "dynamic": []
+          },
+          "delta": {
+            "bytes": 456020,
+            "gzip": 125991,
+            "brotli": 103910
+          }
+        },
+        {
+          "name": "scatter",
+          "initial": {
+            "bytes": 645679,
+            "gzip": 185082,
+            "brotli": 154606,
+            "js": {
+              "bytes": 645679,
+              "gzip": 185082,
+              "brotli": 154606
+            },
+            "css": {
+              "bytes": 0,
+              "gzip": 0,
+              "brotli": 0
+            }
+          },
+          "graph": {
+            "initial": ["assets/index-UOjNgeHw.js"],
+            "dynamic": []
+          },
+          "delta": {
+            "bytes": 456024,
+            "gzip": 125989,
+            "brotli": 103741
+          }
+        }
+      ]
+    },
+    "compression": {
+      "perFile": true,
+      "gzip": "zlib gzip",
+      "brotliQuality": 11
+    }
+  },
+  "scenarios": [
+    {
+      "library": "kamod",
+      "kind": "line",
+      "points": 100,
+      "meta": {
+        "kind": "line",
+        "rawPoints": 100,
+        "drawnPoints": 100,
+        "visiblePoints": 100,
+        "visibleMarks": 2,
+        "seriesCount": 2,
+        "seriesLabels": ["A", "C"],
+        "yDomain": [-15.077361, 61.049253],
+        "plotWidth": 960,
+        "plotHeight": 320,
+        "tooltip": true,
+        "downsampling": "none",
+        "animation": "off"
+      },
+      "samples": [
+        {
+          "navigationMs": 71.90000003576279,
+          "mountMs": 15,
+          "updateMs": 22.100000023841858,
+          "hoverMs": 27.5,
+          "keyboardMs": 22.399999976158142,
+          "resizeMs": 25.900000035762787,
+          "memoryBytes": 3582504,
+          "meta": {
+            "kind": "line",
+            "rawPoints": 100,
+            "drawnPoints": 100,
+            "visiblePoints": 100,
+            "visibleMarks": 2,
+            "seriesCount": 2,
+            "seriesLabels": ["A", "C"],
+            "yDomain": [-15.077361, 61.049253],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "none",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": true,
+          "updateSeed": 1000
+        },
+        {
+          "navigationMs": 52.19999998807907,
+          "mountMs": 27.600000023841858,
+          "updateMs": 24.599999964237213,
+          "hoverMs": 29.899999976158142,
+          "keyboardMs": 30.30000001192093,
+          "resizeMs": 28.899999976158142,
+          "memoryBytes": 297586928,
+          "meta": {
+            "kind": "line",
+            "rawPoints": 100,
+            "drawnPoints": 100,
+            "visiblePoints": 100,
+            "visibleMarks": 2,
+            "seriesCount": 2,
+            "seriesLabels": ["A", "C"],
+            "yDomain": [-15.077361, 61.049253],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "none",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": false,
+          "updateSeed": 1001
+        },
+        {
+          "navigationMs": 24.399999976158142,
+          "mountMs": 16.400000035762787,
+          "updateMs": 32.19999998807907,
+          "hoverMs": 29.200000047683716,
+          "keyboardMs": 26.399999976158142,
+          "resizeMs": 27.19999998807907,
+          "memoryBytes": 389852404,
+          "meta": {
+            "kind": "line",
+            "rawPoints": 100,
+            "drawnPoints": 100,
+            "visiblePoints": 100,
+            "visibleMarks": 2,
+            "seriesCount": 2,
+            "seriesLabels": ["A", "C"],
+            "yDomain": [-15.077361, 61.049253],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "none",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": false,
+          "updateSeed": 1002
+        }
+      ]
+    },
+    {
+      "library": "recharts",
+      "kind": "line",
+      "points": 100,
+      "meta": {
+        "kind": "line",
+        "rawPoints": 100,
+        "drawnPoints": 100,
+        "seriesCount": 2,
+        "seriesLabels": ["A", "C"],
+        "yKeys": ["a", "c"],
+        "yDomain": [-15.077361, 61.049253],
+        "visibleMarks": 2,
+        "plotWidth": 960,
+        "plotHeight": 320,
+        "tooltip": true,
+        "animation": "off",
+        "visiblePoints": 100
+      },
+      "samples": [
+        {
+          "navigationMs": 108.80000001192093,
+          "mountMs": 53,
+          "updateMs": 12.5,
+          "hoverMs": 23.69999998807907,
+          "keyboardMs": null,
+          "resizeMs": 28.299999952316284,
+          "memoryBytes": 66388060,
+          "meta": {
+            "kind": "line",
+            "rawPoints": 100,
+            "drawnPoints": 100,
+            "seriesCount": 2,
+            "seriesLabels": ["A", "C"],
+            "yKeys": ["a", "c"],
+            "yDomain": [-15.077361, 61.049253],
+            "visibleMarks": 2,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 100
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": true,
+          "updateSeed": 1000
+        },
+        {
+          "navigationMs": 112.09999996423721,
+          "mountMs": 38.39999997615814,
+          "updateMs": 6.800000011920929,
+          "hoverMs": 27.899999976158142,
+          "keyboardMs": null,
+          "resizeMs": 30.100000023841858,
+          "memoryBytes": 213861224,
+          "meta": {
+            "kind": "line",
+            "rawPoints": 100,
+            "drawnPoints": 100,
+            "seriesCount": 2,
+            "seriesLabels": ["A", "C"],
+            "yKeys": ["a", "c"],
+            "yDomain": [-15.077361, 61.049253],
+            "visibleMarks": 2,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 100
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": false,
+          "updateSeed": 1001
+        },
+        {
+          "navigationMs": 59,
+          "mountMs": 58.09999996423721,
+          "updateMs": 18.80000001192093,
+          "hoverMs": 28.900000035762787,
+          "keyboardMs": null,
+          "resizeMs": 30,
+          "memoryBytes": 467865160,
+          "meta": {
+            "kind": "line",
+            "rawPoints": 100,
+            "drawnPoints": 100,
+            "seriesCount": 2,
+            "seriesLabels": ["A", "C"],
+            "yKeys": ["a", "c"],
+            "yDomain": [-15.077361, 61.049253],
+            "visibleMarks": 2,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 100
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": false,
+          "updateSeed": 1002
+        }
+      ]
+    },
+    {
+      "library": "kamod",
+      "kind": "line",
+      "points": 2000,
+      "meta": {
+        "kind": "line",
+        "rawPoints": 2000,
+        "drawnPoints": 2000,
+        "visiblePoints": 2000,
+        "visibleMarks": 2,
+        "seriesCount": 2,
+        "seriesLabels": ["A", "C"],
+        "yDomain": [-14.222286, 34.891656],
+        "plotWidth": 960,
+        "plotHeight": 320,
+        "tooltip": true,
+        "downsampling": "none",
+        "animation": "off"
+      },
+      "samples": [
+        {
+          "navigationMs": 29.900000035762787,
+          "mountMs": 25.30000001192093,
+          "updateMs": 24.600000023841858,
+          "hoverMs": 28.69999998807907,
+          "keyboardMs": 30.399999976158142,
+          "resizeMs": 28.600000023841858,
+          "memoryBytes": 7856940,
+          "meta": {
+            "kind": "line",
+            "rawPoints": 2000,
+            "drawnPoints": 2000,
+            "visiblePoints": 2000,
+            "visibleMarks": 2,
+            "seriesCount": 2,
+            "seriesLabels": ["A", "C"],
+            "yDomain": [-14.222286, 34.891656],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "none",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": true,
+          "updateSeed": 1000
+        },
+        {
+          "navigationMs": 22.400000035762787,
+          "mountMs": 17.100000023841858,
+          "updateMs": 29.30000001192093,
+          "hoverMs": 29.69999998807907,
+          "keyboardMs": 30.600000023841858,
+          "resizeMs": 27.30000001192093,
+          "memoryBytes": 308750040,
+          "meta": {
+            "kind": "line",
+            "rawPoints": 2000,
+            "drawnPoints": 2000,
+            "visiblePoints": 2000,
+            "visibleMarks": 2,
+            "seriesCount": 2,
+            "seriesLabels": ["A", "C"],
+            "yDomain": [-14.222286, 34.891656],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "none",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": false,
+          "updateSeed": 1001
+        },
+        {
+          "navigationMs": 33.10000002384186,
+          "mountMs": 7.600000023841858,
+          "updateMs": 18.900000035762787,
+          "hoverMs": 27.400000035762787,
+          "keyboardMs": 30.399999976158142,
+          "resizeMs": 25.5,
+          "memoryBytes": 382568744,
+          "meta": {
+            "kind": "line",
+            "rawPoints": 2000,
+            "drawnPoints": 2000,
+            "visiblePoints": 2000,
+            "visibleMarks": 2,
+            "seriesCount": 2,
+            "seriesLabels": ["A", "C"],
+            "yDomain": [-14.222286, 34.891656],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "none",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": false,
+          "updateSeed": 1002
+        }
+      ]
+    },
+    {
+      "library": "recharts",
+      "kind": "line",
+      "points": 2000,
+      "meta": {
+        "kind": "line",
+        "rawPoints": 2000,
+        "drawnPoints": 2000,
+        "seriesCount": 2,
+        "seriesLabels": ["A", "C"],
+        "yKeys": ["a", "c"],
+        "yDomain": [-14.222286, 34.891656],
+        "visibleMarks": 2,
+        "plotWidth": 960,
+        "plotHeight": 320,
+        "tooltip": true,
+        "animation": "off",
+        "visiblePoints": 2000
+      },
+      "samples": [
+        {
+          "navigationMs": 44.30000001192093,
+          "mountMs": 50.09999996423721,
+          "updateMs": 16,
+          "hoverMs": 29.600000023841858,
+          "keyboardMs": null,
+          "resizeMs": 36.60000002384186,
+          "memoryBytes": 41311796,
+          "meta": {
+            "kind": "line",
+            "rawPoints": 2000,
+            "drawnPoints": 2000,
+            "seriesCount": 2,
+            "seriesLabels": ["A", "C"],
+            "yKeys": ["a", "c"],
+            "yDomain": [-14.222286, 34.891656],
+            "visibleMarks": 2,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 2000
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": true,
+          "updateSeed": 1000
+        },
+        {
+          "navigationMs": 15.199999988079071,
+          "mountMs": 63.89999997615814,
+          "updateMs": 22.5,
+          "hoverMs": 19.299999952316284,
+          "keyboardMs": null,
+          "resizeMs": 33.19999998807907,
+          "memoryBytes": 219069324,
+          "meta": {
+            "kind": "line",
+            "rawPoints": 2000,
+            "drawnPoints": 2000,
+            "seriesCount": 2,
+            "seriesLabels": ["A", "C"],
+            "yKeys": ["a", "c"],
+            "yDomain": [-14.222286, 34.891656],
+            "visibleMarks": 2,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 2000
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": false,
+          "updateSeed": 1001
+        },
+        {
+          "navigationMs": 14.900000035762787,
+          "mountMs": 63,
+          "updateMs": 18,
+          "hoverMs": 33.19999998807907,
+          "keyboardMs": null,
+          "resizeMs": 32.30000001192093,
+          "memoryBytes": 474678580,
+          "meta": {
+            "kind": "line",
+            "rawPoints": 2000,
+            "drawnPoints": 2000,
+            "seriesCount": 2,
+            "seriesLabels": ["A", "C"],
+            "yKeys": ["a", "c"],
+            "yDomain": [-14.222286, 34.891656],
+            "visibleMarks": 2,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 2000
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": false,
+          "updateSeed": 1002
+        }
+      ]
+    },
+    {
+      "library": "kamod",
+      "kind": "line",
+      "points": 10000,
+      "meta": {
+        "kind": "line",
+        "rawPoints": 10000,
+        "drawnPoints": 10000,
+        "visiblePoints": 10000,
+        "visibleMarks": 2,
+        "seriesCount": 2,
+        "seriesLabels": ["A", "C"],
+        "yDomain": [-15.228968, 56.031966],
+        "plotWidth": 960,
+        "plotHeight": 320,
+        "tooltip": true,
+        "downsampling": "none",
+        "animation": "off"
+      },
+      "samples": [
+        {
+          "navigationMs": 59.30000001192093,
+          "mountMs": 20.100000023841858,
+          "updateMs": 44.30000001192093,
+          "hoverMs": 25.80000001192093,
+          "keyboardMs": 19.69999998807907,
+          "resizeMs": 47.60000002384186,
+          "memoryBytes": 19669328,
+          "meta": {
+            "kind": "line",
+            "rawPoints": 10000,
+            "drawnPoints": 10000,
+            "visiblePoints": 10000,
+            "visibleMarks": 2,
+            "seriesCount": 2,
+            "seriesLabels": ["A", "C"],
+            "yDomain": [-15.228968, 56.031966],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "none",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": true,
+          "updateSeed": 1000
+        },
+        {
+          "navigationMs": 47.799999952316284,
+          "mountMs": 16.099999964237213,
+          "updateMs": 28,
+          "hoverMs": 20.200000047683716,
+          "keyboardMs": 27.399999976158142,
+          "resizeMs": 43.09999996423721,
+          "memoryBytes": 314852936,
+          "meta": {
+            "kind": "line",
+            "rawPoints": 10000,
+            "drawnPoints": 10000,
+            "visiblePoints": 10000,
+            "visibleMarks": 2,
+            "seriesCount": 2,
+            "seriesLabels": ["A", "C"],
+            "yDomain": [-15.228968, 56.031966],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "none",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": false,
+          "updateSeed": 1001
+        },
+        {
+          "navigationMs": 55.5,
+          "mountMs": 2.599999964237213,
+          "updateMs": 29.399999976158142,
+          "hoverMs": 26.19999998807907,
+          "keyboardMs": 29.69999998807907,
+          "resizeMs": 43.30000001192093,
+          "memoryBytes": 405162660,
+          "meta": {
+            "kind": "line",
+            "rawPoints": 10000,
+            "drawnPoints": 10000,
+            "visiblePoints": 10000,
+            "visibleMarks": 2,
+            "seriesCount": 2,
+            "seriesLabels": ["A", "C"],
+            "yDomain": [-15.228968, 56.031966],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "none",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": false,
+          "updateSeed": 1002
+        }
+      ]
+    },
+    {
+      "library": "recharts",
+      "kind": "line",
+      "points": 10000,
+      "meta": {
+        "kind": "line",
+        "rawPoints": 10000,
+        "drawnPoints": 10000,
+        "seriesCount": 2,
+        "seriesLabels": ["A", "C"],
+        "yKeys": ["a", "c"],
+        "yDomain": [-15.228968, 56.031966],
+        "visibleMarks": 2,
+        "plotWidth": 960,
+        "plotHeight": 320,
+        "tooltip": true,
+        "animation": "off",
+        "visiblePoints": 10000
+      },
+      "samples": [
+        {
+          "navigationMs": 18.80000001192093,
+          "mountMs": 181.10000002384186,
+          "updateMs": 35.80000001192093,
+          "hoverMs": 29.299999952316284,
+          "keyboardMs": null,
+          "resizeMs": 39,
+          "memoryBytes": 56499876,
+          "meta": {
+            "kind": "line",
+            "rawPoints": 10000,
+            "drawnPoints": 10000,
+            "seriesCount": 2,
+            "seriesLabels": ["A", "C"],
+            "yKeys": ["a", "c"],
+            "yDomain": [-15.228968, 56.031966],
+            "visibleMarks": 2,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 10000
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": true,
+          "updateSeed": 1000
+        },
+        {
+          "navigationMs": 26.099999964237213,
+          "mountMs": 144.69999998807907,
+          "updateMs": 37.200000047683716,
+          "hoverMs": 18.099999964237213,
+          "keyboardMs": null,
+          "resizeMs": 52,
+          "memoryBytes": 259558496,
+          "meta": {
+            "kind": "line",
+            "rawPoints": 10000,
+            "drawnPoints": 10000,
+            "seriesCount": 2,
+            "seriesLabels": ["A", "C"],
+            "yKeys": ["a", "c"],
+            "yDomain": [-15.228968, 56.031966],
+            "visibleMarks": 2,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 10000
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": false,
+          "updateSeed": 1001
+        },
+        {
+          "navigationMs": 14.800000011920929,
+          "mountMs": 136.4000000357628,
+          "updateMs": 57.299999952316284,
+          "hoverMs": 22.100000023841858,
+          "keyboardMs": null,
+          "resizeMs": 56,
+          "memoryBytes": 493542212,
+          "meta": {
+            "kind": "line",
+            "rawPoints": 10000,
+            "drawnPoints": 10000,
+            "seriesCount": 2,
+            "seriesLabels": ["A", "C"],
+            "yKeys": ["a", "c"],
+            "yDomain": [-15.228968, 56.031966],
+            "visibleMarks": 2,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 10000
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": false,
+          "updateSeed": 1002
+        }
+      ]
+    },
+    {
+      "library": "kamod",
+      "kind": "bar",
+      "points": 100,
+      "meta": {
+        "kind": "bar",
+        "rawPoints": 100,
+        "drawnPoints": 25,
+        "visiblePoints": 25,
+        "visibleMarks": 25,
+        "seriesCount": 1,
+        "seriesLabels": ["A"],
+        "yDomain": [-12.621786, 18.685344],
+        "plotWidth": 960,
+        "plotHeight": 320,
+        "tooltip": true,
+        "downsampling": "shared-bar-stride",
+        "animation": "off"
+      },
+      "samples": [
+        {
+          "navigationMs": 17,
+          "mountMs": 16.69999998807907,
+          "updateMs": 30.899999976158142,
+          "hoverMs": 29.30000001192093,
+          "keyboardMs": 29.69999998807907,
+          "resizeMs": 29.700000047683716,
+          "memoryBytes": 53049252,
+          "meta": {
+            "kind": "bar",
+            "rawPoints": 100,
+            "drawnPoints": 25,
+            "visiblePoints": 25,
+            "visibleMarks": 25,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yDomain": [-12.621786, 18.685344],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "shared-bar-stride",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": true,
+          "updateSeed": 1000
+        },
+        {
+          "navigationMs": 14.199999988079071,
+          "mountMs": 19.200000047683716,
+          "updateMs": 21.80000001192093,
+          "hoverMs": 28.19999998807907,
+          "keyboardMs": 29.5,
+          "resizeMs": 28.30000001192093,
+          "memoryBytes": 331408596,
+          "meta": {
+            "kind": "bar",
+            "rawPoints": 100,
+            "drawnPoints": 25,
+            "visiblePoints": 25,
+            "visibleMarks": 25,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yDomain": [-12.621786, 18.685344],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "shared-bar-stride",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": false,
+          "updateSeed": 1001
+        },
+        {
+          "navigationMs": 14.399999976158142,
+          "mountMs": 14.800000011920929,
+          "updateMs": 29,
+          "hoverMs": 26.69999998807907,
+          "keyboardMs": 29.399999976158142,
+          "resizeMs": 26.30000001192093,
+          "memoryBytes": 404727316,
+          "meta": {
+            "kind": "bar",
+            "rawPoints": 100,
+            "drawnPoints": 25,
+            "visiblePoints": 25,
+            "visibleMarks": 25,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yDomain": [-12.621786, 18.685344],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "shared-bar-stride",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": false,
+          "updateSeed": 1002
+        }
+      ]
+    },
+    {
+      "library": "recharts",
+      "kind": "bar",
+      "points": 100,
+      "meta": {
+        "kind": "bar",
+        "rawPoints": 100,
+        "drawnPoints": 25,
+        "seriesCount": 1,
+        "seriesLabels": ["A"],
+        "yKeys": ["a"],
+        "yDomain": [-12.621786, 18.685344],
+        "visibleMarks": 25,
+        "plotWidth": 960,
+        "plotHeight": 320,
+        "tooltip": true,
+        "animation": "off",
+        "visiblePoints": 25
+      },
+      "samples": [
+        {
+          "navigationMs": 36.30000001192093,
+          "mountMs": 37.40000003576279,
+          "updateMs": 12.399999976158142,
+          "hoverMs": 28.899999976158142,
+          "keyboardMs": null,
+          "resizeMs": 32.39999997615814,
+          "memoryBytes": 65973372,
+          "meta": {
+            "kind": "bar",
+            "rawPoints": 100,
+            "drawnPoints": 25,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yKeys": ["a"],
+            "yDomain": [-12.621786, 18.685344],
+            "visibleMarks": 25,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 25
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": true,
+          "updateSeed": 1000
+        },
+        {
+          "navigationMs": 25.899999976158142,
+          "mountMs": 45.69999998807907,
+          "updateMs": 15.5,
+          "hoverMs": 28.700000047683716,
+          "keyboardMs": null,
+          "resizeMs": 29.100000023841858,
+          "memoryBytes": 263005604,
+          "meta": {
+            "kind": "bar",
+            "rawPoints": 100,
+            "drawnPoints": 25,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yKeys": ["a"],
+            "yDomain": [-12.621786, 18.685344],
+            "visibleMarks": 25,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 25
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": false,
+          "updateSeed": 1001
+        },
+        {
+          "navigationMs": 17,
+          "mountMs": 44.19999998807907,
+          "updateMs": 22.299999952316284,
+          "hoverMs": 28.899999976158142,
+          "keyboardMs": null,
+          "resizeMs": 35.19999998807907,
+          "memoryBytes": 519425320,
+          "meta": {
+            "kind": "bar",
+            "rawPoints": 100,
+            "drawnPoints": 25,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yKeys": ["a"],
+            "yDomain": [-12.621786, 18.685344],
+            "visibleMarks": 25,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 25
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": false,
+          "updateSeed": 1002
+        }
+      ]
+    },
+    {
+      "library": "kamod",
+      "kind": "bar",
+      "points": 2000,
+      "meta": {
+        "kind": "bar",
+        "rawPoints": 2000,
+        "drawnPoints": 25,
+        "visiblePoints": 25,
+        "visibleMarks": 25,
+        "seriesCount": 1,
+        "seriesLabels": ["A"],
+        "yDomain": [-12.972862, 18.968212],
+        "plotWidth": 960,
+        "plotHeight": 320,
+        "tooltip": true,
+        "downsampling": "shared-bar-stride",
+        "animation": "off"
+      },
+      "samples": [
+        {
+          "navigationMs": 25.80000001192093,
+          "mountMs": 20.19999998807907,
+          "updateMs": 31.900000035762787,
+          "hoverMs": 29.5,
+          "keyboardMs": 30.599999964237213,
+          "resizeMs": 29.899999976158142,
+          "memoryBytes": 57939036,
+          "meta": {
+            "kind": "bar",
+            "rawPoints": 2000,
+            "drawnPoints": 25,
+            "visiblePoints": 25,
+            "visibleMarks": 25,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yDomain": [-12.972862, 18.968212],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "shared-bar-stride",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": true,
+          "updateSeed": 1000
+        },
+        {
+          "navigationMs": 28.399999976158142,
+          "mountMs": 26.399999976158142,
+          "updateMs": 7.200000047683716,
+          "hoverMs": 29,
+          "keyboardMs": 29,
+          "resizeMs": 28.100000023841858,
+          "memoryBytes": 336465720,
+          "meta": {
+            "kind": "bar",
+            "rawPoints": 2000,
+            "drawnPoints": 25,
+            "visiblePoints": 25,
+            "visibleMarks": 25,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yDomain": [-12.972862, 18.968212],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "shared-bar-stride",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": false,
+          "updateSeed": 1001
+        },
+        {
+          "navigationMs": 18,
+          "mountMs": 18.100000023841858,
+          "updateMs": 18.5,
+          "hoverMs": 28.69999998807907,
+          "keyboardMs": 28.5,
+          "resizeMs": 27.80000001192093,
+          "memoryBytes": 409667980,
+          "meta": {
+            "kind": "bar",
+            "rawPoints": 2000,
+            "drawnPoints": 25,
+            "visiblePoints": 25,
+            "visibleMarks": 25,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yDomain": [-12.972862, 18.968212],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "shared-bar-stride",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": false,
+          "updateSeed": 1002
+        }
+      ]
+    },
+    {
+      "library": "recharts",
+      "kind": "bar",
+      "points": 2000,
+      "meta": {
+        "kind": "bar",
+        "rawPoints": 2000,
+        "drawnPoints": 25,
+        "seriesCount": 1,
+        "seriesLabels": ["A"],
+        "yKeys": ["a"],
+        "yDomain": [-12.972862, 18.968212],
+        "visibleMarks": 25,
+        "plotWidth": 960,
+        "plotHeight": 320,
+        "tooltip": true,
+        "animation": "off",
+        "visiblePoints": 25
+      },
+      "samples": [
+        {
+          "navigationMs": 30.19999998807907,
+          "mountMs": 68.89999997615814,
+          "updateMs": 26.5,
+          "hoverMs": 30.200000047683716,
+          "keyboardMs": null,
+          "resizeMs": 28.100000023841858,
+          "memoryBytes": 66098836,
+          "meta": {
+            "kind": "bar",
+            "rawPoints": 2000,
+            "drawnPoints": 25,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yKeys": ["a"],
+            "yDomain": [-12.972862, 18.968212],
+            "visibleMarks": 25,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 25
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": true,
+          "updateSeed": 1000
+        },
+        {
+          "navigationMs": 16.19999998807907,
+          "mountMs": 42.80000001192093,
+          "updateMs": 21.19999998807907,
+          "hoverMs": 29.100000023841858,
+          "keyboardMs": null,
+          "resizeMs": 29,
+          "memoryBytes": 280297120,
+          "meta": {
+            "kind": "bar",
+            "rawPoints": 2000,
+            "drawnPoints": 25,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yKeys": ["a"],
+            "yDomain": [-12.972862, 18.968212],
+            "visibleMarks": 25,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 25
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": false,
+          "updateSeed": 1001
+        },
+        {
+          "navigationMs": 34.30000001192093,
+          "mountMs": 136.0999999642372,
+          "updateMs": 27.69999998807907,
+          "hoverMs": 24.900000035762787,
+          "keyboardMs": null,
+          "resizeMs": 44.09999996423721,
+          "memoryBytes": 519954832,
+          "meta": {
+            "kind": "bar",
+            "rawPoints": 2000,
+            "drawnPoints": 25,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yKeys": ["a"],
+            "yDomain": [-12.972862, 18.968212],
+            "visibleMarks": 25,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 25
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": false,
+          "updateSeed": 1002
+        }
+      ]
+    },
+    {
+      "library": "kamod",
+      "kind": "bar",
+      "points": 10000,
+      "meta": {
+        "kind": "bar",
+        "rawPoints": 10000,
+        "drawnPoints": 25,
+        "visiblePoints": 25,
+        "visibleMarks": 25,
+        "seriesCount": 1,
+        "seriesLabels": ["A"],
+        "yDomain": [-11.822486, 17.986169],
+        "plotWidth": 960,
+        "plotHeight": 320,
+        "tooltip": true,
+        "downsampling": "shared-bar-stride",
+        "animation": "off"
+      },
+      "samples": [
+        {
+          "navigationMs": 22.19999998807907,
+          "mountMs": 22.799999952316284,
+          "updateMs": 29.900000035762787,
+          "hoverMs": 29.30000001192093,
+          "keyboardMs": 28.69999998807907,
+          "resizeMs": 27.700000047683716,
+          "memoryBytes": 65814872,
+          "meta": {
+            "kind": "bar",
+            "rawPoints": 10000,
+            "drawnPoints": 25,
+            "visiblePoints": 25,
+            "visibleMarks": 25,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yDomain": [-11.822486, 17.986169],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "shared-bar-stride",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": true,
+          "updateSeed": 1000
+        },
+        {
+          "navigationMs": 29.200000047683716,
+          "mountMs": 19.30000001192093,
+          "updateMs": 29,
+          "hoverMs": 29.100000023841858,
+          "keyboardMs": 29.600000023841858,
+          "resizeMs": 29.5,
+          "memoryBytes": 344648844,
+          "meta": {
+            "kind": "bar",
+            "rawPoints": 10000,
+            "drawnPoints": 25,
+            "visiblePoints": 25,
+            "visibleMarks": 25,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yDomain": [-11.822486, 17.986169],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "shared-bar-stride",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": false,
+          "updateSeed": 1001
+        },
+        {
+          "navigationMs": 20.5,
+          "mountMs": 6.799999952316284,
+          "updateMs": 18.899999976158142,
+          "hoverMs": 28.600000023841858,
+          "keyboardMs": 27.700000047683716,
+          "resizeMs": 30.400000035762787,
+          "memoryBytes": 418183460,
+          "meta": {
+            "kind": "bar",
+            "rawPoints": 10000,
+            "drawnPoints": 25,
+            "visiblePoints": 25,
+            "visibleMarks": 25,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yDomain": [-11.822486, 17.986169],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "shared-bar-stride",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": false,
+          "updateSeed": 1002
+        }
+      ]
+    },
+    {
+      "library": "recharts",
+      "kind": "bar",
+      "points": 10000,
+      "meta": {
+        "kind": "bar",
+        "rawPoints": 10000,
+        "drawnPoints": 25,
+        "seriesCount": 1,
+        "seriesLabels": ["A"],
+        "yKeys": ["a"],
+        "yDomain": [-11.822486, 17.986169],
+        "visibleMarks": 25,
+        "plotWidth": 960,
+        "plotHeight": 320,
+        "tooltip": true,
+        "animation": "off",
+        "visiblePoints": 25
+      },
+      "samples": [
+        {
+          "navigationMs": 15.699999988079071,
+          "mountMs": 37.700000047683716,
+          "updateMs": 20.600000023841858,
+          "hoverMs": 30.100000023841858,
+          "keyboardMs": null,
+          "resizeMs": 27,
+          "memoryBytes": 64676176,
+          "meta": {
+            "kind": "bar",
+            "rawPoints": 10000,
+            "drawnPoints": 25,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yKeys": ["a"],
+            "yDomain": [-11.822486, 17.986169],
+            "visibleMarks": 25,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 25
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": true,
+          "updateSeed": 1000
+        },
+        {
+          "navigationMs": 59.799999952316284,
+          "mountMs": 43.10000002384186,
+          "updateMs": 10.799999952316284,
+          "hoverMs": 25.5,
+          "keyboardMs": null,
+          "resizeMs": 28.900000035762787,
+          "memoryBytes": 42544156,
+          "meta": {
+            "kind": "bar",
+            "rawPoints": 10000,
+            "drawnPoints": 25,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yKeys": ["a"],
+            "yDomain": [-11.822486, 17.986169],
+            "visibleMarks": 25,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 25
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": false,
+          "updateSeed": 1001
+        },
+        {
+          "navigationMs": 27.899999976158142,
+          "mountMs": 112.80000001192093,
+          "updateMs": 25.30000001192093,
+          "hoverMs": 77.10000002384186,
+          "keyboardMs": null,
+          "resizeMs": 45.40000003576279,
+          "memoryBytes": 540412216,
+          "meta": {
+            "kind": "bar",
+            "rawPoints": 10000,
+            "drawnPoints": 25,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yKeys": ["a"],
+            "yDomain": [-11.822486, 17.986169],
+            "visibleMarks": 25,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 25
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": false,
+          "updateSeed": 1002
+        }
+      ]
+    },
+    {
+      "library": "kamod",
+      "kind": "scatter",
+      "points": 100,
+      "meta": {
+        "kind": "scatter",
+        "rawPoints": 100,
+        "drawnPoints": 100,
+        "visiblePoints": 100,
+        "visibleMarks": 100,
+        "seriesCount": 1,
+        "seriesLabels": ["A"],
+        "yDomain": [-15.077361, 61.049253],
+        "plotWidth": 960,
+        "plotHeight": 320,
+        "tooltip": true,
+        "downsampling": "none",
+        "animation": "off"
+      },
+      "samples": [
+        {
+          "navigationMs": 17.30000001192093,
+          "mountMs": 9,
+          "updateMs": 30.100000023841858,
+          "hoverMs": 28.5,
+          "keyboardMs": 28.099999964237213,
+          "resizeMs": 28.899999976158142,
+          "memoryBytes": 48540768,
+          "meta": {
+            "kind": "scatter",
+            "rawPoints": 100,
+            "drawnPoints": 100,
+            "visiblePoints": 100,
+            "visibleMarks": 100,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yDomain": [-15.077361, 61.049253],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "none",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": true,
+          "updateSeed": 1000
+        },
+        {
+          "navigationMs": 20.900000035762787,
+          "mountMs": 22.30000001192093,
+          "updateMs": 32.5,
+          "hoverMs": 25.69999998807907,
+          "keyboardMs": 25.80000001192093,
+          "resizeMs": 27.200000047683716,
+          "memoryBytes": 350260136,
+          "meta": {
+            "kind": "scatter",
+            "rawPoints": 100,
+            "drawnPoints": 100,
+            "visiblePoints": 100,
+            "visibleMarks": 100,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yDomain": [-15.077361, 61.049253],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "none",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": false,
+          "updateSeed": 1001
+        },
+        {
+          "navigationMs": 15.5,
+          "mountMs": 20.69999998807907,
+          "updateMs": 28.5,
+          "hoverMs": 28.600000023841858,
+          "keyboardMs": 30.30000001192093,
+          "resizeMs": 30.69999998807907,
+          "memoryBytes": 423901840,
+          "meta": {
+            "kind": "scatter",
+            "rawPoints": 100,
+            "drawnPoints": 100,
+            "visiblePoints": 100,
+            "visibleMarks": 100,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yDomain": [-15.077361, 61.049253],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "none",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": false,
+          "updateSeed": 1002
+        }
+      ]
+    },
+    {
+      "library": "recharts",
+      "kind": "scatter",
+      "points": 100,
+      "meta": {
+        "kind": "scatter",
+        "rawPoints": 100,
+        "drawnPoints": 100,
+        "seriesCount": 1,
+        "seriesLabels": ["A"],
+        "yKeys": ["a"],
+        "yDomain": [-15.077361, 61.049253],
+        "visibleMarks": 100,
+        "plotWidth": 960,
+        "plotHeight": 320,
+        "tooltip": true,
+        "animation": "off",
+        "visiblePoints": 100
+      },
+      "samples": [
+        {
+          "navigationMs": 14.699999988079071,
+          "mountMs": 81.19999998807907,
+          "updateMs": 30.100000023841858,
+          "hoverMs": 21.099999964237213,
+          "keyboardMs": null,
+          "resizeMs": 56.19999998807907,
+          "memoryBytes": 72440604,
+          "meta": {
+            "kind": "scatter",
+            "rawPoints": 100,
+            "drawnPoints": 100,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yKeys": ["a"],
+            "yDomain": [-15.077361, 61.049253],
+            "visibleMarks": 100,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 100
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": true,
+          "updateSeed": 1000
+        },
+        {
+          "navigationMs": 15.899999976158142,
+          "mountMs": 74.70000004768372,
+          "updateMs": 25.599999964237213,
+          "hoverMs": 20.80000001192093,
+          "keyboardMs": null,
+          "resizeMs": 38.19999998807907,
+          "memoryBytes": 47933944,
+          "meta": {
+            "kind": "scatter",
+            "rawPoints": 100,
+            "drawnPoints": 100,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yKeys": ["a"],
+            "yDomain": [-15.077361, 61.049253],
+            "visibleMarks": 100,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 100
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": false,
+          "updateSeed": 1001
+        },
+        {
+          "navigationMs": 58,
+          "mountMs": 82.90000003576279,
+          "updateMs": 40.299999952316284,
+          "hoverMs": 19.099999964237213,
+          "keyboardMs": null,
+          "resizeMs": 52.40000003576279,
+          "memoryBytes": 311939384,
+          "meta": {
+            "kind": "scatter",
+            "rawPoints": 100,
+            "drawnPoints": 100,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yKeys": ["a"],
+            "yDomain": [-15.077361, 61.049253],
+            "visibleMarks": 100,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 100
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": false,
+          "updateSeed": 1002
+        }
+      ]
+    },
+    {
+      "library": "kamod",
+      "kind": "scatter",
+      "points": 2000,
+      "meta": {
+        "kind": "scatter",
+        "rawPoints": 2000,
+        "drawnPoints": 2000,
+        "visiblePoints": 2000,
+        "visibleMarks": 2000,
+        "seriesCount": 1,
+        "seriesLabels": ["A"],
+        "yDomain": [-14.222286, 34.891656],
+        "plotWidth": 960,
+        "plotHeight": 320,
+        "tooltip": true,
+        "downsampling": "none",
+        "animation": "off"
+      },
+      "samples": [
+        {
+          "navigationMs": 40.19999998807907,
+          "mountMs": 3.199999988079071,
+          "updateMs": 111.30000001192093,
+          "hoverMs": 15.5,
+          "keyboardMs": 25.100000023841858,
+          "resizeMs": 29.400000035762787,
+          "memoryBytes": 63111800,
+          "meta": {
+            "kind": "scatter",
+            "rawPoints": 2000,
+            "drawnPoints": 2000,
+            "visiblePoints": 2000,
+            "visibleMarks": 2000,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yDomain": [-14.222286, 34.891656],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "none",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": true,
+          "updateSeed": 1000
+        },
+        {
+          "navigationMs": 47.39999997615814,
+          "mountMs": 16.5,
+          "updateMs": 59.80000001192093,
+          "hoverMs": 22.69999998807907,
+          "keyboardMs": 24.599999964237213,
+          "resizeMs": 40,
+          "memoryBytes": 343116892,
+          "meta": {
+            "kind": "scatter",
+            "rawPoints": 2000,
+            "drawnPoints": 2000,
+            "visiblePoints": 2000,
+            "visibleMarks": 2000,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yDomain": [-14.222286, 34.891656],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "none",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": false,
+          "updateSeed": 1001
+        },
+        {
+          "navigationMs": 39,
+          "mountMs": 17.100000023841858,
+          "updateMs": 81.59999996423721,
+          "hoverMs": 28.600000023841858,
+          "keyboardMs": 26,
+          "resizeMs": 33.09999996423721,
+          "memoryBytes": 416699012,
+          "meta": {
+            "kind": "scatter",
+            "rawPoints": 2000,
+            "drawnPoints": 2000,
+            "visiblePoints": 2000,
+            "visibleMarks": 2000,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yDomain": [-14.222286, 34.891656],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "none",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": false,
+          "updateSeed": 1002
+        }
+      ]
+    },
+    {
+      "library": "recharts",
+      "kind": "scatter",
+      "points": 2000,
+      "meta": {
+        "kind": "scatter",
+        "rawPoints": 2000,
+        "drawnPoints": 2000,
+        "seriesCount": 1,
+        "seriesLabels": ["A"],
+        "yKeys": ["a"],
+        "yDomain": [-14.222286, 34.891656],
+        "visibleMarks": 2000,
+        "plotWidth": 960,
+        "plotHeight": 320,
+        "tooltip": true,
+        "animation": "off",
+        "visiblePoints": 2000
+      },
+      "samples": [
+        {
+          "navigationMs": 45.5,
+          "mountMs": 620.6999999880791,
+          "updateMs": 421.80000001192093,
+          "hoverMs": 34.69999998807907,
+          "keyboardMs": null,
+          "resizeMs": 381.60000002384186,
+          "memoryBytes": 106663052,
+          "meta": {
+            "kind": "scatter",
+            "rawPoints": 2000,
+            "drawnPoints": 2000,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yKeys": ["a"],
+            "yDomain": [-14.222286, 34.891656],
+            "visibleMarks": 2000,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 2000
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": true,
+          "updateSeed": 1000
+        },
+        {
+          "navigationMs": 49.80000001192093,
+          "mountMs": 738.3999999761581,
+          "updateMs": 409.5999999642372,
+          "hoverMs": 40.19999998807907,
+          "keyboardMs": null,
+          "resizeMs": 380.30000001192093,
+          "memoryBytes": 119583452,
+          "meta": {
+            "kind": "scatter",
+            "rawPoints": 2000,
+            "drawnPoints": 2000,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yKeys": ["a"],
+            "yDomain": [-14.222286, 34.891656],
+            "visibleMarks": 2000,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 2000
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": false,
+          "updateSeed": 1001
+        },
+        {
+          "navigationMs": 40.59999996423721,
+          "mountMs": 1580.5,
+          "updateMs": 756.3000000119209,
+          "hoverMs": 92.10000002384186,
+          "keyboardMs": null,
+          "resizeMs": 995.1000000238419,
+          "memoryBytes": 374643292,
+          "meta": {
+            "kind": "scatter",
+            "rawPoints": 2000,
+            "drawnPoints": 2000,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yKeys": ["a"],
+            "yDomain": [-14.222286, 34.891656],
+            "visibleMarks": 2000,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 2000
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": false,
+          "updateSeed": 1002
+        }
+      ]
+    },
+    {
+      "library": "kamod",
+      "kind": "scatter",
+      "points": 10000,
+      "meta": {
+        "kind": "scatter",
+        "rawPoints": 10000,
+        "drawnPoints": 10000,
+        "visiblePoints": 10000,
+        "visibleMarks": 10000,
+        "seriesCount": 1,
+        "seriesLabels": ["A"],
+        "yDomain": [-15.228968, 56.031966],
+        "plotWidth": 960,
+        "plotHeight": 320,
+        "tooltip": true,
+        "downsampling": "none",
+        "animation": "off"
+      },
+      "samples": [
+        {
+          "navigationMs": 158.69999998807907,
+          "mountMs": 19.400000035762787,
+          "updateMs": 1008.8000000119209,
+          "hoverMs": 41.5,
+          "keyboardMs": 40.80000001192093,
+          "resizeMs": 121.19999998807907,
+          "memoryBytes": 31234704,
+          "meta": {
+            "kind": "scatter",
+            "rawPoints": 10000,
+            "drawnPoints": 10000,
+            "visiblePoints": 10000,
+            "visibleMarks": 10000,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yDomain": [-15.228968, 56.031966],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "none",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": true,
+          "updateSeed": 1000
+        },
+        {
+          "navigationMs": 147.39999997615814,
+          "mountMs": 29,
+          "updateMs": 997,
+          "hoverMs": 50.59999996423721,
+          "keyboardMs": 35.89999997615814,
+          "resizeMs": 129.30000001192093,
+          "memoryBytes": 348988720,
+          "meta": {
+            "kind": "scatter",
+            "rawPoints": 10000,
+            "drawnPoints": 10000,
+            "visiblePoints": 10000,
+            "visibleMarks": 10000,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yDomain": [-15.228968, 56.031966],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "none",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": false,
+          "updateSeed": 1001
+        },
+        {
+          "navigationMs": 255.19999998807907,
+          "mountMs": 20.5,
+          "updateMs": 1155.8999999761581,
+          "hoverMs": 54.5,
+          "keyboardMs": 35.799999952316284,
+          "resizeMs": 158.60000002384186,
+          "memoryBytes": 444800972,
+          "meta": {
+            "kind": "scatter",
+            "rawPoints": 10000,
+            "drawnPoints": 10000,
+            "visiblePoints": 10000,
+            "visibleMarks": 10000,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yDomain": [-15.228968, 56.031966],
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "downsampling": "none",
+            "animation": "off"
+          },
+          "errors": [],
+          "warmup": false,
+          "updateSeed": 1002
+        }
+      ]
+    },
+    {
+      "library": "recharts",
+      "kind": "scatter",
+      "points": 10000,
+      "meta": {
+        "kind": "scatter",
+        "rawPoints": 10000,
+        "drawnPoints": 10000,
+        "seriesCount": 1,
+        "seriesLabels": ["A"],
+        "yKeys": ["a"],
+        "yDomain": [-15.228968, 56.031966],
+        "visibleMarks": 10000,
+        "plotWidth": 960,
+        "plotHeight": 320,
+        "tooltip": true,
+        "animation": "off",
+        "visiblePoints": 10000
+      },
+      "samples": [
+        {
+          "navigationMs": 40.90000003576279,
+          "mountMs": 2746.699999988079,
+          "updateMs": 1900.1000000238419,
+          "hoverMs": 164.80000001192093,
+          "keyboardMs": null,
+          "resizeMs": 970.7999999523163,
+          "memoryBytes": 325023192,
+          "meta": {
+            "kind": "scatter",
+            "rawPoints": 10000,
+            "drawnPoints": 10000,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yKeys": ["a"],
+            "yDomain": [-15.228968, 56.031966],
+            "visibleMarks": 10000,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 10000
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": true,
+          "updateSeed": 1000
+        },
+        {
+          "navigationMs": 47.30000001192093,
+          "mountMs": 2736.099999964237,
+          "updateMs": 2146,
+          "hoverMs": 113.39999997615814,
+          "keyboardMs": null,
+          "resizeMs": 2093.100000023842,
+          "memoryBytes": 298483620,
+          "meta": {
+            "kind": "scatter",
+            "rawPoints": 10000,
+            "drawnPoints": 10000,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yKeys": ["a"],
+            "yDomain": [-15.228968, 56.031966],
+            "visibleMarks": 10000,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 10000
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": false,
+          "updateSeed": 1001
+        },
+        {
+          "navigationMs": 109.30000001192093,
+          "mountMs": 5768.399999976158,
+          "updateMs": 3523,
+          "hoverMs": 271.80000001192093,
+          "keyboardMs": null,
+          "resizeMs": 2023.5999999642372,
+          "memoryBytes": 353653280,
+          "meta": {
+            "kind": "scatter",
+            "rawPoints": 10000,
+            "drawnPoints": 10000,
+            "seriesCount": 1,
+            "seriesLabels": ["A"],
+            "yKeys": ["a"],
+            "yDomain": [-15.228968, 56.031966],
+            "visibleMarks": 10000,
+            "plotWidth": 960,
+            "plotHeight": 320,
+            "tooltip": true,
+            "animation": "off",
+            "visiblePoints": 10000
+          },
+          "errors": [
+            {
+              "phase": "keyboard",
+              "message": "DOM unchanged"
+            }
+          ],
+          "warmup": false,
+          "updateSeed": 1002
+        }
+      ]
+    }
+  ],
+  "evaluation": {
+    "rows": [
+      {
+        "kind": "line",
+        "points": 100,
+        "status": "equivalent",
+        "rawPoints": 100,
+        "drawnPoints": 100,
+        "visibleMarks": 2,
+        "phases": {
+          "navigation": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 52.19999998807907,
+              "p95": 52.19999998807907
+            },
+            "recharts": {
+              "count": 2,
+              "median": 112.09999996423721,
+              "p95": 112.09999996423721
+            }
+          },
+          "mount": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 27.600000023841858,
+              "p95": 27.600000023841858
+            },
+            "recharts": {
+              "count": 2,
+              "median": 58.09999996423721,
+              "p95": 58.09999996423721
+            }
+          },
+          "update": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 32.19999998807907,
+              "p95": 32.19999998807907
+            },
+            "recharts": {
+              "count": 2,
+              "median": 18.80000001192093,
+              "p95": 18.80000001192093
+            }
+          },
+          "hover": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 29.899999976158142,
+              "p95": 29.899999976158142
+            },
+            "recharts": {
+              "count": 2,
+              "median": 28.900000035762787,
+              "p95": 28.900000035762787
+            }
+          },
+          "keyboard": {
+            "status": "not-comparable",
+            "reason": "Recharts does not move the selection from ArrowRight",
+            "kamod": {
+              "count": 2,
+              "median": 30.30000001192093,
+              "p95": 30.30000001192093
+            },
+            "recharts": {
+              "count": 0,
+              "median": null,
+              "p95": null
+            }
+          },
+          "resize": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 28.899999976158142,
+              "p95": 28.899999976158142
+            },
+            "recharts": {
+              "count": 2,
+              "median": 30.100000023841858,
+              "p95": 30.100000023841858
+            }
+          }
+        },
+        "memory": {
+          "kamod": {
+            "count": 2,
+            "median": 389852404,
+            "p95": 389852404
+          },
+          "recharts": {
+            "count": 2,
+            "median": 467865160,
+            "p95": 467865160
+          },
+          "status": "informative"
+        }
+      },
+      {
+        "kind": "line",
+        "points": 2000,
+        "status": "equivalent",
+        "rawPoints": 2000,
+        "drawnPoints": 2000,
+        "visibleMarks": 2,
+        "phases": {
+          "navigation": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 33.10000002384186,
+              "p95": 33.10000002384186
+            },
+            "recharts": {
+              "count": 2,
+              "median": 15.199999988079071,
+              "p95": 15.199999988079071
+            }
+          },
+          "mount": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 17.100000023841858,
+              "p95": 17.100000023841858
+            },
+            "recharts": {
+              "count": 2,
+              "median": 63.89999997615814,
+              "p95": 63.89999997615814
+            }
+          },
+          "update": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 29.30000001192093,
+              "p95": 29.30000001192093
+            },
+            "recharts": {
+              "count": 2,
+              "median": 22.5,
+              "p95": 22.5
+            }
+          },
+          "hover": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 29.69999998807907,
+              "p95": 29.69999998807907
+            },
+            "recharts": {
+              "count": 2,
+              "median": 33.19999998807907,
+              "p95": 33.19999998807907
+            }
+          },
+          "keyboard": {
+            "status": "not-comparable",
+            "reason": "Recharts does not move the selection from ArrowRight",
+            "kamod": {
+              "count": 2,
+              "median": 30.600000023841858,
+              "p95": 30.600000023841858
+            },
+            "recharts": {
+              "count": 0,
+              "median": null,
+              "p95": null
+            }
+          },
+          "resize": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 27.30000001192093,
+              "p95": 27.30000001192093
+            },
+            "recharts": {
+              "count": 2,
+              "median": 33.19999998807907,
+              "p95": 33.19999998807907
+            }
+          }
+        },
+        "memory": {
+          "kamod": {
+            "count": 2,
+            "median": 382568744,
+            "p95": 382568744
+          },
+          "recharts": {
+            "count": 2,
+            "median": 474678580,
+            "p95": 474678580
+          },
+          "status": "informative"
+        }
+      },
+      {
+        "kind": "line",
+        "points": 10000,
+        "status": "equivalent",
+        "rawPoints": 10000,
+        "drawnPoints": 10000,
+        "visibleMarks": 2,
+        "phases": {
+          "navigation": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 55.5,
+              "p95": 55.5
+            },
+            "recharts": {
+              "count": 2,
+              "median": 26.099999964237213,
+              "p95": 26.099999964237213
+            }
+          },
+          "mount": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 16.099999964237213,
+              "p95": 16.099999964237213
+            },
+            "recharts": {
+              "count": 2,
+              "median": 144.69999998807907,
+              "p95": 144.69999998807907
+            }
+          },
+          "update": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 29.399999976158142,
+              "p95": 29.399999976158142
+            },
+            "recharts": {
+              "count": 2,
+              "median": 57.299999952316284,
+              "p95": 57.299999952316284
+            }
+          },
+          "hover": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 26.19999998807907,
+              "p95": 26.19999998807907
+            },
+            "recharts": {
+              "count": 2,
+              "median": 22.100000023841858,
+              "p95": 22.100000023841858
+            }
+          },
+          "keyboard": {
+            "status": "not-comparable",
+            "reason": "Recharts does not move the selection from ArrowRight",
+            "kamod": {
+              "count": 2,
+              "median": 29.69999998807907,
+              "p95": 29.69999998807907
+            },
+            "recharts": {
+              "count": 0,
+              "median": null,
+              "p95": null
+            }
+          },
+          "resize": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 43.30000001192093,
+              "p95": 43.30000001192093
+            },
+            "recharts": {
+              "count": 2,
+              "median": 56,
+              "p95": 56
+            }
+          }
+        },
+        "memory": {
+          "kamod": {
+            "count": 2,
+            "median": 405162660,
+            "p95": 405162660
+          },
+          "recharts": {
+            "count": 2,
+            "median": 493542212,
+            "p95": 493542212
+          },
+          "status": "informative"
+        }
+      },
+      {
+        "kind": "bar",
+        "points": 100,
+        "status": "equivalent",
+        "rawPoints": 100,
+        "drawnPoints": 25,
+        "visibleMarks": 25,
+        "phases": {
+          "navigation": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 14.399999976158142,
+              "p95": 14.399999976158142
+            },
+            "recharts": {
+              "count": 2,
+              "median": 25.899999976158142,
+              "p95": 25.899999976158142
+            }
+          },
+          "mount": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 19.200000047683716,
+              "p95": 19.200000047683716
+            },
+            "recharts": {
+              "count": 2,
+              "median": 45.69999998807907,
+              "p95": 45.69999998807907
+            }
+          },
+          "update": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 29,
+              "p95": 29
+            },
+            "recharts": {
+              "count": 2,
+              "median": 22.299999952316284,
+              "p95": 22.299999952316284
+            }
+          },
+          "hover": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 28.19999998807907,
+              "p95": 28.19999998807907
+            },
+            "recharts": {
+              "count": 2,
+              "median": 28.899999976158142,
+              "p95": 28.899999976158142
+            }
+          },
+          "keyboard": {
+            "status": "not-comparable",
+            "reason": "Recharts does not move the selection from ArrowRight",
+            "kamod": {
+              "count": 2,
+              "median": 29.5,
+              "p95": 29.5
+            },
+            "recharts": {
+              "count": 0,
+              "median": null,
+              "p95": null
+            }
+          },
+          "resize": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 28.30000001192093,
+              "p95": 28.30000001192093
+            },
+            "recharts": {
+              "count": 2,
+              "median": 35.19999998807907,
+              "p95": 35.19999998807907
+            }
+          }
+        },
+        "memory": {
+          "kamod": {
+            "count": 2,
+            "median": 404727316,
+            "p95": 404727316
+          },
+          "recharts": {
+            "count": 2,
+            "median": 519425320,
+            "p95": 519425320
+          },
+          "status": "informative"
+        }
+      },
+      {
+        "kind": "bar",
+        "points": 2000,
+        "status": "equivalent",
+        "rawPoints": 2000,
+        "drawnPoints": 25,
+        "visibleMarks": 25,
+        "phases": {
+          "navigation": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 28.399999976158142,
+              "p95": 28.399999976158142
+            },
+            "recharts": {
+              "count": 2,
+              "median": 34.30000001192093,
+              "p95": 34.30000001192093
+            }
+          },
+          "mount": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 26.399999976158142,
+              "p95": 26.399999976158142
+            },
+            "recharts": {
+              "count": 2,
+              "median": 136.0999999642372,
+              "p95": 136.0999999642372
+            }
+          },
+          "update": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 18.5,
+              "p95": 18.5
+            },
+            "recharts": {
+              "count": 2,
+              "median": 27.69999998807907,
+              "p95": 27.69999998807907
+            }
+          },
+          "hover": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 29,
+              "p95": 29
+            },
+            "recharts": {
+              "count": 2,
+              "median": 29.100000023841858,
+              "p95": 29.100000023841858
+            }
+          },
+          "keyboard": {
+            "status": "not-comparable",
+            "reason": "Recharts does not move the selection from ArrowRight",
+            "kamod": {
+              "count": 2,
+              "median": 29,
+              "p95": 29
+            },
+            "recharts": {
+              "count": 0,
+              "median": null,
+              "p95": null
+            }
+          },
+          "resize": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 28.100000023841858,
+              "p95": 28.100000023841858
+            },
+            "recharts": {
+              "count": 2,
+              "median": 44.09999996423721,
+              "p95": 44.09999996423721
+            }
+          }
+        },
+        "memory": {
+          "kamod": {
+            "count": 2,
+            "median": 409667980,
+            "p95": 409667980
+          },
+          "recharts": {
+            "count": 2,
+            "median": 519954832,
+            "p95": 519954832
+          },
+          "status": "informative"
+        }
+      },
+      {
+        "kind": "bar",
+        "points": 10000,
+        "status": "equivalent",
+        "rawPoints": 10000,
+        "drawnPoints": 25,
+        "visibleMarks": 25,
+        "phases": {
+          "navigation": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 29.200000047683716,
+              "p95": 29.200000047683716
+            },
+            "recharts": {
+              "count": 2,
+              "median": 59.799999952316284,
+              "p95": 59.799999952316284
+            }
+          },
+          "mount": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 19.30000001192093,
+              "p95": 19.30000001192093
+            },
+            "recharts": {
+              "count": 2,
+              "median": 112.80000001192093,
+              "p95": 112.80000001192093
+            }
+          },
+          "update": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 29,
+              "p95": 29
+            },
+            "recharts": {
+              "count": 2,
+              "median": 25.30000001192093,
+              "p95": 25.30000001192093
+            }
+          },
+          "hover": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 29.100000023841858,
+              "p95": 29.100000023841858
+            },
+            "recharts": {
+              "count": 2,
+              "median": 77.10000002384186,
+              "p95": 77.10000002384186
+            }
+          },
+          "keyboard": {
+            "status": "not-comparable",
+            "reason": "Recharts does not move the selection from ArrowRight",
+            "kamod": {
+              "count": 2,
+              "median": 29.600000023841858,
+              "p95": 29.600000023841858
+            },
+            "recharts": {
+              "count": 0,
+              "median": null,
+              "p95": null
+            }
+          },
+          "resize": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 30.400000035762787,
+              "p95": 30.400000035762787
+            },
+            "recharts": {
+              "count": 2,
+              "median": 45.40000003576279,
+              "p95": 45.40000003576279
+            }
+          }
+        },
+        "memory": {
+          "kamod": {
+            "count": 2,
+            "median": 418183460,
+            "p95": 418183460
+          },
+          "recharts": {
+            "count": 2,
+            "median": 540412216,
+            "p95": 540412216
+          },
+          "status": "informative"
+        }
+      },
+      {
+        "kind": "scatter",
+        "points": 100,
+        "status": "equivalent",
+        "rawPoints": 100,
+        "drawnPoints": 100,
+        "visibleMarks": 100,
+        "phases": {
+          "navigation": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 20.900000035762787,
+              "p95": 20.900000035762787
+            },
+            "recharts": {
+              "count": 2,
+              "median": 58,
+              "p95": 58
+            }
+          },
+          "mount": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 22.30000001192093,
+              "p95": 22.30000001192093
+            },
+            "recharts": {
+              "count": 2,
+              "median": 82.90000003576279,
+              "p95": 82.90000003576279
+            }
+          },
+          "update": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 32.5,
+              "p95": 32.5
+            },
+            "recharts": {
+              "count": 2,
+              "median": 40.299999952316284,
+              "p95": 40.299999952316284
+            }
+          },
+          "hover": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 28.600000023841858,
+              "p95": 28.600000023841858
+            },
+            "recharts": {
+              "count": 2,
+              "median": 20.80000001192093,
+              "p95": 20.80000001192093
+            }
+          },
+          "keyboard": {
+            "status": "not-comparable",
+            "reason": "Recharts does not move the selection from ArrowRight",
+            "kamod": {
+              "count": 2,
+              "median": 30.30000001192093,
+              "p95": 30.30000001192093
+            },
+            "recharts": {
+              "count": 0,
+              "median": null,
+              "p95": null
+            }
+          },
+          "resize": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 30.69999998807907,
+              "p95": 30.69999998807907
+            },
+            "recharts": {
+              "count": 2,
+              "median": 52.40000003576279,
+              "p95": 52.40000003576279
+            }
+          }
+        },
+        "memory": {
+          "kamod": {
+            "count": 2,
+            "median": 423901840,
+            "p95": 423901840
+          },
+          "recharts": {
+            "count": 2,
+            "median": 311939384,
+            "p95": 311939384
+          },
+          "status": "informative"
+        }
+      },
+      {
+        "kind": "scatter",
+        "points": 2000,
+        "status": "equivalent",
+        "rawPoints": 2000,
+        "drawnPoints": 2000,
+        "visibleMarks": 2000,
+        "phases": {
+          "navigation": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 47.39999997615814,
+              "p95": 47.39999997615814
+            },
+            "recharts": {
+              "count": 2,
+              "median": 49.80000001192093,
+              "p95": 49.80000001192093
+            }
+          },
+          "mount": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 17.100000023841858,
+              "p95": 17.100000023841858
+            },
+            "recharts": {
+              "count": 2,
+              "median": 1580.5,
+              "p95": 1580.5
+            }
+          },
+          "update": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 81.59999996423721,
+              "p95": 81.59999996423721
+            },
+            "recharts": {
+              "count": 2,
+              "median": 756.3000000119209,
+              "p95": 756.3000000119209
+            }
+          },
+          "hover": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 28.600000023841858,
+              "p95": 28.600000023841858
+            },
+            "recharts": {
+              "count": 2,
+              "median": 92.10000002384186,
+              "p95": 92.10000002384186
+            }
+          },
+          "keyboard": {
+            "status": "not-comparable",
+            "reason": "Recharts does not move the selection from ArrowRight",
+            "kamod": {
+              "count": 2,
+              "median": 26,
+              "p95": 26
+            },
+            "recharts": {
+              "count": 0,
+              "median": null,
+              "p95": null
+            }
+          },
+          "resize": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 40,
+              "p95": 40
+            },
+            "recharts": {
+              "count": 2,
+              "median": 995.1000000238419,
+              "p95": 995.1000000238419
+            }
+          }
+        },
+        "memory": {
+          "kamod": {
+            "count": 2,
+            "median": 416699012,
+            "p95": 416699012
+          },
+          "recharts": {
+            "count": 2,
+            "median": 374643292,
+            "p95": 374643292
+          },
+          "status": "informative"
+        }
+      },
+      {
+        "kind": "scatter",
+        "points": 10000,
+        "status": "equivalent",
+        "rawPoints": 10000,
+        "drawnPoints": 10000,
+        "visibleMarks": 10000,
+        "phases": {
+          "navigation": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 255.19999998807907,
+              "p95": 255.19999998807907
+            },
+            "recharts": {
+              "count": 2,
+              "median": 109.30000001192093,
+              "p95": 109.30000001192093
+            }
+          },
+          "mount": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 29,
+              "p95": 29
+            },
+            "recharts": {
+              "count": 2,
+              "median": 5768.399999976158,
+              "p95": 5768.399999976158
+            }
+          },
+          "update": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 1155.8999999761581,
+              "p95": 1155.8999999761581
+            },
+            "recharts": {
+              "count": 2,
+              "median": 3523,
+              "p95": 3523
+            }
+          },
+          "hover": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 54.5,
+              "p95": 54.5
+            },
+            "recharts": {
+              "count": 2,
+              "median": 271.80000001192093,
+              "p95": 271.80000001192093
+            }
+          },
+          "keyboard": {
+            "status": "not-comparable",
+            "reason": "Recharts does not move the selection from ArrowRight",
+            "kamod": {
+              "count": 2,
+              "median": 35.89999997615814,
+              "p95": 35.89999997615814
+            },
+            "recharts": {
+              "count": 0,
+              "median": null,
+              "p95": null
+            }
+          },
+          "resize": {
+            "status": "compared",
+            "kamod": {
+              "count": 2,
+              "median": 158.60000002384186,
+              "p95": 158.60000002384186
+            },
+            "recharts": {
+              "count": 2,
+              "median": 2093.100000023842,
+              "p95": 2093.100000023842
+            }
+          }
+        },
+        "memory": {
+          "kamod": {
+            "count": 2,
+            "median": 444800972,
+            "p95": 444800972
+          },
+          "recharts": {
+            "count": 2,
+            "median": 353653280,
+            "p95": 353653280
+          },
+          "status": "informative"
+        }
+      }
+    ],
+    "failures": []
+  }
+}

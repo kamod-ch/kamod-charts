@@ -1,3 +1,4 @@
-export { bisectDate, downsampleByStride, downsampleMinMax, downsampleMinMaxSegmented, getLargeDatasetWarning, shouldReduceMarkers } from '../chunk-D72UBQ3Y.js';
+export { bisectDate, downsampleByStride, getLargeDatasetWarning, shouldReduceMarkers } from '../chunk-E7277L5Q.js';
+export { downsampleMinMax, downsampleMinMaxSegmented } from '../chunk-3AXCVD56.js';
 //# sourceMappingURL=index.js.map
 //# sourceMappingURL=index.js.map

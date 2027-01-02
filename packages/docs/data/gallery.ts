@@ -1,4 +1,23 @@
-export type ChartKind = "line" | "area" | "bar" | "pie" | "donut" | "scatter";
+export type ChartKind =
+  | "line"
+  | "area"
+  | "bar"
+  | "pie"
+  | "donut"
+  | "scatter"
+  | "composed"
+  | "funnel"
+  | "heatmap"
+  | "radar"
+  | "radial-bar"
+  | "gauge"
+  | "treemap"
+  | "waterfall"
+  | "candlestick"
+  | "sankey"
+  | "sunburst"
+  | "box-plot"
+  | "calendar-heatmap";
 
 export type GalleryExample = {
   id: string;
@@ -6,7 +25,7 @@ export type GalleryExample = {
   description: string;
   kind: ChartKind;
   href: string;
-  tags: Array<
+  tags: readonly (
     | "basic"
     | "series"
     | "colors"
@@ -17,10 +36,10 @@ export type GalleryExample = {
     | "sizeKey"
     | "categoryKey"
     | "referenceAreas"
-  >;
+  )[];
 };
 
-export const galleryExamples: GalleryExample[] = [
+export const galleryExamples = [
   {
     id: "line-basic",
     title: "Revenue over time",
@@ -31,7 +50,7 @@ export const galleryExamples: GalleryExample[] = [
   },
   {
     id: "line-multi",
-    title: "Revenue vs customers",
+    title: "Revenue vs costs",
     description: "Multiple series with legend and tooltip.",
     kind: "line",
     href: "/charts/line#multiple-series",
@@ -168,7 +187,7 @@ export const galleryExamples: GalleryExample[] = [
   {
     id: "donut-revenue",
     title: "Revenue split",
-    description: "Full donut with outside labels, legend, and tooltip.",
+    description: "Full donut with legend, center total, and tooltip.",
     kind: "donut",
     href: "/charts/donut#revenue-split",
     tags: ["legend", "tooltip", "responsive"],
@@ -246,6 +265,22 @@ export const galleryExamples: GalleryExample[] = [
     tags: ["basic"],
   },
   {
+    id: "scrollytelling",
+    title: "Charging scrollytelling",
+    description: "Three-step story with a stable chart and no forced scrolling.",
+    kind: "line",
+    href: "/recipes/scrollytelling",
+    tags: ["basic"],
+  },
+  {
+    id: "composed-recruiting",
+    title: "Calls, applications, and target",
+    description: "Bars, area, and a line share one categorical axis and one y domain.",
+    kind: "composed",
+    href: "/charts/composed#recruiting",
+    tags: ["series", "legend", "tooltip"],
+  },
+  {
     id: "monitoring-demo",
     title: "Monitoring dashboard",
     description: "Simulated live CPU, RAM, and network charts with sparkline KPIs.",
@@ -253,4 +288,115 @@ export const galleryExamples: GalleryExample[] = [
     href: "/examples/monitoring",
     tags: ["responsive", "series"],
   },
-];
+  {
+    id: "devjobs-dashboard",
+    title: "Devjobs recruiting",
+    description: "Synthetic weekly calls, applications, and conversion rate.",
+    kind: "composed",
+    href: "/examples/devjobs",
+    tags: ["responsive", "tooltip"],
+  },
+  {
+    id: "funnel-hiring",
+    title: "Hiring funnel",
+    description: "Impressions, clicks, and applications with start and previous shares.",
+    kind: "funnel",
+    href: "/charts/funnel",
+    tags: ["basic"],
+  },
+  {
+    id: "heatmap-latency",
+    title: "Latency heatmap",
+    description: "Synthetic API latency by day and hour.",
+    kind: "heatmap",
+    href: "/charts/heatmap",
+    tags: ["basic"],
+  },
+  {
+    id: "radar-quality",
+    title: "Quality radar",
+    description: "Shared scale for synthetic quality metrics.",
+    kind: "radar",
+    href: "/charts/radar",
+    tags: ["series"],
+  },
+  {
+    id: "radial-storage",
+    title: "Storage use",
+    description: "Disk use for several devices on one radial scale.",
+    kind: "radial-bar",
+    href: "/charts/radial-bar",
+    tags: ["series", "legend"],
+  },
+  {
+    id: "gauge-syncding",
+    title: "Syncding gauge",
+    description: "Single value with a text status and no required motion.",
+    kind: "gauge",
+    href: "/charts/gauge",
+    tags: ["basic"],
+  },
+  {
+    id: "treemap-storage",
+    title: "Folder sizes",
+    description: "Synthetic folder sizes. Logs split into App and Sys.",
+    kind: "treemap",
+    href: "/charts/treemap",
+    tags: ["basic"],
+  },
+  {
+    id: "waterfall-revenue",
+    title: "Revenue bridge",
+    description: "Opening balance, changes, a subtotal, and the closing total.",
+    kind: "waterfall",
+    href: "/charts/waterfall",
+    tags: ["basic"],
+  },
+  {
+    id: "candlestick-session",
+    title: "Synthetic session",
+    description: "OHLC candles with a missing day left empty and no invented prices.",
+    kind: "candlestick",
+    href: "/charts/candlestick",
+    tags: ["basic"],
+  },
+  {
+    id: "sankey-flow",
+    title: "Directed flow",
+    description: "Four nodes whose last node receives the sum of the incoming links.",
+    kind: "sankey",
+    href: "/charts/sankey",
+    tags: ["basic"],
+  },
+  {
+    id: "sunburst-storage",
+    title: "Storage sunburst",
+    description: "The same folder sizes as the treemap, split by angle.",
+    kind: "sunburst",
+    href: "/charts/sunburst",
+    tags: ["basic"],
+  },
+  {
+    id: "box-latency",
+    title: "API latency",
+    description: "Quartiles, whiskers, and one outlier from synthetic timings.",
+    kind: "box-plot",
+    href: "/charts/box-plot",
+    tags: ["basic"],
+  },
+  {
+    id: "calendar-activity",
+    title: "Activity calendar",
+    description: "Synthetic daily counts for 2024, including 29 February.",
+    kind: "calendar-heatmap",
+    href: "/charts/calendar-heatmap",
+    tags: ["basic"],
+  },
+] as const satisfies readonly GalleryExample[];
+
+export type GalleryExampleId = (typeof galleryExamples)[number]["id"];
+
+const galleryIdList: readonly GalleryExampleId[] = galleryExamples.map((example) => example.id);
+if (new Set(galleryIdList).size !== galleryIdList.length) {
+  throw new Error("Gallery example ids must be unique.");
+}

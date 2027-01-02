@@ -1,0 +1,87 @@
+---
+title: Dashboard cross-filtering
+description: Connect chart selections to safe local filters, full source-row lineage and explicit host controls.
+---
+
+import { DashboardCrossFilterDemo } from "../components/examples/DashboardCrossFilterDemo";
+
+Select a city and a product to narrow the daily revenue chart. The range button demonstrates an independent host-controlled filter. Selecting the same mark again removes its filter.
+
+<div class="not-prose my-6 min-w-0 rounded-xl border border-border bg-card p-4">
+  <DashboardCrossFilterDemo />
+</div>
+
+## Declare relationships
+
+Add optional `filters` to a validated [Dashboard Spec](/foundations/dashboard-spec). Each definition names one optional source panel and one or more target panels. Fields are literal own properties of each panel's **raw dataset**; they need not have identical names across datasets.
+
+```ts
+const filters = [
+  {
+    id: "city",
+    label: "City",
+    source: { panel: "cities", field: "city" },
+    targets: [{ panel: "trend", field: "office" }],
+  },
+  {
+    id: "amount",
+    label: "Order amount",
+    targets: [{ panel: "trend", field: "amount" }],
+  },
+] satisfies DashboardFilterDefinition[];
+```
+
+Import `DashboardFilterDefinition` from `@kamod-ch/charts/dashboard`. The named panels must exist. At most 12 definitions and 24 targets per definition are accepted. A source cannot target itself; multiple definitions cannot share a source panel. Host-only definitions omit `source`.
+
+## Control filters from your application
+
+```tsx
+import { useMemo } from "preact/hooks";
+import {
+  DashboardRenderer,
+  createDashboardFilterController,
+  type DashboardSpec,
+  type DashboardDatasets,
+} from "@kamod-ch/charts/dashboard";
+
+function Sales({ spec, datasets }: { spec: DashboardSpec; datasets: DashboardDatasets }) {
+  const controller = useMemo(() => createDashboardFilterController(spec.filters ?? []), [spec]);
+
+  return (
+    <>
+      <button
+        onClick={() =>
+          controller.setFilter("amount", {
+            type: "range",
+            min: 250,
+            max: 500,
+          })
+        }
+      >
+        Orders 250–500
+      </button>
+      <DashboardRenderer
+        spec={spec}
+        datasets={datasets}
+        filterController={controller}
+        onFiltersChange={(snapshot) => console.log(snapshot.filters)}
+      />
+    </>
+  );
+}
+```
+
+The example assumes the spec declares the `amount` filter. Use `setFilter`, `toggleFilter`, `clearFilter`, `clear` or atomic `replaceFilters`. Supply initial state as the second argument to the factory. Snapshots are immutable; equivalent updates do not increment the revision or notify subscribers. `onFiltersChange` reports dashboard user actions only. Subscribe to the controller for all mutations (including host actions). The caller owns external controllers; internal controllers reset with a new spec identity. Immutable dataset replacement retains the filter state.
+
+## Semantics
+
+- `{ type: "eq", value }`: strict scalar comparison (string, finite number, boolean, null); missing fields never match explicit null.
+- `{ type: "in", values }`: OR over up to 64 distinct scalar values; filters combine with AND.
+- `{ type: "range", min, max, scale?: "number" | "time" }`: inclusive range. The default is finite numbers without coercion. Time uses epoch milliseconds for bounds; valid UTC/offset ISO values, Date objects and integer epoch milliseconds for rows.
+- Filters run before the chart transforms, UTC bucketing, aggregation, post-transforms and rolling calculation. Original source indices survive. Clicking an aggregate mark selects the distinct source values, not the aggregate's numeric total; rolling points use endpoint lineage. Selections with missing, unsupported or more than 64 distinct values are rejected as a unit.
+- Bar, pie and donut chart marks support clicking and keyboard navigation followed by Enter/Space. For line, area and scatter, inspect a point with the pointer or arrow keys, then explicitly activate **Apply inspected point**. Hover, synchronized inspection and zoom do not activate filters.
+- `prepareDashboardData(spec, datasets, limits, activeFilters)` provides the same pure filtering pipeline for non-UI consumers. Existing row and work budgets still count raw input. Identical filtered pipelines may share prepared data within one call.
+
+## OpenUI and trust boundary
+
+`OpenUIChartHost` accepts the same declarative mappings and optional host-owned controller and callback. Its dataset allowlist still applies to every panel. Active criteria are not embedded in the spec. No queries, scripts, dynamic field paths or remote datasets are permitted. Filter rules are presentation, **not authorization**: before passing datasets to a model-generated dashboard, the host must project only authorized rows and columns (including fields that may be revealed by a filter selection).

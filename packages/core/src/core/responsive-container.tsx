@@ -42,7 +42,6 @@ export const ResponsiveContainer = ({
   children,
 }: ResponsiveContainerProps) => {
   const elementRef = useRef<HTMLDivElement | null>(null);
-  const frameRef = useRef(0);
   const [measuredWidth, setMeasuredWidth] = useState(() =>
     clampDimension(responsive ? initialWidth : (width ?? initialWidth)),
   );
@@ -62,22 +61,36 @@ export const ResponsiveContainer = ({
       return;
     }
 
+    let active = true;
+    let pending: { frame?: number } | undefined;
+    let latestWidth: number | undefined;
     const observer = new globalThis.ResizeObserver((entries) => {
+      if (!active) return;
       const nextWidth = entries[0]?.contentRect.width;
-      if (typeof nextWidth !== "number") {
+      // Hidden tabs/dialogs are not measurable. Preserve the last real width
+      // (or SSR initialWidth) until the observer reports recovery.
+      if (typeof nextWidth !== "number" || !Number.isFinite(nextWidth) || nextWidth <= 0) {
         return;
       }
-
-      cancelFrame(frameRef.current);
-      frameRef.current = requestFrame(() => {
-        setMeasuredWidth(clampDimension(nextWidth));
+      latestWidth = Math.max(1, Math.round(nextWidth));
+      if (pending) return;
+      const work: { frame?: number } = {};
+      pending = work;
+      work.frame = requestFrame(() => {
+        if (!active || pending !== work) return;
+        pending = undefined;
+        const next = latestWidth;
+        if (next != null) setMeasuredWidth((current) => (current === next ? current : next));
       });
     });
 
     observer.observe(element);
 
     return () => {
-      cancelFrame(frameRef.current);
+      active = false;
+      const frame = pending?.frame;
+      pending = undefined;
+      if (frame != null) cancelFrame(frame);
       observer.disconnect();
     };
   }, [initialWidth, responsive, width]);

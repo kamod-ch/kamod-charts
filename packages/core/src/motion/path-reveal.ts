@@ -27,6 +27,12 @@ export const usePathReveal = <T extends SVGGeometryElement>({
       return;
     }
 
+    const node = ref.current;
+    if (!node || typeof node.animate !== "function") {
+      revealed.current = true;
+      return;
+    }
+
     revealed.current = true;
     animate({ pathLength: [0, 1] }, { duration, ease: cssEasing(easing) as never });
   }, [animate, duration, easing, enabled, path, reducedMotion]);

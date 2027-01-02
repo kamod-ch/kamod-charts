@@ -1,0 +1,26 @@
+---
+title: Funnel chart
+description: Ordered stages with start share and previous-step share.
+---
+
+import { FunnelChart } from "@kamod-ch/charts/funnel";
+
+# Funnel chart
+
+Import `FunnelChart` from `@kamod-ch/charts/funnel`. Input order is preserved. Widths are relative to the largest non-negative value. The last stage is a rectangle of its own width. A later stage may become wider. Each stage shows its label, value, and previous-step share. `null` rates stay empty when the denominator is 0. Negative values are marked invalid and are not used as a width. Set `responsive` to fill the host width.
+
+<FunnelChart
+  data={[
+    { label: "Impressions", value: 1000 },
+    { label: "Clicks", value: 200 },
+    { label: "Applications", value: 50 },
+  ]}
+  labelKey="label"
+  valueKey="value"
+  height={240}
+  initialWidth={640}
+  responsive
+  title="Hiring funnel"
+/>
+
+1000 → 200 → 50 is 20% of the start, then 25% of the previous step, and 5% overall.

@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { XAxis, YAxis } from "../axes";
-import { Chart, resolveChartSize } from "../core";
-import { getPointerPosition } from "../interaction";
+import { Chart, normalizeAccessor, resolveChartSize } from "../core";
+import type { ChartSvgProps } from "../core/chart-svg-props";
 import {
   Grid,
   Legend,
@@ -11,17 +11,34 @@ import {
   ReferenceSegment,
 } from "../primitives";
 import { useChartMotionContext } from "../animation/slots";
+import {
+  inferPositiveDomain,
+  isLogDomain,
+  logIncludeZeroMessage,
+  logNonPositiveDomainMessage,
+} from "../scales";
 import { inferCombinedNumericDomain, ScatterSeries as StaticScatterSeries } from "../series";
 import { CartesianActiveCrosshair, CartesianActiveOverlay } from "./cartesian-active-layers";
 import { resolvePlotAreaFromSize } from "./cartesian-interaction";
+import {
+  isCartesianLegendInteractive,
+  reportUnsupportedCartesianViewport,
+  stampSeriesIdentity,
+  useControlledHiddenSeries,
+} from "./cartesian-controlled";
+import { getSeriesId } from "./series-identity";
+import { resolvePointerPlot } from "./chart-pointer";
 import { createScatterCategoryContext, isScatterDatumActiveHidden } from "./scatter-model";
+import { readScatterPointId } from "./scatter-point-key";
 import {
   buildScatterInteractionCandidates,
   buildScatterInteractionTargets,
   findNearestScatterCandidate,
   isScatterInteractionTargetValid,
   toScatterPointContext,
+  type ScatterInteractionCandidate,
 } from "./scatter-interaction";
+import { useCartesianPointerFrame } from "./use-cartesian-pointer-frame";
 import { createScatterKeyboardHandler } from "./scatter-keyboard";
 import { DEFAULT_SCATTER_SIZE_SCALE, inferScatterSizeDomain } from "./scatter-size";
 import { isTooltipEnabled } from "./tooltip-options";
@@ -29,6 +46,9 @@ import { useCartesianIntlAxisTicks } from "./cartesian-axis-formatters";
 import { cartesianAxisCollisionProps } from "./cartesian-axis-props";
 import { CartesianChartFrame } from "./cartesian-chart-frame";
 import { resolveCartesianEmptyState } from "./cartesian-empty-state";
+import { resolveCartesianViewport } from "./resolve-cartesian-viewport";
+import { isContinuousCartesianXScale } from "./x-viewport";
+import { useCartesianXViewportGestures } from "./use-cartesian-x-viewport-gestures";
 import type { ScatterChartProps } from "./types";
 
 export const ScatterChart = <TDatum,>({
@@ -61,12 +81,26 @@ export const ScatterChart = <TDatum,>({
   referencePoints = [],
   animate,
   yDomain: yDomainProp,
+  yScale: yScaleKind = "linear",
+  logBase,
+  includeZero = false,
+  xDomain: xDomainProp,
+  yAutoscale = "data",
+  xViewportInteraction,
+  onXViewportChange,
+  activeIndex: controlledActiveIndex,
+  onActiveChange,
+  hiddenSeriesIds: controlledHiddenSeriesIds,
+  onHiddenSeriesChange,
+  plotForeground,
+  legend,
   margin,
   class: className,
   style: styleProp,
   emptyContent,
   format,
   svgRef,
+  pointIdKey,
   svgProps,
   defs,
   clipPlotArea,
@@ -79,13 +113,34 @@ export const ScatterChart = <TDatum,>({
   const ScatterSeries = (motion.slots.ScatterSeries ??
     StaticScatterSeries) as typeof StaticScatterSeries;
   const categoryMode = categoryKey != null;
-  const [hiddenSeries, setHiddenSeries] = useState<readonly string[]>([]);
-  const [hiddenCategoryIds, setHiddenCategoryIds] = useState<readonly string[]>([]);
-  const visibleSeries = series.filter(
-    (entry) => !entry.hidden && !hiddenSeries.includes(entry.id ?? String(entry.key)),
+  const { hiddenSeries, toggle: toggleHiddenSeries } = useControlledHiddenSeries(
+    controlledHiddenSeriesIds,
+    onHiddenSeriesChange,
   );
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [hiddenCategoryIds, setHiddenCategoryIds] = useState<readonly string[]>([]);
+  const stampedSeries = useMemo(() => stampSeriesIdentity(series), [series]);
+  const visibleSeries = useMemo(
+    () =>
+      stampedSeries
+        .filter(({ entry }) => !entry.hidden && !hiddenSeries.includes(entry.id))
+        .map(({ entry }) => entry),
+    [hiddenSeries, stampedSeries],
+  );
+  const [internalActiveIndex, setInternalActiveIndex] = useState<number | null>(null);
+  const activeIndex =
+    controlledActiveIndex !== undefined ? controlledActiveIndex : internalActiveIndex;
+  const commitActiveIndex = (index: number | null) => {
+    if (controlledActiveIndex === undefined) {
+      setInternalActiveIndex(index);
+    }
+  };
   const [activeSeriesIndex, setActiveSeriesIndex] = useState(0);
+  const cancelPointerFrame = useRef<() => void>(() => {});
+  const activeIdentityRef = useRef<{
+    seriesId: string;
+    index: number;
+    id: string | number;
+  } | null>(null);
   const categoryContext = useMemo(
     () =>
       categoryMode
@@ -98,15 +153,6 @@ export const ScatterChart = <TDatum,>({
         : null,
     [categoryMode, categories, categoryKey, data, hiddenCategoryIds],
   );
-  const inferredYDomain = useMemo(
-    () =>
-      inferCombinedNumericDomain(
-        data,
-        visibleSeries.map((entry) => entry.key),
-      ),
-    [data, visibleSeries],
-  );
-  const yDomain = yDomainProp ?? inferredYDomain;
   const resolvedSizeDomain = useMemo(
     () => (sizeKey != null ? inferScatterSizeDomain(data, sizeKey, sizeDomain) : undefined),
     [data, sizeDomain, sizeKey],
@@ -128,39 +174,100 @@ export const ScatterChart = <TDatum,>({
     () => resolvePlotAreaFromSize(fallbackWidth, chartHeight),
     [chartHeight, fallbackWidth],
   );
-  const interactionCandidates = useMemo(
-    () =>
-      buildScatterInteractionCandidates({
-        data,
-        series,
-        visibleSeries,
-        xKey,
-        xScale,
-        yDomain,
-        plotWidth: fallbackPlotArea.width,
-        plotHeight: fallbackPlotArea.height,
-        sizeKey,
-        sizeScale,
-        sizeDomain: resolvedSizeDomain,
-        pointRadiusRange,
-        pointRadius,
-        pointSize,
-        categoryKey,
-        categories,
-        hiddenCategoryIds,
-        hiddenSeriesIds: hiddenSeries,
-        categoryContext,
-        sortByRadius,
-      }),
+  reportUnsupportedCartesianViewport("ScatterChart", xScale, {
+    xDomain: xDomainProp,
+    yAutoscale,
+    xViewportInteraction,
+  });
+  const viewportInteractionEnabled =
+    Boolean(xViewportInteraction) && isContinuousCartesianXScale(xScale);
+  const viewportGestures = useCartesianXViewportGestures({
+    enabled: viewportInteractionEnabled,
+    data,
+    xKey,
+    xScale,
+    xDomain: xDomainProp,
+    onXViewportChange,
+    interaction: typeof xViewportInteraction === "object" ? xViewportInteraction : {},
+    plotWidth: fallbackPlotArea.width,
+    fallbackWidth,
+    chartHeight,
+    onPanStart: () => {
+      cancelPointerFrame.current();
+      commitActiveIndex(null);
+    },
+  });
+  const { resolvedXDomain, dataForYDomain, ySourceIndices } = useMemo(() => {
+    const domain = viewportInteractionEnabled ? viewportGestures.effectiveXDomain : xDomainProp;
+    return resolveCartesianViewport({
+      data,
+      xKey,
+      xScale,
+      xDomain: domain,
+      yAutoscale,
+    });
+  }, [
+    data,
+    viewportGestures.effectiveXDomain,
+    viewportInteractionEnabled,
+    xDomainProp,
+    xKey,
+    xScale,
+    yAutoscale,
+  ]);
+  const inferredYDomain = useMemo(() => {
+    if (yScaleKind === "log") {
+      const positive: number[] = [];
+      for (const entry of visibleSeries) {
+        const read = normalizeAccessor(entry.key);
+        for (let position = 0; position < dataForYDomain.length; position += 1) {
+          const index = ySourceIndices?.[position] ?? position;
+          const raw = read(dataForYDomain[position]!, index);
+          if (typeof raw === "number" && raw > 0 && Number.isFinite(raw)) {
+            positive.push(raw);
+          }
+        }
+      }
+      return inferPositiveDomain(positive);
+    }
+    return inferCombinedNumericDomain(
+      dataForYDomain,
+      visibleSeries.map((entry) => entry.key),
+      ySourceIndices,
+    );
+  }, [dataForYDomain, visibleSeries, yScaleKind, ySourceIndices]);
+  const yDomain = yDomainProp ?? inferredYDomain;
+  const candidateOptions = useMemo(
+    () => ({
+      data,
+      series,
+      visibleSeries,
+      xKey,
+      xScale,
+      xDomain: resolvedXDomain,
+      yDomain,
+      sizeKey,
+      sizeScale,
+      sizeDomain: resolvedSizeDomain,
+      pointRadiusRange,
+      pointRadius,
+      pointSize,
+      categoryKey,
+      categories,
+      hiddenCategoryIds,
+      hiddenSeriesIds: hiddenSeries,
+      categoryContext,
+      sortByRadius,
+      pointIdKey,
+    }),
     [
       categories,
       categoryContext,
       categoryKey,
       data,
-      fallbackPlotArea.height,
-      fallbackPlotArea.width,
       hiddenCategoryIds,
       hiddenSeries,
+      pointIdKey,
       pointRadius,
       pointRadiusRange,
       pointSize,
@@ -170,11 +277,55 @@ export const ScatterChart = <TDatum,>({
       sizeScale,
       sortByRadius,
       visibleSeries,
+      resolvedXDomain,
       xKey,
       xScale,
       yDomain,
     ],
   );
+  const interactionCandidates = useMemo(
+    () =>
+      buildScatterInteractionCandidates({
+        ...candidateOptions,
+        plotWidth: fallbackPlotArea.width,
+        plotHeight: fallbackPlotArea.height,
+      }),
+    [candidateOptions, fallbackPlotArea.height, fallbackPlotArea.width],
+  );
+  const sizedCandidateCache = useRef<{
+    source: readonly ScatterInteractionCandidate<TDatum>[];
+    plotWidth: number;
+    plotHeight: number;
+    candidates: readonly ScatterInteractionCandidate<TDatum>[];
+  } | null>(null);
+  const candidatesForPlot = (plotWidth: number, plotHeight: number) => {
+    if (plotWidth === fallbackPlotArea.width && plotHeight === fallbackPlotArea.height) {
+      return interactionCandidates;
+    }
+
+    const cached = sizedCandidateCache.current;
+    if (
+      cached &&
+      cached.source === interactionCandidates &&
+      cached.plotWidth === plotWidth &&
+      cached.plotHeight === plotHeight
+    ) {
+      return cached.candidates;
+    }
+
+    const candidates = buildScatterInteractionCandidates({
+      ...candidateOptions,
+      plotWidth,
+      plotHeight,
+    });
+    sizedCandidateCache.current = {
+      source: interactionCandidates,
+      plotWidth,
+      plotHeight,
+      candidates,
+    };
+    return candidates;
+  };
   const interactionTargets = useMemo(
     () => buildScatterInteractionTargets(interactionCandidates),
     [interactionCandidates],
@@ -198,18 +349,87 @@ export const ScatterChart = <TDatum,>({
       ? activeIndex
       : null;
   const scatterPoint = activeCandidate ? toScatterPointContext(activeCandidate.point, true) : null;
-  const scatterPlotPosition = activeCandidate
-    ? { plotX: activeCandidate.plotX, plotY: activeCandidate.plotY }
-    : null;
+
+  const pointIdentity = (candidate: ScatterInteractionCandidate<TDatum>) => {
+    const accessor = visibleSeries[candidate.seriesIndex]?.pointIdKey ?? pointIdKey;
+    return readScatterPointId(candidate.point.datum, candidate.index, accessor);
+  };
 
   useEffect(() => {
+    if (controlledActiveIndex !== undefined) {
+      return;
+    }
+
+    const identity = activeIdentityRef.current;
+    if (identity) {
+      const match = interactionCandidates.find(
+        (candidate) =>
+          candidate.seriesId === identity.seriesId && candidate.index === identity.index,
+      );
+      const nextId = match ? pointIdentity(match) : null;
+      if (!match || nextId !== identity.id) {
+        activeIdentityRef.current = null;
+        commitActiveIndex(null);
+      }
+      return;
+    }
+
     if (
       activeIndex != null &&
       !isScatterInteractionTargetValid(interactionTargets, activeIndex, resolvedSeriesIndex)
     ) {
-      setActiveIndex(null);
+      commitActiveIndex(null);
     }
-  }, [activeIndex, interactionTargets, resolvedSeriesIndex]);
+  }, [
+    activeIndex,
+    controlledActiveIndex,
+    interactionCandidates,
+    interactionTargets,
+    resolvedSeriesIndex,
+  ]);
+
+  const proposeSelection = (
+    index: number | null,
+    seriesIndex: number | null,
+    source: "pointer" | "keyboard",
+  ) => {
+    const seriesId = seriesIndex == null ? null : (visibleSeries[seriesIndex]?.id ?? null);
+    if (index === activeIndex && (index == null || seriesIndex === resolvedSeriesIndex)) {
+      return;
+    }
+    if (index == null || seriesIndex == null) {
+      activeIdentityRef.current = null;
+    } else {
+      const candidate = interactionCandidates.find(
+        (entry) => entry.index === index && entry.seriesIndex === seriesIndex,
+      );
+      const id = candidate ? pointIdentity(candidate) : null;
+      activeIdentityRef.current =
+        candidate && id != null
+          ? { seriesId: candidate.seriesId, index: candidate.index, id }
+          : null;
+    }
+    commitActiveIndex(index);
+    if (seriesIndex != null) {
+      setActiveSeriesIndex(seriesIndex);
+    }
+    onActiveChange?.({ activeIndex: index, activeSeriesId: seriesId, source });
+  };
+  const { schedule: schedulePointerFrame, cancel: cancelPointer } = useCartesianPointerFrame(
+    (sample: ReturnType<typeof resolvePointerPlot>) => {
+      const hit = findNearestScatterCandidate(
+        candidatesForPlot(sample.plot.width, sample.plot.height),
+        sample.position.plotX,
+        sample.position.plotY,
+      );
+      if (!hit) {
+        proposeSelection(null, null, "pointer");
+        return;
+      }
+      proposeSelection(hit.index, hit.seriesIndex, "pointer");
+    },
+  );
+  cancelPointerFrame.current = cancelPointer;
 
   const toggleCategory = (categoryId: string) => {
     setHiddenCategoryIds((current) => {
@@ -223,7 +443,8 @@ export const ScatterChart = <TDatum,>({
           datum != null &&
           categoryContext.resolveDatumCategory(datum, activeIndex).categoryId === categoryId
         ) {
-          setActiveIndex(null);
+          activeIdentityRef.current = null;
+          commitActiveIndex(null);
         }
       }
 
@@ -234,14 +455,25 @@ export const ScatterChart = <TDatum,>({
   const chartStyle =
     typeof styleProp === "string"
       ? styleProp
-      : { ...styleProp, ...(tooltipEnabled ? { cursor: "crosshair" } : {}) };
-  const { xTickFormatter, yTickFormatter } = useCartesianIntlAxisTicks(format);
+      : {
+          ...styleProp,
+          ...(tooltipEnabled ? { cursor: "crosshair" } : {}),
+          touchAction: "pan-y",
+        };
+  const { xTickFormatter, yTickFormatter } = useCartesianIntlAxisTicks(format, xScale);
   const axisCollision = cartesianAxisCollisionProps({
     tickCollision,
     maxTickLabelLength,
     maxTickLabelWidth,
     tickRotation,
   });
+
+  if (yScaleKind === "log" && includeZero) {
+    throw new Error(logIncludeZeroMessage);
+  }
+  if (yScaleKind === "log" && yDomainProp && !isLogDomain(yDomainProp)) {
+    throw new Error(logNonPositiveDomainMessage);
+  }
 
   return (
     <CartesianChartFrame format={format}>
@@ -263,65 +495,57 @@ export const ScatterChart = <TDatum,>({
         tabIndex={0}
         style={chartStyle}
         svgRef={svgRef}
-        svgProps={svgProps}
+        svgProps={
+          {
+            ...(typeof svgProps === "object" && svgProps ? svgProps : {}),
+            ...(viewportGestures.svgProps as ChartSvgProps),
+            onPointerCancel: (event) => {
+              if (typeof svgProps === "object" && svgProps) {
+                svgProps.onPointerCancel?.(event);
+              }
+              const gestureCancel = (viewportGestures.svgProps as ChartSvgProps).onPointerCancel;
+              gestureCancel?.(event);
+              if (tooltipEnabled) {
+                cancelPointer();
+                proposeSelection(null, null, "pointer");
+              }
+            },
+          } satisfies ChartSvgProps
+        }
         defs={defs}
         clipPlotArea={clipPlotArea}
         onPointerMove={
           tooltipEnabled
             ? (event) => {
-                const size = {
-                  width: event.currentTarget.viewBox.baseVal.width || fallbackWidth,
-                  height: event.currentTarget.viewBox.baseVal.height || chartHeight,
-                };
-                const nextPlot = resolvePlotAreaFromSize(size.width, size.height);
-                const position = getPointerPosition(event, nextPlot);
-                const hit = findNearestScatterCandidate(
-                  buildScatterInteractionCandidates({
-                    data,
-                    series,
-                    visibleSeries,
-                    xKey,
-                    xScale,
-                    yDomain,
-                    plotWidth: nextPlot.width,
-                    plotHeight: nextPlot.height,
-                    sizeKey,
-                    sizeScale,
-                    sizeDomain: resolvedSizeDomain,
-                    pointRadiusRange,
-                    pointRadius,
-                    pointSize,
-                    categoryKey,
-                    categories,
-                    hiddenCategoryIds,
-                    hiddenSeriesIds: hiddenSeries,
-                    categoryContext,
-                    sortByRadius,
-                  }),
-                  position.plotX,
-                  position.plotY,
-                );
-                if (!hit) {
-                  setActiveIndex(null);
-                  return;
-                }
-
-                setActiveIndex(hit.index);
-                setActiveSeriesIndex(hit.seriesIndex);
+                schedulePointerFrame(resolvePointerPlot(event, fallbackWidth, chartHeight));
               }
             : undefined
         }
-        onPointerLeave={tooltipEnabled ? () => setActiveIndex(null) : undefined}
-        onKeyDown={createScatterKeyboardHandler({
-          targets: interactionTargets,
-          activeIndex: effectiveActiveIndex,
-          activeSeriesIndex: resolvedSeriesIndex,
-          onChange: (state) => {
-            setActiveIndex(state.activeIndex);
-            setActiveSeriesIndex(state.activeSeriesIndex);
-          },
-          onEscape: () => setActiveIndex(null),
-        })}
+        onPointerLeave={
+          tooltipEnabled
+            ? () => {
+                cancelPointer();
+                proposeSelection(null, null, "pointer");
+              }
+            : undefined
+        }
+        onKeyDown={(event) => {
+          if (viewportGestures.handleViewportKeyboard(event)) {
+            if (event.key === "Escape") {
+              proposeSelection(null, null, "keyboard");
+            }
+            return;
+          }
+          createScatterKeyboardHandler({
+            targets: interactionTargets,
+            activeIndex: effectiveActiveIndex,
+            activeSeriesIndex: resolvedSeriesIndex,
+            onChange: (state) => {
+              proposeSelection(state.activeIndex, state.activeSeriesIndex, "keyboard");
+            },
+            onEscape: () => proposeSelection(null, null, "keyboard"),
+          })(event);
+        }}
         overlay={
           <>
             {showLegend ? (
@@ -334,21 +558,21 @@ export const ScatterChart = <TDatum,>({
                         color: entry.color,
                         hidden: categoryContext.isCategoryLegendHidden(entry.id),
                       }))
-                    : series.map((entry, index) => ({
-                        id: entry.id ?? String(entry.key),
-                        label: entry.label,
-                        color: entry.color ?? `var(--chart-${(index % 4) + 1})`,
-                        hidden: hiddenSeries.includes(entry.id ?? String(entry.key)),
-                      }))
+                    : series.map((entry, index) => {
+                        const seriesId = getSeriesId(entry, index);
+                        return {
+                          id: seriesId,
+                          label: entry.label,
+                          color: entry.color ?? `var(--chart-${(index % 4) + 1})`,
+                          hidden: hiddenSeries.includes(seriesId),
+                        };
+                      })
                 }
-                onToggle={(itemId) =>
-                  categoryMode
-                    ? toggleCategory(itemId)
-                    : setHiddenSeries((current) =>
-                        current.includes(itemId)
-                          ? current.filter((entry) => entry !== itemId)
-                          : [...current, itemId],
-                      )
+                onToggle={
+                  isCartesianLegendInteractive(legend)
+                    ? (itemId) =>
+                        categoryMode ? toggleCategory(itemId) : toggleHiddenSeries(itemId)
+                    : undefined
                 }
               />
             ) : null}
@@ -358,11 +582,13 @@ export const ScatterChart = <TDatum,>({
               visibleSeries={visibleSeries}
               xKey={xKey}
               xScale={xScale}
+              xDomain={resolvedXDomain}
               yDomain={yDomain}
+              yScale={yScaleKind}
+              logBase={logBase}
               tooltip={tooltip}
               defaultMode="nearest"
               scatterPoint={scatterPoint}
-              scatterPlotPosition={scatterPlotPosition}
               format={format}
             />
           </>
@@ -381,6 +607,7 @@ export const ScatterChart = <TDatum,>({
                   xKey={area.xKey ?? xKey}
                   yKey={area.yKey}
                   xScale={xScale}
+                  xDomain={resolvedXDomain}
                   yDomain={yDomain}
                   label={area.label}
                   fill={area.fill}
@@ -388,7 +615,15 @@ export const ScatterChart = <TDatum,>({
                   class={area.class}
                 />
               ))}
-              {showGrid ? <Grid xKey={xKey} xScale={xScale} yDomain={yDomain} /> : null}
+              {showGrid ? (
+                <Grid
+                  xKey={xKey}
+                  xScale={xScale}
+                  xDomain={resolvedXDomain}
+                  yDomain={yDomain}
+                  yScale={yScaleKind}
+                />
+              ) : null}
               {referenceSegments.map((segment, index) => (
                 <ReferenceSegment
                   key={segment.id ?? `reference-segment-${index}`}
@@ -398,6 +633,7 @@ export const ScatterChart = <TDatum,>({
                   xKey={segment.xKey ?? xKey}
                   yKey={segment.yKey}
                   xScale={xScale}
+                  xDomain={resolvedXDomain}
                   yDomain={yDomain}
                   label={segment.label}
                   labelPosition={segment.labelPosition}
@@ -409,10 +645,13 @@ export const ScatterChart = <TDatum,>({
               ))}
               {visibleSeries.map((entry, index) => (
                 <ScatterSeries
-                  key={entry.id ?? String(entry.key)}
-                  id={entry.id ?? String(entry.key)}
+                  key={entry.id}
+                  id={entry.id}
                   yKey={entry.key}
+                  xDomain={resolvedXDomain}
                   yDomain={yDomain}
+                  yScale={yScaleKind}
+                  logBase={logBase}
                   color={entry.color ?? `var(--chart-${(index % 4) + 1})`}
                   sizeKey={sizeKey}
                   sizeScale={sizeScale}
@@ -423,6 +662,7 @@ export const ScatterChart = <TDatum,>({
                   seriesPointRadius={entry.pointRadius}
                   pointOpacity={entry.pointOpacity}
                   sortByRadius={sortByRadius}
+                  pointIdKey={entry.pointIdKey ?? pointIdKey}
                   categoryContext={categoryContext}
                   activeIndex={entry === activeSeries ? effectiveActiveIndex : null}
                   seriesLabel={entry.label}
@@ -443,6 +683,7 @@ export const ScatterChart = <TDatum,>({
                   xKey={point.xKey ?? xKey}
                   yKey={point.yKey}
                   xScale={xScale}
+                  xDomain={resolvedXDomain}
                   yDomain={yDomain}
                   label={point.label}
                   color={point.color}
@@ -458,11 +699,12 @@ export const ScatterChart = <TDatum,>({
                 visibleSeries={visibleSeries}
                 xKey={xKey}
                 xScale={xScale}
+                xDomain={resolvedXDomain}
                 yDomain={yDomain}
                 tooltip={tooltip}
                 defaultMode="nearest"
-                scatterPlotPosition={scatterPlotPosition}
               />
+              {plotForeground}
             </>
           ),
           axes: (
@@ -470,11 +712,13 @@ export const ScatterChart = <TDatum,>({
               <XAxis
                 dataKey={xKey}
                 scale={xScale}
+                domain={resolvedXDomain}
                 tickFormatter={xTickFormatter}
                 {...axisCollision}
               />
               <YAxis
                 domain={yDomain}
+                scale={yScaleKind}
                 tickFormatter={yTickFormatter}
                 tickCollision={tickCollision}
                 maxTickLabelLength={maxTickLabelLength}
@@ -486,6 +730,7 @@ export const ScatterChart = <TDatum,>({
                   x={line.x}
                   y={line.y}
                   yDomain={yDomain}
+                  yScale={yScaleKind}
                   label={line.label}
                   color={line.color}
                   strokeWidth={line.strokeWidth}
@@ -493,6 +738,7 @@ export const ScatterChart = <TDatum,>({
                   yKey={line.yKey}
                   xKey={xKey}
                   xScale={xScale}
+                  xDomain={resolvedXDomain}
                 />
               ))}
             </>

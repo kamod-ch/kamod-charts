@@ -75,4 +75,55 @@ describe("serializeChartDataCsv", () => {
     expect(neutralizeCsvFormulaCell("=1+1")).toBe("'=1+1");
     expect(neutralizeCsvFormulaCell("safe")).toBe("safe");
   });
+
+  it("roundtrips umlauts, quotes, newlines, negative numbers, and formula text", () => {
+    const csv = serializeChartDataCsv({
+      data: [{ label: 'Größe "Zürich"\nZeile', value: -12, note: "=HYPERLINK(1)" }],
+      columns: [
+        { key: "label", header: "Label", value: (row) => row.label },
+        { key: "value", header: "Value", value: (row) => row.value },
+        { key: "note", header: "Note", value: (row) => row.note },
+      ],
+    });
+    const lines = csv.trimEnd().split("\n");
+    const joined = lines.slice(1).join("\n");
+    const fields = parseCsvLine(joined.includes("\n") ? joined : lines[1]!);
+    expect(fields[0]).toBe('Größe "Zürich"\nZeile');
+    expect(fields[1]).toBe("-12");
+    expect(fields[1]?.startsWith("'")).toBe(false);
+    expect(fields[2]).toBe("'=HYPERLINK(1)");
+  });
+
+  it("keeps a visible window [100,200] from including 300 and can limit columns to one series", () => {
+    const source = [
+      { x: 100, a: 1, b: 9 },
+      { x: 300, a: 2, b: 8 },
+      { x: 200, a: 3, b: 7 },
+    ];
+    const csv = serializeChartDataCsv({
+      data: source,
+      scope: "series",
+      includeManifest: true,
+      timeZone: "Europe/Zurich",
+      order: "x-ascending",
+      xWindow: { min: 100, max: 200, readX: (row) => row.x },
+      selectedSeriesKeys: ["x", "a"],
+      hiddenSeriesKeys: ["b"],
+      columns: [
+        { key: "x", header: "X", value: (row) => row.x },
+        { key: "a", header: "A", value: (row) => row.a },
+        { key: "b", header: "B", value: (row) => row.b },
+      ],
+    });
+    expect(csv).toContain("# window-start 100");
+    expect(csv).toContain("# window-end 200");
+    expect(csv).toContain("# timezone Europe/Zurich");
+    expect(csv).toContain("# hidden b");
+    expect(csv).not.toContain("\n300,");
+    expect(csv).not.toContain(",B");
+    const body = csv.split("\n").filter((line) => line.length > 0 && !line.startsWith("#"));
+    expect(body[1]).toBe("100,1");
+    expect(body[2]).toBe("200,3");
+    expect(source.map((row) => row.x)).toEqual([100, 300, 200]);
+  });
 });

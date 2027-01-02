@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build"
+    "build": "node build-scenarios.mjs"
   },
   "dependencies": {
     "@kamod-ch/charts": "workspace:*",

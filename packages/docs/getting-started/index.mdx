@@ -23,7 +23,7 @@ Import theme tokens once in your app entry:
 import "@kamod-ch/charts/theme.css";
 ```
 
-`preact` is a peer dependency. React, `react-dom`, and `preact/compat` are not supported.
+`preact` is a peer dependency at `^11.0.1`. React, `react-dom`, and `preact/compat` are not supported.
 
 ## Quick start
 
@@ -73,8 +73,15 @@ export function RevenueChart() {
 }`}
 />
 
+## Three starting points
+
+- [Line chart](/charts/line) for a single series.
+- [Devjobs dashboard](/examples/devjobs) for a composed chart with two axes.
+- [Syncding monitoring](/examples/monitoring) for linked time series.
+
 ## Next steps
 
 - Browse the [chart gallery](/)
 - Tune props in the [playground](/playground/)
+- Read the [Recharts migration notes](/getting-started/migration)
 - Read [accessibility](/foundations/accessibility), [motion](/foundations/motion), and [theming](/foundations/colors-and-themes) foundations

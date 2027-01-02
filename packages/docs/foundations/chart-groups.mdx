@@ -1,0 +1,97 @@
+---
+title: Chart groups and multiple panes
+description: Coordinate independent charts by X value and render aligned multi-pane time series.
+---
+
+import { MultiPaneDemo } from "../components/examples/MultiPaneDemo";
+
+The optional chart group synchronizes **X values**, not row indices. Every chart keeps its own data, Y axis, series configuration and legend. Different sampling rates and staggered ranges are supported.
+
+## Multi-pane
+
+The following simulated metrics use one-minute and five-minute samples. Hover or use the arrow keys in either pane. Use Ctrl/Command + wheel or Alt + plus/minus to zoom; press R in a focused pane to reset.
+
+<div class="not-prose my-6 min-w-0 rounded-xl border border-border bg-card p-4">
+  <MultiPaneDemo />
+</div>
+
+```tsx
+import { MultiPaneChart } from "@kamod-ch/charts/multi-pane";
+
+export function Metrics({ cpu, latency }) {
+  return (
+    <MultiPaneChart
+      title="Host metrics"
+      xScale="time"
+      initialWidth={640}
+      margin={{ left: 64, right: 20 }}
+      panes={[
+        {
+          id: "cpu",
+          type: "area",
+          maxDistance: 30_000,
+          props: {
+            title: "CPU (%)",
+            data: cpu,
+            xKey: "timestamp",
+            series: [{ key: "value", label: "CPU", color: "var(--chart-1)" }],
+            height: 200,
+            tooltip: true,
+          },
+        },
+        {
+          id: "latency",
+          type: "line",
+          maxDistance: 150_000,
+          props: {
+            title: "Latency (ms)",
+            data: latency,
+            xKey: "timestamp",
+            series: [{ key: "value", label: "Latency", color: "var(--chart-2)" }],
+            height: 200,
+            tooltip: true,
+          },
+        },
+      ]}
+    />
+  );
+}
+```
+
+Use unique pane IDs and immutable data/props arrays. Timestamps are valid Date objects or epoch milliseconds. A common horizontal margin and one responsive width measurement keep the plot extents aligned. The full X domain is the union of all nonempty panes; a pane with no samples in part of the domain does not invent values. The individual SVGs retain their own titles and accessibility semantics.
+
+First version: stacked line, area and scatter panes; continuous time/linear axes. Independent Y scales and heights, not a single unified SVG export or shared tooltip overlay.
+
+## Synchronize independent charts
+
+Use the controller when charts are not stacked together, have different row schemas, or need explicit programmatic control. No global registry is used.
+
+```tsx
+import { LineChart } from "@kamod-ch/charts/line";
+import { createChartGroup, useChartGroupProps } from "@kamod-ch/charts/runtime";
+
+const group = createChartGroup({
+  xScale: "linear",
+  fullDomain: [0, 100],
+});
+
+function RevenueChart({ data }) {
+  const binding = useChartGroupProps(group, {
+    id: "revenue",
+    data,
+    xKey: "day",
+    maxDistance: 2,
+    zoom: true,
+  });
+  return <LineChart {...binding} series={[{ key: "revenue" }]} tooltip />;
+}
+
+// In the owner: group.select(42); group.setViewport([20, 60]);
+// group.resetZoom(); group.dispose();
+```
+
+Create the group once per application scope or use `useChartGroup` for component ownership. For SSR, create request-local state, not a shared module singleton. Supply a common continuous `fullDomain` for gesture synchronization; use `inferChartGroupDomain` and `mergeChartGroupDomains` to derive it and `setFullDomain` when datasets change.
+
+Continuous nearest-sample lookup uses a cached sorted index (binary search); repeated X values resolve to the earliest source row. By default, selection does not extrapolate outside a member's sampled extent. Set `maxDistance` in X units (milliseconds for time) to skip distant samples. Point/band selection matches exact canonical categories; no category zoom. A stale pointer-leave from another pane cannot clear the most recent selection.
+
+The existing synchronized Cartesian hooks remain supported. Group synchronization is additive; it does not synchronize series visibility or share a row-based Chart Controller across unrelated datasets.

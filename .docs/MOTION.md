@@ -5,7 +5,7 @@ optional data animations in `@kamod-ch/charts`. It was written before the
 `./motion` adapter and before any chart markup behavior changed.
 
 Source of truth for the animation engine is the packed public API of
-`@kamod-ch/motion` (`0.1.0`), not its source tree and not `motion/react`.
+`@kamod-ch/motion` (`0.2.0`), not its source tree and not `motion/react`.
 
 ## Inventory
 

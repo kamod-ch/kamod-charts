@@ -6,6 +6,8 @@ import { resolveBarFill, resolveBarGeometryFill } from "../src/charts/bar-fill";
 import { hitTestBars, resolveBarGeometry } from "../src/charts/bar-geometry";
 import { resolvePlotAreaFromSize } from "../src/charts/cartesian-interaction";
 import { DEFAULT_VALUE_LABEL_OFFSET } from "../src/charts/bar-value-label";
+import { resolveVerticalBarValueLabelMargin } from "../src/charts/vertical-bar-value-label-margin";
+import { calculatePlotArea } from "../src/core/chart-layout";
 import type { BarDatumContext } from "../src/charts/types";
 import { BarChart as MotionBarChart } from "../src/motion";
 import { createLinearScale } from "../src/scales";
@@ -133,6 +135,44 @@ describe("AreaChart and BarChart", () => {
     expect(Math.max(...xTicks.map((tick) => tick.position))).toBeGreaterThan(0);
     expect(yTicks.map((tick) => tick.label)).toEqual(expect.arrayContaining(["Jan", "Feb", "Mar"]));
     expect(Math.max(...yTicks.map((tick) => tick.position))).toBeGreaterThan(0);
+  });
+
+  it("reserves left margin for long horizontal category labels and truncates them when narrow", () => {
+    const channels = [
+      { channel: "Organic search (brand terms)", signups: 1840 },
+      { channel: "Community ambassador referrals", signups: 740 },
+    ];
+    const wide = render(
+      <BarChart
+        data={channels}
+        xKey="channel"
+        series={[{ key: "signups", id: "signups" }]}
+        width={640}
+        height={240}
+        orientation="horizontal"
+      />,
+    );
+    const widePlot =
+      wide.container.querySelector("[data-kamod-chart-plot]")?.getAttribute("transform") ?? "";
+    const wideLeft = Number(widePlot.match(/translate\(([^ ]+)/)?.[1]);
+    expect(wideLeft).toBeGreaterThan(48);
+    expect(wide.container.textContent).toContain("Community ambassador referrals");
+
+    const narrow = render(
+      <BarChart
+        data={channels}
+        xKey="channel"
+        series={[{ key: "signups", id: "signups" }]}
+        width={220}
+        height={240}
+        orientation="horizontal"
+      />,
+    );
+    const labels = [...narrow.container.querySelectorAll("[data-kamod-chart-y-axis] text")].map(
+      (node) => node.childNodes[0]?.textContent ?? "",
+    );
+    expect(labels.some((label) => label.includes("…"))).toBe(true);
+    expect(labels.every((label) => label !== "Community ambassador referrals")).toBe(true);
   });
 
   it("aligns horizontal bar endpoints and category centers with axis scales", () => {
@@ -868,9 +908,7 @@ describe("bar fill", () => {
       />,
     );
     expect(fill).toHaveBeenCalled();
-    expect(resolveBarFill({ key: "revenue", color: "#222222", fill }, baseContext())).toBe(
-      "#222222",
-    );
+    expect(resolveBarFill({ color: "#222222", fill }, baseContext())).toBe("#222222");
   });
 
   it("passes grouped, stacked, positive, and negative context to fill callbacks", () => {
@@ -1062,10 +1100,7 @@ describe("bar fill", () => {
       "#bar-red",
     );
     expect(
-      resolveBarFill(
-        { key: "revenue", color: "#series-blue", fill: () => "#bar-red" },
-        baseContext(),
-      ),
+      resolveBarFill({ color: "#series-blue", fill: () => "#bar-red" }, baseContext()),
     ).not.toBe("#series-blue");
   });
 
@@ -1185,7 +1220,10 @@ describe("bar value label rendering", () => {
         valueLabels
       />,
     );
-    const plot = resolvePlotAreaFromSize(CHART_WIDTH, CHART_HEIGHT);
+    const plot = calculatePlotArea(
+      { width: CHART_WIDTH, height: CHART_HEIGHT },
+      resolveVerticalBarValueLabelMargin({ outsidePositive: true, outsideNegative: false }),
+    );
     const bars = resolveBarGeometry({
       data,
       series: [{ key: "revenue", id: "revenue" }],
@@ -1202,10 +1240,33 @@ describe("bar value label rendering", () => {
       (feb?.y ?? 0) - DEFAULT_VALUE_LABEL_OFFSET,
       5,
     );
+    expect(label?.getAttribute("dominant-baseline")).toBe("alphabetic");
+  });
+
+  it("reserves plot margin so outside signed labels stay clear of the axes", () => {
+    const { container } = render(
+      <BarChart
+        data={data}
+        xKey="month"
+        series={[{ key: "losses", id: "losses" }]}
+        width={CHART_WIDTH}
+        height={CHART_HEIGHT}
+        valueLabels={{ position: "outside" }}
+      />,
+    );
+    const surface = requireSurface(container);
+    expect(surface.getAttribute("data-kamod-plot-y")).toBe("16");
+    expect(Number(surface.getAttribute("data-kamod-plot-height"))).toBe(CHART_HEIGHT - 16 - 62);
+    const label = container.querySelector("[data-kamod-chart-value-label]");
+    expect(label?.getAttribute("dominant-baseline")).toBe("hanging");
+    expect(container.querySelector("[data-kamod-chart-x-axis] text")?.getAttribute("y")).toBe("26");
   });
 
   it("renders stacked raw values in segment centers and outer labels outside", () => {
-    const plot = resolvePlotAreaFromSize(CHART_WIDTH, CHART_HEIGHT);
+    const plot = calculatePlotArea(
+      { width: CHART_WIDTH, height: CHART_HEIGHT },
+      resolveVerticalBarValueLabelMargin({ outsidePositive: true, outsideNegative: false }),
+    );
     const series = [
       { key: "revenue" as const, id: "revenue" },
       { key: "costs" as const, id: "costs" },

@@ -3,6 +3,7 @@ import { pointKey, uniquifyKeys } from "../animation/keys";
 import { useChartContext, type DataAccessor } from "../core";
 import type { ScaleKind } from "../scales";
 import { getCartesianPoints, useCartesianScales } from "./cartesian";
+import { applySeriesGeometry } from "./geometry-points";
 import { type RenderPoint, renderPointSlot } from "./mark-slots";
 import { buildLinePath, type LineCurve } from "./paths";
 
@@ -14,6 +15,8 @@ export interface LineSeriesProps<TDatum> {
   xScale?: ScaleKind;
   xDomain?: readonly [number, number] | readonly [Date, Date] | readonly string[];
   yDomain?: readonly [number, number];
+  yScale?: "linear" | "log";
+  logBase?: number;
   id?: string;
   color?: string;
   strokeWidth?: number;
@@ -26,6 +29,8 @@ export interface LineSeriesProps<TDatum> {
   seriesLabel?: string;
   renderPoint?: RenderPoint<TDatum>;
   class?: string;
+  geometryIndices?: readonly number[];
+  geometryGapXs?: readonly number[];
 }
 
 export const LineSeries = <TDatum,>({
@@ -34,6 +39,8 @@ export const LineSeries = <TDatum,>({
   xScale,
   xDomain,
   yDomain,
+  yScale,
+  logBase,
   id,
   color = "var(--chart-1)",
   strokeWidth = 2,
@@ -46,6 +53,8 @@ export const LineSeries = <TDatum,>({
   seriesLabel,
   renderPoint,
   class: className,
+  geometryIndices,
+  geometryGapXs,
 }: LineSeriesProps<TDatum>) => {
   const { data, xKey: contextXKey } = useChartContext<TDatum>();
   const resolvedXKey = xKey ?? contextXKey;
@@ -56,10 +65,17 @@ export const LineSeries = <TDatum,>({
     xScale,
     xDomain,
     yDomain,
+    yScale,
+    logBase,
   });
   const points = useMemo(
-    () => getCartesianPoints(data, scales.xScale, scales.yScale, resolvedXKey, dataKey),
-    [data, dataKey, resolvedXKey, scales.xScale, scales.yScale],
+    () =>
+      applySeriesGeometry(
+        getCartesianPoints(data, scales.xScale, scales.yScale, resolvedXKey, dataKey),
+        geometryIndices,
+        geometryGapXs,
+      ),
+    [data, dataKey, geometryGapXs, geometryIndices, resolvedXKey, scales.xScale, scales.yScale],
   );
   const keys = uniquifyKeys(points.map((point) => pointKey(seriesId, point.xValue, point.index)));
   const path = useMemo(
@@ -67,8 +83,24 @@ export const LineSeries = <TDatum,>({
     [connectNulls, curve, points],
   );
   const shouldShowPoints = showPoints === true || (showPoints === "auto" && points.length <= 500);
+  const geometryMax = geometryIndices
+    ? points.reduce<number | null>((max, point) => {
+        if (!point.defined || typeof point.yValue !== "number") {
+          return max;
+        }
+        return max == null || point.yValue > max ? point.yValue : max;
+      }, null)
+    : null;
   return (
-    <g class={className} data-kamod-chart-line-series="" data-kamod-chart-series-id={id}>
+    <g
+      class={className}
+      data-kamod-chart-line-series=""
+      data-kamod-chart-series-id={id}
+      data-kamod-chart-geometry-count={
+        geometryIndices ? points.filter((point) => point.defined).length : undefined
+      }
+      data-kamod-chart-geometry-max={geometryMax ?? undefined}
+    >
       <path
         d={path}
         fill="none"

@@ -1,5 +1,5 @@
 import type { ComponentChildren } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { ChartInteraction } from "../core";
 import {
   calculateTooltipPlacement,
@@ -68,10 +68,12 @@ export const Tooltip = <TDatum,>({
 }: TooltipProps<TDatum>) => {
   const tooltipRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef(0);
+  const lastPlacementRef = useRef<TooltipPlacementResult["placement"] | null>(null);
   const [measured, setMeasured] = useState<TooltipPlacementResult | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!interaction || !visible) {
+      lastPlacementRef.current = null;
       setMeasured(null);
       return;
     }
@@ -117,8 +119,11 @@ export const Tooltip = <TDatum,>({
         boundaryHeight: containerRect.height,
         placement,
         offset,
+        preferredPlacement:
+          placement === "auto" ? (lastPlacementRef.current ?? undefined) : undefined,
       });
 
+      lastPlacementRef.current = next.placement;
       setMeasured((current) =>
         current &&
         current.left === next.left &&

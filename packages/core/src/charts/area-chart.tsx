@@ -1,7 +1,7 @@
-import { useCallback, useMemo, useState } from "preact/hooks";
+import { useCallback, useMemo, useRef, useState } from "preact/hooks";
 import { useChartMotionContext } from "../animation/slots";
 import { XAxis, YAxis } from "../axes";
-import { Chart } from "../core";
+import { Chart, normalizeAccessor } from "../core";
 import { createChartKeyboardHandler } from "../interaction";
 import { Grid, Legend } from "../primitives";
 import {
@@ -23,13 +23,22 @@ import { resolveCartesianEmptyState } from "./cartesian-empty-state";
 import { resolvePlotAreaFromSize } from "./cartesian-interaction";
 import { buildCartesianLayoutModel } from "./cartesian-layout-model";
 import { resolveCartesianViewport } from "./resolve-cartesian-viewport";
+import { planChartGeometry } from "./series-geometry";
+import { isDefinedStackSeriesIndex } from "../series/stack";
 import { isContinuousCartesianXScale } from "./x-viewport";
 import { useCartesianXViewportGestures } from "./use-cartesian-x-viewport-gestures";
 import type { ChartSvgProps } from "../core/chart-svg-props";
+import {
+  isCartesianLegendInteractive,
+  reportUnsupportedCartesianViewport,
+  useControlledHiddenSeries,
+} from "./cartesian-controlled";
 import { getSeriesId } from "./series-identity";
 import { isTooltipEnabled } from "./tooltip-options";
 import type { AreaChartProps, CartesianSeriesConfig } from "./types";
 import { useCartesianPointerState } from "./use-cartesian-pointer-state";
+import { calloutsUseList, resolveCallouts } from "./callouts";
+import { CalloutLayer, CalloutList } from "./callout-layer";
 
 const findSeriesOriginalIndex = <TDatum,>(
   series: readonly CartesianSeriesConfig<TDatum>[],
@@ -53,6 +62,7 @@ export const AreaChart = <TDatum,>({
   showLegend = false,
   tooltip = false,
   stacked = false,
+  stackMissing = "zero",
   baseline = 0,
   opacity = 0.2,
   fill = "solid",
@@ -62,10 +72,12 @@ export const AreaChart = <TDatum,>({
   showPoints = false,
   pointRadius,
   curve = "linear",
+  downsample = false,
   referenceLines = [],
   referenceAreas = [],
   referencePoints = [],
   referenceSegments = [],
+  callouts = [],
   animate,
   xDomain: xDomainProp,
   yAutoscale = "data",
@@ -79,6 +91,9 @@ export const AreaChart = <TDatum,>({
   format,
   activeIndex: controlledActiveIndex,
   onActiveChange,
+  hiddenSeriesIds: controlledHiddenSeriesIds,
+  onHiddenSeriesChange,
+  legend,
   svgRef,
   svgProps,
   defs,
@@ -93,7 +108,15 @@ export const AreaChart = <TDatum,>({
   const AreaSeries = (motion.slots.AreaSeries ?? StaticAreaSeries) as typeof StaticAreaSeries;
   const StackedAreaSeries = (motion.slots.StackedAreaSeries ??
     StaticStackedAreaSeries) as typeof StaticStackedAreaSeries;
-  const [hiddenSeries, setHiddenSeries] = useState<readonly string[]>([]);
+  const { hiddenSeries, toggle: toggleHiddenSeries } = useControlledHiddenSeries(
+    controlledHiddenSeriesIds,
+    onHiddenSeriesChange,
+  );
+  reportUnsupportedCartesianViewport("AreaChart", xScale, {
+    xDomain: xDomainProp,
+    yAutoscale,
+    xViewportInteraction,
+  });
   const visibleEntries = useMemo(
     () =>
       series
@@ -104,13 +127,17 @@ export const AreaChart = <TDatum,>({
         ),
     [series, hiddenSeries],
   );
-  const visibleSeries = visibleEntries.map(({ entry }) => entry);
+  const visibleSeries = useMemo(() => visibleEntries.map(({ entry }) => entry), [visibleEntries]);
   const [activeSeriesIndex, setActiveSeriesIndex] = useState(0);
-  const stackSeries = visibleEntries.map(({ entry, originalIndex }) => ({
-    id: getSeriesId(entry, originalIndex),
-    value: entry.key,
-    color: entry.color,
-  }));
+  const stackSeries = useMemo(
+    () =>
+      visibleEntries.map(({ entry, originalIndex }) => ({
+        id: getSeriesId(entry, originalIndex),
+        value: entry.key,
+        color: entry.color,
+      })),
+    [visibleEntries],
+  );
   const tooltipEnabled = isTooltipEnabled(tooltip);
   const fallbackWidth = width ?? initialWidth ?? 640;
   const chartHeight = height ?? 320;
@@ -120,6 +147,7 @@ export const AreaChart = <TDatum,>({
   );
   const viewportInteractionEnabled =
     Boolean(xViewportInteraction) && isContinuousCartesianXScale(xScale);
+  const dismissPointerRef = useRef<() => void>(() => {});
   const viewportGestures = useCartesianXViewportGestures({
     enabled: viewportInteractionEnabled,
     data,
@@ -131,8 +159,9 @@ export const AreaChart = <TDatum,>({
     plotWidth,
     fallbackWidth,
     chartHeight,
+    onPanStart: () => dismissPointerRef.current(),
   });
-  const { resolvedXDomain, dataForYDomain } = useMemo(() => {
+  const { resolvedXDomain, dataForYDomain, ySourceIndices } = useMemo(() => {
     if (viewportInteractionEnabled) {
       return resolveCartesianViewport({
         data,
@@ -158,14 +187,76 @@ export const AreaChart = <TDatum,>({
     xScale,
     yAutoscale,
   ]);
+  const geometry = useMemo(() => {
+    if (!downsample) {
+      return null;
+    }
+    const options = downsample === true ? {} : downsample;
+    const readRawX = normalizeAccessor(xKey ?? ((_datum: TDatum, index: number) => index));
+    const readX = (datum: TDatum, index: number) => {
+      const value = readRawX(datum, index);
+      return typeof value === "number" || value instanceof Date ? value : null;
+    };
+    const numericWindow =
+      resolvedXDomain &&
+      (typeof resolvedXDomain[0] === "number" || resolvedXDomain[0] instanceof Date)
+        ? (resolvedXDomain as readonly [number, number] | readonly [Date, Date])
+        : undefined;
+    return planChartGeometry({
+      data,
+      readX,
+      readYs: visibleSeries.map((entry, seriesIndex) => {
+        const read = normalizeAccessor(entry.key);
+        return (datum: TDatum, index: number) => {
+          if (
+            stacked &&
+            stackMissing === "gap" &&
+            !isDefinedStackSeriesIndex(datum, index, stackSeries, seriesIndex)
+          ) {
+            return null;
+          }
+          return read(datum, index);
+        };
+      }),
+      stacked,
+      plotWidth,
+      window: xScale === "linear" || xScale === "time" ? numericWindow : undefined,
+      pointsPerPixel: options.pointsPerPixel,
+      maxPoints: options.maxPoints,
+      gapThreshold: options.gapThreshold,
+    });
+  }, [
+    data,
+    downsample,
+    plotWidth,
+    resolvedXDomain,
+    stackMissing,
+    stackSeries,
+    stacked,
+    visibleSeries,
+    xKey,
+    xScale,
+  ]);
   const inferredYDomain = useMemo(
     () =>
       stacked
-        ? inferStackedDomain(dataForYDomain, stackSeries)
-        : inferGroupedDomain(dataForYDomain, stackSeries),
-    [dataForYDomain, stacked, stackSeries],
+        ? inferStackedDomain(dataForYDomain, stackSeries, ySourceIndices, stackMissing)
+        : inferGroupedDomain(dataForYDomain, stackSeries, ySourceIndices),
+    [dataForYDomain, stacked, stackMissing, stackSeries, ySourceIndices],
   );
   const yDomain = yDomainProp ?? inferredYDomain;
+  const resolvedCallouts = useMemo(
+    () =>
+      resolveCallouts({
+        data,
+        xKey,
+        series,
+        callouts,
+        hiddenSeriesIds: hiddenSeries,
+        xDomain: resolvedXDomain,
+      }),
+    [callouts, data, hiddenSeries, resolvedXDomain, series, xKey],
+  );
   const resolvedSeriesIndex =
     visibleSeries.length === 0 ? 0 : Math.min(activeSeriesIndex, visibleSeries.length - 1);
   const activeSeriesEntry = visibleEntries[resolvedSeriesIndex];
@@ -184,9 +275,20 @@ export const AreaChart = <TDatum,>({
         yDomain,
         width: fallbackWidth,
         height: chartHeight,
+        margin,
         primarySeriesKey,
       }),
-    [chartHeight, data, fallbackWidth, primarySeriesKey, resolvedXDomain, xKey, xScale, yDomain],
+    [
+      chartHeight,
+      data,
+      fallbackWidth,
+      margin,
+      primarySeriesKey,
+      resolvedXDomain,
+      xKey,
+      xScale,
+      yDomain,
+    ],
   );
   const notifyActiveChange = useCallback(
     (index: number | null, source: "pointer" | "keyboard") => {
@@ -204,6 +306,7 @@ export const AreaChart = <TDatum,>({
     pointerPlot,
     onPointerMove,
     onPointerLeave,
+    onPointerCancel,
     resetPointerPlot,
   } = useCartesianPointerState({
     data,
@@ -218,19 +321,41 @@ export const AreaChart = <TDatum,>({
     controlledActiveIndex,
     onActiveIndexChange: (index) => notifyActiveChange(index, "pointer"),
   });
+  dismissPointerRef.current = onPointerLeave;
   const tooltipPointerMove = useCallback(
     (event: Parameters<typeof onPointerMove>[0]) => {
-      if (!viewportGestures.isPanning) {
+      if (!viewportGestures.isPanActive()) {
         onPointerMove(event);
       }
     },
-    [onPointerMove, viewportGestures.isPanning],
+    [onPointerMove, viewportGestures],
   );
+  const userSvgProps: ChartSvgProps = typeof svgProps === "object" && svgProps ? svgProps : {};
+  const gestureSvgProps = viewportGestures.svgProps as ChartSvgProps;
   const mergedSvgProps: ChartSvgProps = {
-    ...(typeof svgProps === "object" && svgProps ? svgProps : {}),
-    ...(viewportGestures.svgProps as ChartSvgProps),
+    ...userSvgProps,
+    ...gestureSvgProps,
+    ...(geometry
+      ? {
+          "data-kamod-chart-raw-count": String(geometry.rawCount),
+          "data-kamod-chart-visible-count": String(geometry.visibleCount),
+          "data-kamod-chart-geometry-count": String(geometry.geometryCount),
+          "data-kamod-chart-geometry-mode": geometry.mode,
+          "data-kamod-chart-budget-exceeded": geometry.budgetExceeded ? "true" : "false",
+        }
+      : {}),
+    onPointerCancel: (event) => {
+      userSvgProps.onPointerCancel?.(event);
+      gestureSvgProps.onPointerCancel?.(event);
+      onPointerCancel();
+    },
     onKeyDown: (event) => {
       if (viewportGestures.handleViewportKeyboard(event)) {
+        if (event.key === "Escape") {
+          resetPointerPlot();
+          setActiveIndex(null);
+          notifyActiveChange(null, "keyboard");
+        }
         return;
       }
       createChartKeyboardHandler({
@@ -256,8 +381,12 @@ export const AreaChart = <TDatum,>({
   const chartStyle =
     typeof styleProp === "string"
       ? styleProp
-      : { ...styleProp, ...(tooltipEnabled ? { cursor: "crosshair" } : {}) };
-  const { xTickFormatter, yTickFormatter } = useCartesianIntlAxisTicks(format);
+      : {
+          ...styleProp,
+          ...(tooltipEnabled ? { cursor: "crosshair" } : {}),
+          touchAction: "pan-y",
+        };
+  const { xTickFormatter, yTickFormatter } = useCartesianIntlAxisTicks(format, xScale);
   const axisCollision = cartesianAxisCollisionProps({
     tickCollision,
     maxTickLabelLength,
@@ -265,7 +394,7 @@ export const AreaChart = <TDatum,>({
     tickRotation,
   });
 
-  return (
+  const chart = (
     <CartesianChartFrame format={format}>
       <Chart
         data={data}
@@ -303,40 +432,40 @@ export const AreaChart = <TDatum,>({
                     hidden: hiddenSeries.includes(seriesId),
                   };
                 })}
-                onToggle={(seriesId) => {
-                  const togglingHide = !hiddenSeries.includes(seriesId);
-                  const toggledOriginalIndex = findSeriesOriginalIndex(series, seriesId);
-                  const currentActiveOriginalIndex = activeSeriesEntry?.originalIndex ?? null;
+                onToggle={
+                  isCartesianLegendInteractive(legend)
+                    ? (seriesId) => {
+                        const togglingHide = !hiddenSeries.includes(seriesId);
+                        const toggledOriginalIndex = findSeriesOriginalIndex(series, seriesId);
+                        const currentActiveOriginalIndex = activeSeriesEntry?.originalIndex ?? null;
 
-                  setHiddenSeries((current) =>
-                    togglingHide
-                      ? [...current, seriesId]
-                      : current.filter((entry) => entry !== seriesId),
-                  );
+                        toggleHiddenSeries(seriesId);
 
-                  if (togglingHide) {
-                    if (activeSeriesId === seriesId) {
-                      setActiveIndex(null);
-                    } else if (
-                      toggledOriginalIndex >= 0 &&
-                      currentActiveOriginalIndex != null &&
-                      toggledOriginalIndex < currentActiveOriginalIndex
-                    ) {
-                      setActiveSeriesIndex((current) => Math.max(0, current - 1));
-                    }
-                    return;
-                  }
+                        if (togglingHide) {
+                          if (activeSeriesId === seriesId) {
+                            setActiveIndex(null);
+                          } else if (
+                            toggledOriginalIndex >= 0 &&
+                            currentActiveOriginalIndex != null &&
+                            toggledOriginalIndex < currentActiveOriginalIndex
+                          ) {
+                            setActiveSeriesIndex((current) => Math.max(0, current - 1));
+                          }
+                          return;
+                        }
 
-                  if (
-                    toggledOriginalIndex >= 0 &&
-                    currentActiveOriginalIndex != null &&
-                    toggledOriginalIndex < currentActiveOriginalIndex
-                  ) {
-                    setActiveSeriesIndex((current) =>
-                      Math.min(current + 1, Math.max(visibleSeries.length, 1)),
-                    );
-                  }
-                }}
+                        if (
+                          toggledOriginalIndex >= 0 &&
+                          currentActiveOriginalIndex != null &&
+                          toggledOriginalIndex < currentActiveOriginalIndex
+                        ) {
+                          setActiveSeriesIndex((current) =>
+                            Math.min(current + 1, Math.max(visibleSeries.length, 1)),
+                          );
+                        }
+                      }
+                    : undefined
+                }
               />
             ) : null}
             <CartesianActiveOverlay
@@ -351,6 +480,7 @@ export const AreaChart = <TDatum,>({
               defaultMode="axis"
               pointerPlot={pointerPlot}
               stacked={stacked}
+              stackMissing={stackMissing}
               stackSeries={stacked ? stackSeries : undefined}
               format={format}
             />
@@ -387,10 +517,17 @@ export const AreaChart = <TDatum,>({
                   pointRadius={pointRadius}
                   activeIndex={activeIndex}
                   activeSeriesId={activeSeriesId}
+                  geometryIndices={
+                    geometry && geometry.mode !== "fallback" ? geometry.sharedIndices : undefined
+                  }
+                  geometryGapXs={
+                    geometry && geometry.mode !== "fallback" ? geometry.series[0]?.gapXs : undefined
+                  }
+                  stackMissing={stackMissing}
                   {...(animate === undefined ? {} : { animate })}
                 />
               ) : (
-                visibleEntries.map(({ entry, originalIndex }) => (
+                visibleEntries.map(({ entry, originalIndex }, visibleIndex) => (
                   <AreaSeries
                     key={getSeriesId(entry, originalIndex)}
                     id={getSeriesId(entry, originalIndex)}
@@ -412,6 +549,12 @@ export const AreaChart = <TDatum,>({
                     }
                     seriesLabel={entry.label}
                     renderPoint={entry.renderPoint}
+                    geometryIndices={
+                      geometry && geometry.mode !== "fallback"
+                        ? geometry.series[visibleIndex]?.indices
+                        : undefined
+                    }
+                    geometryGapXs={geometry?.series[visibleIndex]?.gapXs}
                     {...(animate === undefined ? {} : { animate })}
                   />
                 ))
@@ -439,6 +582,15 @@ export const AreaChart = <TDatum,>({
                 yDomain={yDomain}
                 referencePoints={referencePoints}
               />
+              {resolvedCallouts.length > 0 ? (
+                <CalloutLayer
+                  callouts={resolvedCallouts}
+                  xKey={xKey}
+                  xScale={xScale}
+                  xDomain={resolvedXDomain}
+                  yDomain={yDomain}
+                />
+              ) : null}
               {plotForeground}
             </>
           ),
@@ -470,5 +622,16 @@ export const AreaChart = <TDatum,>({
         }}
       />
     </CartesianChartFrame>
+  );
+
+  if (resolvedCallouts.length === 0) {
+    return chart;
+  }
+
+  return (
+    <div data-kamod-chart-annotation-host="">
+      {chart}
+      <CalloutList callouts={resolvedCallouts} forceVisible={calloutsUseList(fallbackWidth)} />
+    </div>
   );
 };

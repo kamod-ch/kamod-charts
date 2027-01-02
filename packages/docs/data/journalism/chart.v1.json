@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "type": "line",
+  "dataset": "charging",
+  "title": "Ladepunkte in drei Beispielkantonen",
+  "description": "Fiktive Testdaten. 2025 fehlt die Meldung aus Bern. Nur vollständige Summen sind vergleichbar.",
+  "x": {
+    "field": "year",
+    "scale": "linear"
+  },
+  "aggregate": {
+    "groupBy": ["year"],
+    "metrics": [
+      {
+        "op": "sum",
+        "field": "points",
+        "as": "total"
+      },
+      {
+        "op": "count-valid",
+        "field": "points",
+        "as": "valid"
+      },
+      {
+        "op": "count",
+        "as": "expected"
+      }
+    ]
+  },
+  "resultTransforms": [
+    {
+      "type": "sort",
+      "field": "year",
+      "direction": "asc"
+    }
+  ],
+  "series": [
+    {
+      "id": "total",
+      "label": "Ladepunkte",
+      "field": "total"
+    }
+  ],
+  "interaction": {
+    "tooltip": true
+  },
+  "showGrid": true
+}

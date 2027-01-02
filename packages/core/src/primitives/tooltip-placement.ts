@@ -11,6 +11,7 @@ export interface TooltipPlacementInput {
   placement?: TooltipPlacement;
   offset?: number;
   padding?: number;
+  preferredPlacement?: ResolvedTooltipPlacement;
 }
 
 export interface TooltipPlacementResult {
@@ -107,6 +108,7 @@ export const calculateTooltipPlacement = ({
   placement = "auto",
   offset = defaultTooltipOffset,
   padding = defaultTooltipPadding,
+  preferredPlacement,
 }: TooltipPlacementInput): TooltipPlacementResult => {
   const resolve = (nextPlacement: ResolvedTooltipPlacement): TooltipPlacementResult => {
     const unclamped = unclampedPosition(
@@ -129,23 +131,16 @@ export const calculateTooltipPlacement = ({
     return { placement: nextPlacement, ...clamped };
   };
 
-  if (placement !== "auto") {
-    return resolve(placement);
-  }
-
-  let best: ResolvedTooltipPlacement = "top";
-  let bestOverflow = Number.POSITIVE_INFINITY;
-
-  for (const candidate of PLACEMENT_ORDER) {
+  const overflowFor = (nextPlacement: ResolvedTooltipPlacement): number => {
     const unclamped = unclampedPosition(
-      candidate,
+      nextPlacement,
       anchorX,
       anchorY,
       tooltipWidth,
       tooltipHeight,
       offset,
     );
-    const overflow = overflowAmount(
+    return overflowAmount(
       unclamped.left,
       unclamped.top,
       tooltipWidth,
@@ -154,6 +149,21 @@ export const calculateTooltipPlacement = ({
       boundaryHeight,
       padding,
     );
+  };
+
+  if (placement !== "auto") {
+    return resolve(placement);
+  }
+
+  if (preferredPlacement && overflowFor(preferredPlacement) === 0) {
+    return resolve(preferredPlacement);
+  }
+
+  let best: ResolvedTooltipPlacement = "top";
+  let bestOverflow = Number.POSITIVE_INFINITY;
+
+  for (const candidate of PLACEMENT_ORDER) {
+    const overflow = overflowFor(candidate);
 
     if (overflow === 0) {
       return resolve(candidate);

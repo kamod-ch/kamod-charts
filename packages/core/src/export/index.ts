@@ -6,4 +6,11 @@ export type {
   EmbedChartSvgStyles,
   SerializeChartSvgOptions,
 } from "./types";
-export type { CsvCellValue, CsvColumn, CsvExportScope, SerializeChartDataCsvOptions } from "./csv";
+export type {
+  ChartCsvWindow,
+  CsvCellValue,
+  CsvColumn,
+  CsvExportOrder,
+  CsvExportScope,
+  SerializeChartDataCsvOptions,
+} from "./csv";

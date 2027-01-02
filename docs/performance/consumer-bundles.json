@@ -1,0 +1,361 @@
+{
+  "config": {
+    "bundler": "vite",
+    "vite": "8.4.2",
+    "minify": true,
+    "treeshake": true,
+    "sourceAliases": false,
+    "charts": "packages/core/dist",
+    "preact": "bundled 11.3.0",
+    "css": "Chart scenarios import @kamod-ch/charts/theme.css. Vite extracts one stylesheet. The empty app imports no chart CSS.",
+    "compression": {
+      "perFile": true,
+      "gzip": "zlib gzip",
+      "brotliQuality": 11
+    },
+    "outputs": "independent dist/scenarios/<name>"
+  },
+  "notMeasured": [
+    "Root import versus the /line subpath for the same chart.",
+    "Comparison with Recharts or any other chart library.",
+    "Gzip or Brotli of one concatenated payload. Reported gzip and Brotli are sums of per-file sizes."
+  ],
+  "scenarios": [
+    {
+      "name": "empty",
+      "initial": {
+        "bytes": 11640,
+        "gzip": 4981,
+        "brotli": 4514,
+        "js": {
+          "bytes": 11640,
+          "gzip": 4981,
+          "brotli": 4514
+        },
+        "css": {
+          "bytes": 0,
+          "gzip": 0,
+          "brotli": 0
+        }
+      },
+      "dynamic": {
+        "bytes": 0,
+        "gzip": 0,
+        "brotli": 0,
+        "js": {
+          "bytes": 0,
+          "gzip": 0,
+          "brotli": 0
+        },
+        "css": {
+          "bytes": 0,
+          "gzip": 0,
+          "brotli": 0
+        }
+      },
+      "deltaFromEmpty": {
+        "bytes": 0,
+        "gzip": 0,
+        "brotli": 0
+      },
+      "files": {
+        "initial": ["assets/index-B7abbKpB.js"],
+        "dynamic": []
+      },
+      "browser": {
+        "rendered": true,
+        "chartSurfaces": 0,
+        "motionRequests": 0
+      },
+      "motionModules": 0
+    },
+    {
+      "name": "line",
+      "initial": {
+        "bytes": 157811,
+        "gzip": 52207,
+        "brotli": 46024,
+        "js": {
+          "bytes": 155631,
+          "gzip": 51448,
+          "brotli": 45387
+        },
+        "css": {
+          "bytes": 2180,
+          "gzip": 759,
+          "brotli": 637
+        }
+      },
+      "dynamic": {
+        "bytes": 0,
+        "gzip": 0,
+        "brotli": 0,
+        "js": {
+          "bytes": 0,
+          "gzip": 0,
+          "brotli": 0
+        },
+        "css": {
+          "bytes": 0,
+          "gzip": 0,
+          "brotli": 0
+        }
+      },
+      "deltaFromEmpty": {
+        "bytes": 146171,
+        "gzip": 47226,
+        "brotli": 41510
+      },
+      "files": {
+        "initial": ["assets/index-CN6WVOiw.js", "assets/index-FqqU5_Uf.css"],
+        "dynamic": []
+      },
+      "browser": {
+        "rendered": true,
+        "chartSurfaces": 1,
+        "motionRequests": 0
+      },
+      "motionModules": 0
+    },
+    {
+      "name": "bar",
+      "initial": {
+        "bytes": 110839,
+        "gzip": 39232,
+        "brotli": 34793,
+        "js": {
+          "bytes": 108659,
+          "gzip": 38473,
+          "brotli": 34156
+        },
+        "css": {
+          "bytes": 2180,
+          "gzip": 759,
+          "brotli": 637
+        }
+      },
+      "dynamic": {
+        "bytes": 0,
+        "gzip": 0,
+        "brotli": 0,
+        "js": {
+          "bytes": 0,
+          "gzip": 0,
+          "brotli": 0
+        },
+        "css": {
+          "bytes": 0,
+          "gzip": 0,
+          "brotli": 0
+        }
+      },
+      "deltaFromEmpty": {
+        "bytes": 99199,
+        "gzip": 34251,
+        "brotli": 30279
+      },
+      "files": {
+        "initial": ["assets/index-CoWcMPEv.js", "assets/index-FqqU5_Uf.css"],
+        "dynamic": []
+      },
+      "browser": {
+        "rendered": true,
+        "chartSurfaces": 1,
+        "motionRequests": 0
+      },
+      "motionModules": 0
+    },
+    {
+      "name": "donut",
+      "initial": {
+        "bytes": 63628,
+        "gzip": 21103,
+        "brotli": 18880,
+        "js": {
+          "bytes": 61448,
+          "gzip": 20344,
+          "brotli": 18243
+        },
+        "css": {
+          "bytes": 2180,
+          "gzip": 759,
+          "brotli": 637
+        }
+      },
+      "dynamic": {
+        "bytes": 0,
+        "gzip": 0,
+        "brotli": 0,
+        "js": {
+          "bytes": 0,
+          "gzip": 0,
+          "brotli": 0
+        },
+        "css": {
+          "bytes": 0,
+          "gzip": 0,
+          "brotli": 0
+        }
+      },
+      "deltaFromEmpty": {
+        "bytes": 51988,
+        "gzip": 16122,
+        "brotli": 14366
+      },
+      "files": {
+        "initial": ["assets/index-B5bBYrle.js", "assets/index-FqqU5_Uf.css"],
+        "dynamic": []
+      },
+      "browser": {
+        "rendered": true,
+        "chartSurfaces": 1,
+        "motionRequests": 0
+      },
+      "motionModules": 0
+    },
+    {
+      "name": "dashboard",
+      "initial": {
+        "bytes": 174934,
+        "gzip": 57203,
+        "brotli": 49947,
+        "js": {
+          "bytes": 172754,
+          "gzip": 56444,
+          "brotli": 49310
+        },
+        "css": {
+          "bytes": 2180,
+          "gzip": 759,
+          "brotli": 637
+        }
+      },
+      "dynamic": {
+        "bytes": 0,
+        "gzip": 0,
+        "brotli": 0,
+        "js": {
+          "bytes": 0,
+          "gzip": 0,
+          "brotli": 0
+        },
+        "css": {
+          "bytes": 0,
+          "gzip": 0,
+          "brotli": 0
+        }
+      },
+      "deltaFromEmpty": {
+        "bytes": 163294,
+        "gzip": 52222,
+        "brotli": 45433
+      },
+      "files": {
+        "initial": ["assets/index-DlwS_eE2.js", "assets/index-FqqU5_Uf.css"],
+        "dynamic": []
+      },
+      "browser": {
+        "rendered": true,
+        "chartSurfaces": 2,
+        "motionRequests": 0
+      },
+      "motionModules": 0
+    },
+    {
+      "name": "motion-line",
+      "initial": {
+        "bytes": 227435,
+        "gzip": 73570,
+        "brotli": 62880,
+        "js": {
+          "bytes": 225255,
+          "gzip": 72811,
+          "brotli": 62243
+        },
+        "css": {
+          "bytes": 2180,
+          "gzip": 759,
+          "brotli": 637
+        }
+      },
+      "dynamic": {
+        "bytes": 0,
+        "gzip": 0,
+        "brotli": 0,
+        "js": {
+          "bytes": 0,
+          "gzip": 0,
+          "brotli": 0
+        },
+        "css": {
+          "bytes": 0,
+          "gzip": 0,
+          "brotli": 0
+        }
+      },
+      "deltaFromEmpty": {
+        "bytes": 215795,
+        "gzip": 68589,
+        "brotli": 58366
+      },
+      "files": {
+        "initial": ["assets/index-Dob23imX.js", "assets/index-FqqU5_Uf.css"],
+        "dynamic": []
+      },
+      "browser": {
+        "rendered": true,
+        "chartSurfaces": 1,
+        "motionRequests": 0
+      },
+      "motionModules": 9
+    },
+    {
+      "name": "editorial",
+      "initial": {
+        "bytes": 278190,
+        "gzip": 88000,
+        "brotli": 75860,
+        "js": {
+          "bytes": 276010,
+          "gzip": 87241,
+          "brotli": 75223
+        },
+        "css": {
+          "bytes": 2180,
+          "gzip": 759,
+          "brotli": 637
+        }
+      },
+      "dynamic": {
+        "bytes": 2472,
+        "gzip": 1148,
+        "brotli": 986,
+        "js": {
+          "bytes": 2472,
+          "gzip": 1148,
+          "brotli": 986
+        },
+        "css": {
+          "bytes": 0,
+          "gzip": 0,
+          "brotli": 0
+        }
+      },
+      "deltaFromEmpty": {
+        "bytes": 266550,
+        "gzip": 83019,
+        "brotli": 71346
+      },
+      "files": {
+        "initial": ["assets/index-CHBYjUDL.js", "assets/index-FqqU5_Uf.css"],
+        "dynamic": ["assets/png-B5fs5MCG.js"]
+      },
+      "browser": {
+        "rendered": true,
+        "chartSurfaces": 1,
+        "motionRequests": 0
+      },
+      "motionModules": 0
+    }
+  ]
+}

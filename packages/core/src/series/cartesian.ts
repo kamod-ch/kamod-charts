@@ -1,7 +1,15 @@
+import { useMemo } from "preact/hooks";
 import type { DataAccessor } from "../core";
 import { normalizeAccessor, useChartContext } from "../core";
+import { getScalePosition, type AxisTickValue } from "../axes/ticks";
 import {
+  resolveDisplayedNumericDomain,
+  resolveDisplayedTimeDomain,
+} from "../charts/cartesian-projection";
+import {
+  createBandScale,
   createLinearScale,
+  createLogScale,
   createPointScale,
   createTimeScale,
   inferCategoricalDomain,
@@ -28,6 +36,8 @@ export interface CartesianScaleOptions<TDatum> {
   xScale?: ScaleKind;
   xDomain?: readonly [number, number] | readonly [Date, Date] | readonly string[];
   yDomain?: readonly [number, number];
+  yScale?: "linear" | "log";
+  logBase?: number;
   nice?: boolean | number;
 }
 
@@ -52,13 +62,15 @@ const indexAccessor = <TDatum>(_datum: TDatum, index: number): number => index;
 export const inferCombinedNumericDomain = <TDatum>(
   data: readonly TDatum[],
   accessors: readonly DataAccessor<TDatum, number | null | undefined>[],
+  sourceIndices?: readonly number[],
 ): NumericDomain => {
   const values: number[] = [];
 
   for (const accessor of accessors) {
     const read = normalizeAccessor(accessor);
-    for (const [index, datum] of data.entries()) {
-      const value = read(datum, index);
+    for (let position = 0; position < data.length; position += 1) {
+      const index = sourceIndices?.[position] ?? position;
+      const value = read(data[position]!, index);
       if (typeof value === "number" && Number.isFinite(value)) {
         values.push(value);
       }
@@ -75,6 +87,8 @@ export const createCartesianScales = <TDatum>({
   xScale,
   xDomain,
   yDomain,
+  yScale,
+  logBase,
   xRange,
   yRange,
   nice = false,
@@ -91,16 +105,23 @@ export const createCartesianScales = <TDatum>({
               data,
               accessor: resolvedXKey as DataAccessor<TDatum, Date | null | undefined>,
             });
-      return createTimeScale({ domain, range: xRange, nice });
+      return createTimeScale({
+        domain: resolveDisplayedTimeDomain(domain, nice),
+        range: xRange,
+      });
     }
 
-    if (resolvedXScale === "point" || resolvedXScale === "band") {
+    if (resolvedXScale === "band" || resolvedXScale === "point") {
       const domain = inferCategoricalDomain(
         data,
         resolvedXKey,
-        Array.isArray(xDomain) && typeof xDomain[0] === "string" ? xDomain : undefined,
+        Array.isArray(xDomain) && typeof xDomain[0] === "string"
+          ? (xDomain as readonly string[])
+          : undefined,
       );
-      return createPointScale({ domain, range: xRange });
+      return resolvedXScale === "band"
+        ? createBandScale({ domain, range: xRange })
+        : createPointScale({ domain, range: xRange });
     }
 
     const domain =
@@ -110,11 +131,20 @@ export const createCartesianScales = <TDatum>({
             data,
             accessor: resolvedXKey as DataAccessor<TDatum, number | null | undefined>,
           });
-    return createLinearScale({ domain, range: xRange, nice });
+    return createLinearScale({
+      domain: resolveDisplayedNumericDomain(domain, nice),
+      range: xRange,
+    });
   })();
 
-  const nextYDomain = yDomain ?? inferNumericDomain({ data, accessor: yKey });
-  const nextYScale = createLinearScale({ domain: nextYDomain, range: yRange, nice });
+  const nextYDomain = resolveDisplayedNumericDomain(
+    yDomain ?? inferNumericDomain({ data, accessor: yKey }),
+    nice,
+  );
+  const nextYScale =
+    yScale === "log"
+      ? createLogScale({ domain: nextYDomain, range: yRange, base: logBase })
+      : createLinearScale({ domain: nextYDomain, range: yRange });
 
   return { xScale: nextXScale, yScale: nextYScale };
 };
@@ -125,21 +155,45 @@ export const useCartesianScales = <TDatum>({
   xScale,
   xDomain,
   yDomain,
+  yScale,
+  logBase,
   nice = false,
 }: CartesianScaleOptions<TDatum>): { xScale: AxisScale; yScale: AxisScale } => {
   const { data, plotArea, xKey: contextXKey, xScale: contextXScale } = useChartContext<TDatum>();
+  const resolvedXKey = xKey ?? contextXKey;
+  const resolvedXScale = xScale ?? contextXScale;
+  const plotWidth = plotArea.width;
+  const plotHeight = plotArea.height;
 
-  return createCartesianScales({
-    data,
-    xKey: xKey ?? contextXKey,
-    yKey,
-    xScale: xScale ?? contextXScale,
-    xDomain,
-    yDomain,
-    xRange: [0, plotArea.width],
-    yRange: [plotArea.height, 0],
-    nice,
-  });
+  return useMemo(
+    () =>
+      createCartesianScales({
+        data,
+        xKey: resolvedXKey,
+        yKey,
+        xScale: resolvedXScale,
+        xDomain,
+        yDomain,
+        yScale,
+        logBase,
+        xRange: [0, plotWidth],
+        yRange: [plotHeight, 0],
+        nice,
+      }),
+    [
+      data,
+      logBase,
+      nice,
+      plotHeight,
+      plotWidth,
+      resolvedXKey,
+      resolvedXScale,
+      xDomain,
+      yDomain,
+      yKey,
+      yScale,
+    ],
+  );
 };
 
 export const getCartesianPoints = <TDatum>(
@@ -155,11 +209,11 @@ export const getCartesianPoints = <TDatum>(
   return data.map((datum, index) => {
     const xValue = readX(datum, index);
     const yValue = readY(datum, index);
-    const x = xValue == null ? null : (xScale(xValue as never) ?? null);
-    const y =
-      typeof yValue === "number" && Number.isFinite(yValue)
-        ? (yScale(yValue as never) ?? null)
-        : null;
+    const x = xValue == null ? null : (getScalePosition(xScale, xValue as AxisTickValue) ?? null);
+    const logarithmic = typeof (yScale as { base?: unknown }).base === "function";
+    const plottable =
+      typeof yValue === "number" && Number.isFinite(yValue) && (!logarithmic || yValue > 0);
+    const y = plottable ? (yScale(yValue as never) ?? null) : null;
 
     return {
       datum,
@@ -168,7 +222,8 @@ export const getCartesianPoints = <TDatum>(
       yValue,
       x,
       y,
-      defined: typeof x === "number" && typeof y === "number",
+      defined:
+        typeof x === "number" && typeof y === "number" && Number.isFinite(x) && Number.isFinite(y),
     };
   });
 };

@@ -45,5 +45,8 @@ describe("Chart SSR", () => {
     expect(markup).toContain('width="640"');
     expect(markup).toContain('height="200"');
     expect(markup).toContain("Keine Daten verfügbar");
+    expect(markup).toContain("data-kamod-chart-empty-frame");
+    expect(markup).toContain('x="320"');
+    expect(markup).toContain('y="100"');
   });
 });

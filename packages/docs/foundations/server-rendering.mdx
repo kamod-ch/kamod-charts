@@ -1,0 +1,25 @@
+---
+title: Server rendering
+description: Preact SSR for two charts, and the Otok island shape that was inspected but not executed.
+---
+
+# Server rendering
+
+`packages/core/tests/ssr-dashboard.test.tsx` renders a line chart and an area chart with `preact-render-to-string`. Both use fixed width, stable ids, `format={{ locale: "de-CH", timeZone: "Europe/Zurich" }}`, dates rebuilt from ISO strings, a gradient, and plot clipping. The same string is hydrated in the test. A copy is written to `packages/browser-fixture/public/ssr-dashboard.html` for the no-JavaScript browser check.
+
+Import the charts from the package subpaths `@kamod-ch/charts/line` and `@kamod-ch/charts/area` after `pnpm --filter @kamod-ch/charts build`. The static export entry does not call browser APIs at import time. PNG export stays on `@kamod-ch/charts/export/png`.
+
+## Otok
+
+Otok `2.3.3` in the sibling `otok` repository is a Hono and Preact islands runtime. A page renders server HTML and hydrates an island with `Island` from `@kamod-ch/otok/client`:
+
+```tsx
+import { Island } from "@kamod-ch/otok/client";
+import RevenueChart from "../islands/revenue-chart";
+
+export default function Page() {
+  return <Island component={RevenueChart} props={{ points }} strategy="load" />;
+}
+```
+
+That recipe matches `otok/README.md` and the static adapter example `examples/adapters/static`. No Otok application was installed or started in this run. The executed path is the Preact SSR test and the static HTML file above.

@@ -12,6 +12,7 @@ import {
   type PieSortComparator,
 } from "./pie-geometry";
 import { resolvePieRoseOptions, type PieRose } from "./pie-rose";
+import { PieCenterContent } from "./pie-center-content";
 import { PieLabelLayer } from "./pie-label-layer";
 import { layoutPieLabels, type PieLabels } from "./pie-label";
 import {
@@ -205,7 +206,11 @@ export const PieSeries = <TDatum,>({
         transform={pieSeriesTransform(layout)}
       >
         {emptyContent}
-        {centerContent ? <g transform={centerTransform}>{centerContent}</g> : null}
+        <PieCenterContent
+          content={centerContent}
+          transform={centerTransform}
+          innerRadius={layout.innerRadius}
+        />
       </g>
     );
   }
@@ -251,13 +256,23 @@ export const PieSeries = <TDatum,>({
                 layout,
                 onSlicePointerMove,
               )}
-              onPointerLeave={onSlicePointerLeave}
+              onPointerLeave={(event) => {
+                const next = event.relatedTarget;
+                if (next instanceof Element && next.closest("[data-kamod-chart-pie-segment]")) {
+                  return;
+                }
+                onSlicePointerLeave?.();
+              }}
             />
           </g>
         );
       })}
       <PieLabelLayer layouts={labelLayouts} />
-      {centerContent ? <g transform={centerTransform}>{centerContent}</g> : null}
+      <PieCenterContent
+        content={centerContent}
+        transform={centerTransform}
+        innerRadius={layout.innerRadius}
+      />
     </g>
   );
 };

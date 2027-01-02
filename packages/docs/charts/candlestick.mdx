@@ -1,0 +1,48 @@
+---
+title: Candlestick chart
+description: OHLC candles with gaps left empty.
+---
+
+import { CandlestickChart } from "@kamod-ch/charts/candlestick";
+
+export const sessionCandles = [
+  { time: Date.UTC(2024, 0, 2), open: 10, high: 14, low: 9, close: 12 },
+  { time: Date.UTC(2024, 0, 4), open: 12, high: 15, low: 8, close: 11 },
+  { time: Date.UTC(2024, 0, 5), open: 11, high: 13, low: 10, close: 13 },
+  { time: Date.UTC(2024, 0, 8), open: 13, high: 16, low: 12, close: 15 },
+  { time: Date.UTC(2024, 0, 9), open: 15, high: 15.5, low: 12, close: 12.5 },
+  { time: Date.UTC(2024, 0, 10), open: 12.5, high: 14, low: 11, close: 13 },
+];
+
+# Candlestick chart
+
+Import `CandlestickChart` from `@kamod-ch/charts/candlestick`. A candle is drawn only when `low <= min(open, close) <= max(open, close) <= high`. Invalid rows stay in the table and are not replaced. Body width uses the smaller neighbor gap and never exceeds `maxBodyWidth` (default 18). Aggregation uses the first open, the highest high, the lowest low, and the last close. Set `responsive` to fill the host width.
+
+```tsx
+import { CandlestickChart } from "@kamod-ch/charts/candlestick";
+
+const candles = [
+  { time: Date.UTC(2024, 0, 2), open: 10, high: 14, low: 9, close: 12 },
+  { time: Date.UTC(2024, 0, 4), open: 12, high: 15, low: 8, close: 11 },
+];
+
+export function SessionChart() {
+  return <CandlestickChart candles={candles} timeZone="UTC" title="Synthetic session" />;
+}
+```
+
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <CandlestickChart
+    candles={sessionCandles}
+    height={280}
+    initialWidth={640}
+    responsive
+    aspectRatio={2.3}
+    timeZone="UTC"
+    title="Synthetic session"
+  />
+  <p class="mt-3 mb-0 text-sm text-muted-foreground">
+    Synthetic session. 3 Jan stays empty. Hover or use arrow keys to read open, high, low, and
+    close.
+  </p>
+</div>

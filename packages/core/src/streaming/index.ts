@@ -10,6 +10,7 @@ export {
   useTimeSeriesBuffer,
   type TimeSeriesBufferMode,
   type TimeSeriesBufferView,
+  type TimeSeriesVisualScheduler,
   type UseTimeSeriesBufferOptions,
   type UseTimeSeriesBufferResult,
 } from "./use-time-series-buffer";

@@ -1,3 +1,4 @@
+import { useMemo } from "preact/hooks";
 import { area } from "d3-shape";
 import { pointKey, uniquifyKeys } from "../animation/keys";
 import { normalizeAccessor, useChartContext, type DataAccessor } from "../core";
@@ -12,8 +13,14 @@ import {
   resolveAreaStrokeStyle,
   shouldShowAreaPoints,
 } from "./area-style";
-import { getStackedValues, type StackSeries } from "./stack";
+import {
+  getStackedValues,
+  isDefinedStackSeriesIndex,
+  type StackSeries,
+  type StackedValue,
+} from "./stack";
 import { useCartesianScales } from "./cartesian";
+import { applyStackedLayerGeometry, readStackedX } from "./geometry-points";
 import { resolveCurve, type LineCurve } from "./paths";
 
 export interface StackedAreaSeriesProps<TDatum> {
@@ -32,7 +39,12 @@ export interface StackedAreaSeriesProps<TDatum> {
   pointRadius?: number;
   activeIndex?: number | null;
   activeSeriesId?: string | null;
+  geometryIndices?: readonly number[];
+  geometryGapXs?: readonly number[];
+  stackMissing?: import("./stack").StackMissingMode;
 }
+
+type DrawnStackedAreaPoint<TDatum> = StackedValue<TDatum> & { gapBreak?: boolean };
 
 export const StackedAreaSeries = <TDatum,>({
   series,
@@ -50,6 +62,9 @@ export const StackedAreaSeries = <TDatum,>({
   pointRadius = 2.5,
   activeIndex = null,
   activeSeriesId = null,
+  geometryIndices,
+  geometryGapXs,
+  stackMissing = "zero",
 }: StackedAreaSeriesProps<TDatum>) => {
   const { data, xKey: contextXKey, ids } = useChartContext<TDatum>();
   const resolvedXKey = xKey ?? contextXKey;
@@ -61,7 +76,7 @@ export const StackedAreaSeries = <TDatum,>({
     yDomain,
   });
   const readX = normalizeAccessor(resolvedXKey ?? ((_datum: TDatum, index: number) => index));
-  const layers = getStackedValues(data, series);
+  const layers = useMemo(() => getStackedValues(data, series), [data, series]);
   const renderPoints = shouldShowAreaPoints(showPoints, data.length);
 
   return (
@@ -84,24 +99,48 @@ export const StackedAreaSeries = <TDatum,>({
         </defs>
       ) : null}
       {layers.map((layer, layerIndex) => {
+        const drawnLayer = applyStackedLayerGeometry(
+          layer,
+          geometryIndices,
+          geometryGapXs,
+          (point) => readStackedX(point, readX),
+          (point) => ({ ...point, gapBreak: true }),
+        );
         const seriesId = series[layerIndex]?.id ?? `series-${layerIndex}`;
         const color = series[layerIndex]?.color ?? `var(--chart-${(layerIndex % 4) + 1})`;
         const gradientId = createAreaGradientId(ids.root, seriesId);
         const pathFill = resolveAreaPathFill(fill, color, opacity, gradientId);
         const strokeStyle = resolveAreaStrokeStyle(outline, color, strokeWidth, strokeDasharray);
-        const path = area<(typeof layer)[number]>()
+        const path = area<DrawnStackedAreaPoint<TDatum>>()
+          .defined(
+            (point) =>
+              !point.gapBreak &&
+              (stackMissing !== "gap" ||
+                isDefinedStackSeriesIndex(point.datum, point.index, series, layerIndex)),
+          )
           .x((point) => scales.xScale(readX(point.datum, point.index) as never) ?? 0)
           .y0((point) => scales.yScale(point.y0 as never) ?? 0)
           .y1((point) => scales.yScale(point.y1 as never) ?? 0)
-          .curve(resolveCurve(curve))(layer);
+          .curve(resolveCurve(curve))(drawnLayer);
         const keys = uniquifyKeys(
-          layer.map((point) => pointKey(seriesId, readX(point.datum, point.index), point.index)),
+          drawnLayer.map((point) =>
+            pointKey(seriesId, readX(point.datum, point.index), point.index),
+          ),
         );
-        const markerPoints = layer.flatMap((point, pointIndex) => {
+        const markerPoints = drawnLayer.flatMap((point, pointIndex) => {
+          if (point.gapBreak) {
+            return [];
+          }
           const raw = series[layerIndex]?.value;
           const readValue = raw ? normalizeAccessor(raw) : () => 0;
           const value = readValue(point.datum, point.index);
           if (typeof value !== "number" || !Number.isFinite(value)) {
+            return [];
+          }
+          if (
+            stackMissing === "gap" &&
+            !isDefinedStackSeriesIndex(point.datum, point.index, series, layerIndex)
+          ) {
             return [];
           }
 

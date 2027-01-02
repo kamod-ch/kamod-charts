@@ -1,0 +1,40 @@
+---
+title: Small multiples
+description: A responsive grid of line charts with one shared X selection and comparable Y scales.
+---
+
+import { SmallMultiplesDemo } from "../components/examples/SmallMultiplesDemo";
+
+# Small multiples
+
+Import `SmallMultiples` from `@kamod-ch/charts/small-multiples`. It places existing `LineChart` instances in a CSS grid and synchronizes them with `createChartGroup`. Selection uses the year value, not a shared row index. Panels may store the same years in a different order.
+
+`MultiPaneChart` stacks panes in one column and measures one width. Small multiples wrap into one, two, or more columns. The existing grid is enough; this view adds no layout dependency.
+
+Shared Y domains are the comparison default. Set `independentY` only when each panel must use its own extent. Every panel then shows `Independent scale`.
+
+```tsx
+import { SmallMultiples } from "@kamod-ch/charts/small-multiples";
+
+export function Cantons({ rows }) {
+  return (
+    <SmallMultiples
+      rows={rows}
+      columns={2}
+      initialYear={2024}
+      title="Charging points"
+      seriesLabel="Ladepunkte"
+    />
+  );
+}
+```
+
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <SmallMultiplesDemo />
+</div>
+
+A year change shows that year in every panel, or `fehlende Meldung` when the report is missing. Hover may move the shared year. It does not filter panels or rows. One legend sits above the grid. The table is the accessible alternative.
+
+Limits: each panel is a full line chart. Twenty-six panels are practical for this journalism set. Hundreds of panels would need a lighter mark. Year selection walks every panel subscription. The table stays complete when a chart is too small to read.
+
+Measured locally: the published `small-multiples.js` entry is 944 bytes and reuses the line-chart chunks. Selecting 2025 across 26 panels updated the shared year in 48 ms in Chromium. `group.select` itself took 0.1 ms; the rest is panel re-render. Slim `@kamod-ch/charts/line` does not load this grid.

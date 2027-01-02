@@ -106,21 +106,29 @@ export const isXValueWithinDomain = (
   return comparableX >= min && comparableX <= max;
 };
 
+export const visibleSourceIndices = <TDatum>(
+  data: readonly TDatum[],
+  xKey: DataAccessor<TDatum, string | number | Date | null | undefined> | undefined,
+  xScale: ChartCartesianScaleKind | undefined,
+  xDomain: ChartXViewportDomain,
+): number[] => {
+  const indices: number[] = [];
+  for (const [index, datum] of data.entries()) {
+    const comparable = readComparableX(datum, index, xKey, xScale);
+    if (comparable != null && isXValueWithinDomain(comparable, xDomain)) {
+      indices.push(index);
+    }
+  }
+  return indices;
+};
+
 export const filterDataForVisibleYAutoscale = <TDatum>(
   data: readonly TDatum[],
   xKey: DataAccessor<TDatum, string | number | Date | null | undefined> | undefined,
   xScale: ChartCartesianScaleKind | undefined,
   xDomain: ChartXViewportDomain,
-): readonly TDatum[] => {
-  const rows: TDatum[] = [];
-  for (const [index, datum] of data.entries()) {
-    const comparable = readComparableX(datum, index, xKey, xScale);
-    if (comparable != null && isXValueWithinDomain(comparable, xDomain)) {
-      rows.push(datum);
-    }
-  }
-  return rows;
-};
+): readonly TDatum[] =>
+  visibleSourceIndices(data, xKey, xScale, xDomain).map((index) => data[index]!);
 
 export const minXViewportSpan = (xScale?: ChartCartesianScaleKind): number =>
   xScale === "time" ? 1 : Number.EPSILON;
@@ -133,43 +141,27 @@ export const clampXViewportDomain = (
 ): ChartXViewportDomain => {
   const [viewStart, viewEnd] = normalizeChartXDomain(domain);
   const [extentStart, extentEnd] = normalizeChartXDomain(extents);
-  const minSpan = minSpanOverride ?? minXViewportSpan(xScale);
-
-  if (viewStart instanceof Date && viewEnd instanceof Date) {
-    const extentMin = extentStart instanceof Date ? extentStart.getTime() : 0;
-    const extentMax = extentEnd instanceof Date ? extentEnd.getTime() : 0;
-    let start = viewStart.getTime();
-    let end = viewEnd.getTime();
-    if (end - start < minSpan) {
-      end = start + minSpan;
-    }
-    if (start < extentMin) {
-      start = extentMin;
-      end = Math.max(start + minSpan, end);
-    }
-    if (end > extentMax) {
-      end = extentMax;
-      start = Math.min(end - minSpan, start);
-    }
-    return normalizeChartXDomain([new Date(start), new Date(end)]);
-  }
-
-  let start = viewStart as number;
-  let end = viewEnd as number;
-  const extentMin = extentStart as number;
-  const extentMax = extentEnd as number;
-  if (end - start < minSpan) {
-    end = start + minSpan;
-  }
-  if (start < extentMin) {
-    start = extentMin;
-    end = Math.max(start + minSpan, end);
-  }
-  if (end > extentMax) {
-    end = extentMax;
-    start = Math.min(end - minSpan, start);
-  }
-  return normalizeChartXDomain([start, end]);
+  const value = (bound: number | Date) => (bound instanceof Date ? bound.getTime() : bound);
+  const min = value(extentStart);
+  const max = value(extentEnd);
+  const desiredMin = value(viewStart);
+  const desiredMax = value(viewEnd);
+  const requestedMinSpan = minSpanOverride ?? minXViewportSpan(xScale);
+  const minSpan = Number.isFinite(requestedMinSpan)
+    ? Math.max(0, requestedMinSpan)
+    : minXViewportSpan(xScale);
+  const output = (start: number, end: number): ChartXViewportDomain =>
+    xScale === "time" || viewStart instanceof Date
+      ? [new Date(start), new Date(end)]
+      : [start, end];
+  if (![min, max, desiredMin, desiredMax].every(Number.isFinite))
+    return normalizeChartXDomain(extents);
+  const span = Math.min(max - min, Math.max(minSpan, desiredMax - desiredMin));
+  if (span >= max - min) return output(min, max);
+  // Shift a partially or wholly outside window instead of shrinking it on every pan.
+  // This also keeps degenerate extents (one sampled row) inside the data range.
+  const start = Math.max(min, Math.min(desiredMin, max - span));
+  return output(start, Math.min(max, start + span));
 };
 
 export const panXViewportDomain = (
@@ -294,4 +286,39 @@ export const createTrailingTimeWindowDomain = (
   const endMs = end.getTime();
   const startMs = endMs - Math.max(1, windowMs);
   return clampXViewportDomain([new Date(startMs), new Date(endMs)], extents, "time");
+};
+
+/**
+ * Live windows follow the latest extent. A paused window stays put and is only
+ * clamped when history shrinks. Resuming jumps to the current end.
+ */
+export const resolveFollowWindow = ({
+  paused,
+  current,
+  extents,
+  span,
+  xScale,
+}: {
+  paused: boolean;
+  current?: ChartXViewportDomain;
+  extents: ChartXViewportDomain | null;
+  span: number;
+  xScale?: ChartCartesianScaleKind;
+}): ChartXViewportDomain | undefined => {
+  if (!extents) {
+    return current;
+  }
+  if (paused && current) {
+    return clampXViewportDomain(current, extents, xScale);
+  }
+  if (xScale === "time" && extents[1] instanceof Date) {
+    return createTrailingTimeWindowDomain(extents[1], span, extents);
+  }
+  const end = extents[1] as number;
+  const start = extents[0] as number;
+  return clampXViewportDomain(
+    [end - Math.max(span, end - start > 0 ? span : 0), end],
+    extents,
+    xScale,
+  );
 };

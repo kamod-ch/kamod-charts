@@ -49,29 +49,68 @@ const LATENCY_MS = [
   240,
 ];
 
-export function HistogramLatencyExample(): JSX.Element {
+type HistogramBar = {
+  bin: string;
+  count: number;
+  left: number;
+  right: number;
+  label: string;
+};
+
+export function HistogramLatencyExample({ compact = false }: { compact?: boolean }): JSX.Element {
   const histogram = useMemo(() => computeHistogramBins(LATENCY_MS, { binCount: 8 }), []);
-  const barData = useMemo(() => histogramBinsToBarData(histogram), [histogram]);
+  const barData = useMemo<HistogramBar[]>(
+    () =>
+      histogramBinsToBarData(histogram).map((row) => ({
+        ...row,
+        label: compact ? String(row.left) : row.bin,
+      })),
+    [compact, histogram],
+  );
 
   return (
-    <div class="space-y-3" data-kamod-histogram-recipe="">
-      <p class="text-sm text-muted-foreground">
-        Count-based histogram (not density). Tooltip shows the interval label and request count.
-      </p>
+    <div
+      class={compact ? "min-w-0 space-y-2" : "min-w-0 space-y-3"}
+      data-kamod-histogram-recipe=""
+      data-compact={compact ? "true" : undefined}
+    >
+      {compact ? null : (
+        <p class="text-sm text-muted-foreground">
+          Count-based histogram (not density). Tooltip shows the interval label and request count.
+        </p>
+      )}
       <BarChart
         data={barData}
-        xKey="bin"
+        xKey="label"
         series={[{ key: "count", id: "count", label: "Requests" }]}
-        height={260}
-        initialWidth={720}
+        height={compact ? 216 : 300}
+        initialWidth={compact ? 320 : 640}
         responsive
+        margin={
+          compact
+            ? { top: 12, right: 16, bottom: 50, left: 32 }
+            : { top: 16, right: 20, bottom: 76, left: 44 }
+        }
         showGrid
-        tooltip
+        tooltip={{
+          render: (context) => {
+            const row = barData[context.index];
+            return (
+              <div>
+                {row?.bin ?? context.xLabel}: {row?.count ?? 0} requests
+              </div>
+            );
+          },
+        }}
+        tickCollision="rotate"
+        tickRotation={-40}
         title="API latency distribution"
         description="Synthetic response times in milliseconds"
       />
       <p class="text-xs text-muted-foreground">
-        Assigned {histogram.assignedCount} samples · skipped {histogram.skippedCount} invalid values
+        {compact
+          ? `${histogram.assignedCount} samples · ${histogram.skippedCount} skipped · latency in ms`
+          : `Assigned ${histogram.assignedCount} samples · skipped ${histogram.skippedCount} invalid values`}
       </p>
     </div>
   );

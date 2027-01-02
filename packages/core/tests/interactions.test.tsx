@@ -143,6 +143,142 @@ describe("phase 6 interactions", () => {
     }
   });
 
+  it("drops a pointer sample when leave, cancel, Escape, or unmount happens first", () => {
+    let frame: FrameRequestCallback | undefined;
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+      frame = callback;
+      return 1;
+    });
+    vi.stubGlobal("cancelAnimationFrame", () => {});
+
+    const chart = (
+      <LineChart
+        data={data}
+        xKey="date"
+        xScale="time"
+        series={[{ key: "revenue", id: "revenue", label: "Revenue" }]}
+        width={CHART_WIDTH}
+        height={CHART_HEIGHT}
+        tooltip
+      />
+    );
+
+    try {
+      const leave = render(chart);
+      const leaveSurface = requireSurface(leave.container);
+      mockSurfaceRect(leaveSurface);
+      fireEvent.pointerMove(leaveSurface, { clientX: CHART_WIDTH - 50, clientY: 100 });
+      fireEvent.pointerLeave(leaveSurface);
+      act(() => frame?.(0));
+      expect(leave.container.querySelector("[data-kamod-chart-tooltip]")).toBeNull();
+      leave.unmount();
+
+      frame = undefined;
+      const cancelled = render(chart);
+      const cancelSurface = requireSurface(cancelled.container);
+      mockSurfaceRect(cancelSurface);
+      fireEvent.pointerMove(cancelSurface, { clientX: CHART_WIDTH - 50, clientY: 100 });
+      fireEvent.pointerCancel(cancelSurface);
+      act(() => frame?.(0));
+      expect(cancelled.container.querySelector("[data-kamod-chart-tooltip]")).toBeNull();
+      cancelled.unmount();
+
+      frame = undefined;
+      const escaped = render(chart);
+      const escapeSurface = requireSurface(escaped.container);
+      mockSurfaceRect(escapeSurface);
+      fireEvent.pointerMove(escapeSurface, { clientX: CHART_WIDTH - 50, clientY: 100 });
+      fireEvent.keyDown(escapeSurface, { key: "Escape" });
+      act(() => frame?.(0));
+      expect(escaped.container.querySelector("[data-kamod-chart-tooltip]")).toBeNull();
+      escaped.unmount();
+
+      frame = undefined;
+      const mounted = render(chart);
+      const mountedSurface = requireSurface(mounted.container);
+      mockSurfaceRect(mountedSurface);
+      fireEvent.pointerMove(mountedSurface, { clientX: CHART_WIDTH - 50, clientY: 100 });
+      mounted.unmount();
+      expect(() => act(() => frame?.(0))).not.toThrow();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("reports one callback when two moves resolve to the same index", () => {
+    let frame: FrameRequestCallback | undefined;
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+      frame = callback;
+      return 1;
+    });
+    const onActiveChange = vi.fn();
+    try {
+      const { container } = render(
+        <LineChart
+          data={data}
+          xKey="date"
+          xScale="time"
+          series={[{ key: "revenue", id: "revenue", label: "Revenue" }]}
+          width={CHART_WIDTH}
+          height={CHART_HEIGHT}
+          tooltip
+          onActiveChange={onActiveChange}
+        />,
+      );
+      const surface = requireSurface(container);
+      mockSurfaceRect(surface);
+      fireEvent.pointerMove(surface, { clientX: CHART_WIDTH - 50, clientY: 100 });
+      act(() => frame?.(0));
+      fireEvent.pointerMove(surface, { clientX: CHART_WIDTH - 40, clientY: 110 });
+      act(() => frame?.(0));
+      const indexes = onActiveChange.mock.calls.map((call) => call[0]?.activeIndex);
+      expect(indexes).toEqual([1]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("drops a pending pointer sample when the data changes", () => {
+    let frame: FrameRequestCallback | undefined;
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+      frame = callback;
+      return 1;
+    });
+    vi.stubGlobal("cancelAnimationFrame", () => {});
+    try {
+      const view = render(
+        <LineChart
+          data={data}
+          xKey="date"
+          xScale="time"
+          series={[{ key: "revenue", id: "revenue", label: "Revenue" }]}
+          width={CHART_WIDTH}
+          height={CHART_HEIGHT}
+          tooltip
+        />,
+      );
+      const surface = requireSurface(view.container);
+      mockSurfaceRect(surface);
+      fireEvent.pointerMove(surface, { clientX: CHART_WIDTH - 50, clientY: 100 });
+      const next = data.map((row) => ({ ...row, revenue: row.revenue + 5 }));
+      view.rerender(
+        <LineChart
+          data={next}
+          xKey="date"
+          xScale="time"
+          series={[{ key: "revenue", id: "revenue", label: "Revenue" }]}
+          width={CHART_WIDTH}
+          height={CHART_HEIGHT}
+          tooltip
+        />,
+      );
+      act(() => frame?.(0));
+      expect(view.container.querySelector("[data-kamod-chart-tooltip]")).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("clears tooltip on pointer leave", () => {
     const { container } = render(
       <LineChart

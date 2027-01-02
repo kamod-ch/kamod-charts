@@ -1,3 +1,4 @@
+import { toCategoryKey } from "./cartesian-projection";
 import { normalizeAccessor, type DataAccessor } from "../core";
 import {
   createBandScale,
@@ -5,7 +6,8 @@ import {
   inferCategoricalDomain,
   type NumericDomain,
 } from "../scales";
-import { getStackedValues } from "../series";
+import { getSignedStackValues, getStackedValues } from "../series";
+import type { BarStackGroup } from "./stack-groups";
 import type { CartesianTooltipMode } from "./types";
 import { getSeriesId } from "./series-identity";
 import type { BarSeriesConfig } from "./types";
@@ -26,6 +28,8 @@ export type BarGeometry<TDatum> = {
   anchorX: number;
   anchorY: number;
   category: string;
+  /** Band midpoint on the category axis. Grouped bars share this center. */
+  categoryCenter: number;
   categoryValue: string | number | Date | null;
   defined: boolean;
 };
@@ -37,6 +41,8 @@ export type ResolveBarGeometryOptions<TDatum> = {
   yDomain: NumericDomain;
   stacked?: boolean;
   grouped?: boolean;
+  /** When set, each group is one column. Stacked groups share y0/y1 inside that column. */
+  stackGroups?: readonly BarStackGroup[];
   horizontal?: boolean;
   minBarSize?: number;
   /** Caps bar width (vertical) or bar height (horizontal). Ignored when not finite or <= 0. */
@@ -60,16 +66,144 @@ export const resolveMaxBarCategorySize = (naturalSize: number, maxBarSize?: numb
 export const categoryOf = (
   value: string | number | Date | null | undefined,
   index: number,
-): string => {
-  if (value == null) {
-    return String(index);
-  }
-
-  return value instanceof Date ? value.toISOString() : String(value);
-};
+): string => toCategoryKey(value, index);
 
 const containsPoint = <TDatum>(bar: BarGeometry<TDatum>, plotX: number, plotY: number): boolean =>
   plotX >= bar.x && plotX <= bar.x + bar.width && plotY >= bar.y && plotY <= bar.y + bar.height;
+
+const resolveStackGroupBarGeometry = <TDatum>({
+  data,
+  series,
+  xKey,
+  yDomain,
+  horizontal,
+  minBarSize,
+  maxBarSize,
+  plotWidth,
+  plotHeight,
+  stackGroups,
+}: Required<
+  Pick<
+    ResolveBarGeometryOptions<TDatum>,
+    "data" | "series" | "yDomain" | "plotWidth" | "plotHeight" | "stackGroups"
+  >
+> &
+  Pick<
+    ResolveBarGeometryOptions<TDatum>,
+    "xKey" | "horizontal" | "minBarSize" | "maxBarSize"
+  >): BarGeometry<TDatum>[] => {
+  const readX = normalizeAccessor(xKey ?? ((_datum: TDatum, index: number) => index));
+  const domain = inferCategoricalDomain(data, xKey ?? ((_datum, index) => index));
+  const categoryScale = createBandScale({
+    domain,
+    range: horizontal ? [0, plotHeight] : [0, plotWidth],
+  });
+  const groups = stackGroups;
+  const innerScale = createBandScale({
+    domain: groups.map((_, index) => String(index)),
+    range: [0, categoryScale.bandwidth()],
+    paddingInner: groups.length > 1 ? 0.1 : 0,
+    paddingOuter: 0,
+  });
+  const valueScale = createLinearScale({
+    domain: yDomain,
+    range: horizontal ? [0, plotWidth] : [plotHeight, 0],
+  });
+  const layers = groups.map((group) =>
+    group.stacked
+      ? getSignedStackValues(
+          data,
+          group.seriesIndexes.map((seriesIndex) => ({
+            id: getSeriesId(series[seriesIndex]!, seriesIndex),
+            value: series[seriesIndex]!.key,
+          })),
+        )
+      : null,
+  );
+  const placement = new Map<
+    number,
+    { groupIndex: number; indexInGroup: number; stacked: boolean }
+  >();
+  groups.forEach((group, groupIndex) => {
+    group.seriesIndexes.forEach((seriesIndex, indexInGroup) => {
+      placement.set(seriesIndex, { groupIndex, indexInGroup, stacked: group.stacked });
+    });
+  });
+  const categoryBandwidth = categoryScale.bandwidth();
+  const naturalSlotSize = innerScale.bandwidth();
+  const barCategorySize = resolveMaxBarCategorySize(naturalSlotSize, maxBarSize);
+  const bars: BarGeometry<TDatum>[] = [];
+
+  for (const [seriesIndex, entry] of series.entries()) {
+    const place = placement.get(seriesIndex);
+    if (!place) {
+      continue;
+    }
+    const readY = normalizeAccessor(entry.key);
+    const seriesId = getSeriesId(entry, seriesIndex);
+    const slot = innerScale(String(place.groupIndex)) ?? 0;
+
+    for (const [index, datum] of data.entries()) {
+      const categoryValue = readX(datum, index) ?? null;
+      const category = categoryOf(categoryValue, index);
+      const categoryPosition = categoryScale(category);
+      if (categoryPosition == null) {
+        continue;
+      }
+      const categoryCenter = categoryPosition + categoryBandwidth / 2;
+      const raw = readY(datum, index);
+      const stackPoint = place.stacked
+        ? layers[place.groupIndex]?.[place.indexInGroup]?.[index]
+        : null;
+      const defined = place.stacked
+        ? (stackPoint?.defined ?? false)
+        : typeof raw === "number" && Number.isFinite(raw);
+      const value = defined && typeof raw === "number" ? raw : null;
+      const valueStart = place.stacked ? (stackPoint?.defined ? stackPoint.y0 : 0) : 0;
+      const valueEnd = place.stacked
+        ? stackPoint?.defined
+          ? stackPoint.y1
+          : (value ?? 0)
+        : (value ?? 0);
+      const scaledStart = valueScale(valueStart);
+      const scaledEnd = valueScale(valueEnd);
+      const categoryOffset = slot + (naturalSlotSize - barCategorySize) / 2;
+      const x = horizontal ? Math.min(scaledStart, scaledEnd) : categoryPosition + categoryOffset;
+      const y = horizontal ? categoryPosition + categoryOffset : Math.min(scaledStart, scaledEnd);
+      const width = horizontal
+        ? Math.max(Math.abs(scaledEnd - scaledStart), minBarSize ?? 0)
+        : barCategorySize;
+      const height = horizontal
+        ? barCategorySize
+        : Math.max(Math.abs(scaledEnd - scaledStart), minBarSize ?? 0);
+      const anchorX = horizontal ? scaledEnd : x + width / 2;
+      const anchorY = horizontal ? y + height / 2 : scaledEnd;
+
+      bars.push({
+        datum,
+        index,
+        series: entry,
+        seriesId,
+        seriesIndex,
+        value,
+        valueStart,
+        valueEnd,
+        x,
+        y,
+        width,
+        height,
+        anchorX,
+        anchorY,
+        category,
+        categoryCenter,
+        categoryValue,
+        defined,
+      });
+    }
+  }
+
+  return bars;
+};
 
 export const resolveBarGeometry = <TDatum>({
   data,
@@ -83,9 +217,25 @@ export const resolveBarGeometry = <TDatum>({
   maxBarSize,
   plotWidth,
   plotHeight,
+  stackGroups,
 }: ResolveBarGeometryOptions<TDatum>): BarGeometry<TDatum>[] => {
   if (data.length === 0 || series.length === 0 || plotWidth <= 0 || plotHeight <= 0) {
     return [];
+  }
+
+  if (stackGroups && stackGroups.length > 0) {
+    return resolveStackGroupBarGeometry({
+      data,
+      series,
+      xKey,
+      yDomain,
+      horizontal,
+      minBarSize,
+      maxBarSize,
+      plotWidth,
+      plotHeight,
+      stackGroups,
+    });
   }
 
   const readX = normalizeAccessor(xKey ?? ((_datum: TDatum, index: number) => index));
@@ -138,6 +288,7 @@ export const resolveBarGeometry = <TDatum>({
       if (categoryPosition == null) {
         continue;
       }
+      const categoryCenter = categoryPosition + categoryBandwidth / 2;
 
       const raw = readY(datum, index);
       const defined = typeof raw === "number" && Number.isFinite(raw);
@@ -182,6 +333,7 @@ export const resolveBarGeometry = <TDatum>({
         anchorX,
         anchorY,
         category,
+        categoryCenter,
         categoryValue,
         defined,
       });

@@ -1,4 +1,4 @@
-import { getScalePosition } from "../axes";
+import { getScalePosition, type AxisScale } from "../axes";
 import { defaultChartMargin, normalizeMargin, calculatePlotArea } from "../core/chart-layout";
 import type { ChartCartesianScaleKind, DataAccessor } from "../core";
 import { normalizeAccessor } from "../core";
@@ -31,6 +31,49 @@ const indexAccessor = <TDatum>(_datum: TDatum, index: number): number => index;
 
 export const resolvePlotAreaFromSize = (width: number, height: number) =>
   calculatePlotArea({ width, height }, normalizeMargin(defaultChartMargin));
+
+export const projectActiveDatum = <TDatum>({
+  datum,
+  index,
+  xKey,
+  yValue,
+  xScale,
+  yScale,
+  plotOffsetX,
+  plotOffsetY,
+}: {
+  datum: TDatum;
+  index: number;
+  xKey?: DataAccessor<TDatum, string | number | Date | null | undefined>;
+  yValue: number;
+  xScale: AxisScale;
+  yScale: AxisScale;
+  plotOffsetX: number;
+  plotOffsetY: number;
+}): CartesianActivePoint | null => {
+  if (!Number.isFinite(yValue)) {
+    return null;
+  }
+
+  const readX = normalizeAccessor(xKey ?? indexAccessor);
+  const xValue = readX(datum, index);
+  if (xValue == null) {
+    return null;
+  }
+
+  const plotX = getScalePosition(xScale, xValue as never);
+  const plotY = getScalePosition(yScale, yValue);
+  if (typeof plotX !== "number" || typeof plotY !== "number") {
+    return null;
+  }
+
+  return {
+    plotX,
+    plotY,
+    surfaceX: plotOffsetX + plotX,
+    surfaceY: plotOffsetY + plotY,
+  };
+};
 
 export const resolveCartesianActivePoint = <TDatum>({
   data,
@@ -72,28 +115,22 @@ export const resolveCartesianActivePoint = <TDatum>({
     xRange: [0, plotWidth],
     yRange: [plotHeight, 0],
   });
-  const readX = normalizeAccessor(xKey ?? indexAccessor);
-  const readY = normalizeAccessor(seriesKey);
-  const xValue = readX(datum, index);
-  const yValue = readY(datum, index);
+  const yValue = normalizeAccessor(seriesKey)(datum, index);
 
-  if (xValue == null || typeof yValue !== "number" || !Number.isFinite(yValue)) {
+  if (typeof yValue !== "number") {
     return null;
   }
 
-  const plotX = getScalePosition(xScale, xValue as never);
-  const plotY = getScalePosition(yScale, yValue);
-
-  if (typeof plotX !== "number" || typeof plotY !== "number") {
-    return null;
-  }
-
-  return {
-    plotX,
-    plotY,
-    surfaceX: plotOffsetX + plotX,
-    surfaceY: plotOffsetY + plotY,
-  };
+  return projectActiveDatum({
+    datum,
+    index,
+    xKey,
+    yValue,
+    xScale,
+    yScale,
+    plotOffsetX,
+    plotOffsetY,
+  });
 };
 
 export const resolveStackedCartesianActivePoint = <TDatum>({
@@ -143,26 +180,17 @@ export const resolveStackedCartesianActivePoint = <TDatum>({
     xRange: [0, plotWidth],
     yRange: [plotHeight, 0],
   });
-  const readX = normalizeAccessor(xKey ?? indexAccessor);
-  const xValue = readX(datum, index);
 
-  if (xValue == null) {
-    return null;
-  }
-
-  const plotX = getScalePosition(xScale, xValue as never);
-  const plotY = getScalePosition(yScale, stackPoint.y1);
-
-  if (typeof plotX !== "number" || typeof plotY !== "number") {
-    return null;
-  }
-
-  return {
-    plotX,
-    plotY,
-    surfaceX: plotOffsetX + plotX,
-    surfaceY: plotOffsetY + plotY,
-  };
+  return projectActiveDatum({
+    datum,
+    index,
+    xKey,
+    yValue: stackPoint.y1,
+    xScale,
+    yScale,
+    plotOffsetX,
+    plotOffsetY,
+  });
 };
 
 export const findNearestCartesianIndexByX = <TDatum>({
@@ -191,7 +219,11 @@ export const findNearestCartesianIndexByX = <TDatum>({
   }
 
   if (xIndex) {
-    return findNearestIndexOnXIndex(xIndex, plotX);
+    const query = xIndex.space === "unit" ? plotX / plotWidth : plotX;
+    if (!Number.isFinite(query)) {
+      return null;
+    }
+    return findNearestIndexOnXIndex(xIndex, query);
   }
 
   const { xScale } = createCartesianScales({

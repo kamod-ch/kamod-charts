@@ -1,0 +1,62 @@
+---
+title: Treemap
+description: Area-proportional rectangles for a folder hierarchy.
+---
+
+import { TreemapChart } from "@kamod-ch/charts/treemap";
+
+export const storageNodes = [
+  {
+    id: "disk",
+    label: "Disk",
+    children: [
+      {
+        id: "logs",
+        label: "Logs",
+        children: [
+          { id: "app", label: "App", value: 4 },
+          { id: "sys", label: "Sys", value: 2 },
+        ],
+      },
+      { id: "cache", label: "Cache", value: 3 },
+      { id: "tmp", label: "Temp", value: 1 },
+    ],
+  },
+];
+
+# Treemap
+
+Import `TreemapChart` from `@kamod-ch/charts/treemap`. Leaf values are summed once. A parent value is ignored when that parent has children. Duplicate ids, cycles, missing values, and negative sizes are reported and are not drawn as positive area. Click a parent tile or press Enter to drill in. Backspace or Escape moves up. Set `responsive` to fill the host width.
+
+```tsx
+import { TreemapChart } from "@kamod-ch/charts/treemap";
+
+const nodes = [
+  {
+    id: "disk",
+    label: "Disk",
+    children: [
+      { id: "logs", label: "Logs", value: 6 },
+      { id: "cache", label: "Cache", value: 3 },
+      { id: "tmp", label: "Temp", value: 1 },
+    ],
+  },
+];
+
+export function StorageTreemap() {
+  return <TreemapChart nodes={nodes} title="Folder sizes" />;
+}
+```
+
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <TreemapChart
+    nodes={storageNodes}
+    height={280}
+    initialWidth={640}
+    responsive
+    title="Folder sizes"
+  />
+  <p class="mt-3 mb-0 text-sm text-muted-foreground">
+    Synthetic folder sizes. Logs split into App 4 and Sys 2. Cache is 3, Temp is 1.
+  </p>
+</div>

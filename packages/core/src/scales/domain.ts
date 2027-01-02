@@ -2,7 +2,7 @@ import { extent, max, min } from "d3-array";
 import type { DataAccessor } from "../core";
 import { normalizeAccessor } from "../core";
 
-export type ScaleKind = "linear" | "time" | "band" | "point";
+export type ScaleKind = "linear" | "time" | "band" | "point" | "log";
 
 export type ContinuousDomainValue = number | Date;
 export type ContinuousDomain = readonly [ContinuousDomainValue, ContinuousDomainValue];

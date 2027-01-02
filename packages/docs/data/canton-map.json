@@ -1,0 +1,19 @@
+{
+  "absolute": [
+    { "year": 2024, "canton": "ZH", "points": 60 },
+    { "year": 2024, "canton": "BE", "points": 40 },
+    { "year": 2024, "canton": "TI", "points": 0 },
+    { "year": 2025, "canton": "ZH", "points": 75 },
+    { "year": 2025, "canton": "BE", "points": null },
+    { "year": 2025, "canton": "TI", "points": 5 },
+    { "year": 2026, "canton": "ZH", "points": 90 },
+    { "year": 2026, "canton": "BE", "points": 60 },
+    { "year": 2026, "canton": "TI", "points": 10 },
+    { "year": 2026, "canton": "XX", "points": 1 }
+  ],
+  "relative": [
+    { "id": "ZH", "numerator": 90, "denominator": 200, "value": 0.45 },
+    { "id": "BE", "numerator": 60, "denominator": 100, "value": 0.6 },
+    { "id": "TI", "numerator": 10, "denominator": 50, "value": 0.2 }
+  ]
+}

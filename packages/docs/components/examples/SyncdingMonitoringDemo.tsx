@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { JSX } from "preact";
 import {
+  GaugeChart,
   LineChart,
+  LineChartWithXBrush,
   Sparkline,
   createTrailingTimeWindowDomain,
   inferContinuousXDomainFromData,
@@ -20,7 +22,7 @@ import {
   type MonitoringMetricRow,
 } from "../../lib/monitoring-simulation";
 
-const WINDOW_MINUTES = { short: 5, medium: 15 } as const;
+const WINDOW_MINUTES = { brief: 1, short: 5, medium: 15 } as const;
 
 const formatBytes = (value: number) => {
   if (value >= 1024 * 1024 * 1024) {
@@ -163,6 +165,14 @@ export function SyncdingMonitoringDemo(): JSX.Element {
 
   const latest = stream.view.data.at(-1);
   const deployment = simulation.deploymentTime();
+  const visibleRows = stream.view.data.filter((row) => {
+    const domain = cpuViewport.xDomain;
+    if (!domain || !(domain[0] instanceof Date) || !(domain[1] instanceof Date)) {
+      return true;
+    }
+    const time = row.t.getTime();
+    return time >= domain[0].getTime() && time <= domain[1].getTime();
+  });
 
   const chartProps = {
     xKey: "t" as const,
@@ -194,9 +204,20 @@ export function SyncdingMonitoringDemo(): JSX.Element {
           type="button"
           class="rounded-md border border-border px-3 py-1 text-sm"
           data-testid="monitoring-live"
-          onClick={() => stream.resumeLive()}
+          onClick={() => {
+            stream.resumeLive();
+            applyWindow(windowMinutes);
+          }}
         >
           Live
+        </button>
+        <button
+          type="button"
+          class="rounded-md border border-border px-3 py-1 text-sm"
+          aria-pressed={windowMinutes === WINDOW_MINUTES.brief}
+          onClick={() => applyWindow(WINDOW_MINUTES.brief)}
+        >
+          1 min
         </button>
         <button
           type="button"
@@ -259,7 +280,7 @@ export function SyncdingMonitoringDemo(): JSX.Element {
           data-testid="monitoring-export-csv"
           onClick={() => {
             const csv = serializeChartDataCsv({
-              data: stream.view.data,
+              data: visibleRows,
               scope: "all",
               columns: [
                 { key: "t", header: "time", unit: "iso", value: (row) => row.t },
@@ -298,6 +319,21 @@ export function SyncdingMonitoringDemo(): JSX.Element {
           raw buffer={stream.view.data.length} visual updates={visualUpdates} mode={stream.mode}
         </p>
       ) : null}
+      <div class="flex flex-wrap items-center gap-4">
+        <GaugeChart
+          value={latest?.cpuPercent ?? null}
+          min={0}
+          max={100}
+          unit="%"
+          label="CPU"
+          status={latest?.cpuPercent == null ? "missing" : "in range"}
+          width={180}
+          height={120}
+        />
+        <p class="text-sm text-muted-foreground" data-testid="monitoring-gauge-value">
+          {latest?.cpuPercent != null ? `${latest.cpuPercent.toFixed(1)}%` : "—"}
+        </p>
+      </div>
       <div class="grid gap-3 sm:grid-cols-3">
         <div class="flex items-center gap-3 rounded-lg border border-border p-3">
           <Sparkline
@@ -355,11 +391,17 @@ export function SyncdingMonitoringDemo(): JSX.Element {
         </div>
       </div>
       <div data-kamod-monitoring-cpu="">
-        <LineChart
+        <LineChartWithXBrush
           {...chartProps}
           data={stream.view.data}
+          xBrush
           xDomain={cpuViewport.xDomain}
-          onXViewportChange={cpuViewport.onXViewportChange}
+          onXViewportChange={(domain, reason) => {
+            if (reason === "pan" || reason === "zoom" || reason === "keyboard") {
+              stream.pause();
+            }
+            cpuViewport.onXViewportChange(domain, reason);
+          }}
           svgRef={exportRef}
           title="CPU utilization (simulated)"
           description="Percent of host CPU"
@@ -401,6 +443,27 @@ export function SyncdingMonitoringDemo(): JSX.Element {
         activeIndex={networkHandlers.activeIndex}
         onActiveChange={networkHandlers.onActiveChange}
       />
+      <table data-testid="monitoring-table">
+        <caption>Visible raw samples ({visibleRows.length})</caption>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>CPU</th>
+            <th>Memory</th>
+            <th>Rate</th>
+          </tr>
+        </thead>
+        <tbody>
+          {visibleRows.slice(-8).map((row) => (
+            <tr key={row.t.toISOString()}>
+              <td>{row.t.toISOString()}</td>
+              <td>{row.cpuPercent == null ? "—" : `${row.cpuPercent.toFixed(1)}%`}</td>
+              <td>{row.ramBytes == null ? "—" : formatBytes(row.ramBytes)}</td>
+              <td>{row.networkBytesPerSec == null ? "—" : formatMbps(row.networkBytesPerSec)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

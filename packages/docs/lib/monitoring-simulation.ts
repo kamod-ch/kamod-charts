@@ -15,6 +15,10 @@ export type MonitoringSimulationOptions = {
   outageStartTick?: number;
   outageEndTick?: number;
   deploymentTick?: number;
+  /** Tick whose CPU is pinned to 99. */
+  peakTick?: number;
+  /** Tick stored two seconds earlier than its sequence time. */
+  lateTick?: number;
 };
 
 const mulberry32 = (seed: number) => {
@@ -33,6 +37,8 @@ export const createMonitoringSimulation = ({
   outageStartTick = 240,
   outageEndTick = 260,
   deploymentTick = 180,
+  peakTick = 200,
+  lateTick = 400,
 }: MonitoringSimulationOptions = {}) => {
   const random = mulberry32(seed);
   let tick = 0;
@@ -41,15 +47,17 @@ export const createMonitoringSimulation = ({
   const rowAt = (index: number): MonitoringMetricRow => {
     const inOutage = index >= outageStartTick && index < outageEndTick;
     const wave = Math.sin(index / 18) * 0.5 + 0.5;
-    const cpu = inOutage ? null : 28 + wave * 45 + random() * 6;
+    const cpuNoise = random() * 6;
+    const cpu = inOutage ? null : index === peakTick ? 99 : 28 + wave * 45 + cpuNoise;
     const ramBytes = inOutage
       ? null
       : Math.round((2.2 + wave * 1.4 + random() * 0.1) * 1024 * 1024 * 1024);
     const networkBytesPerSec = inOutage
       ? null
       : Math.round((4 + wave * 12 + random() * 2) * 1024 * 1024);
+    const time = startMs + index * 1000 - (index === lateTick ? 2_000 : 0);
     return {
-      t: new Date(startMs + index * 1000),
+      t: new Date(time),
       cpuPercent: cpu,
       ramBytes,
       networkBytesPerSec,

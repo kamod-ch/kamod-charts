@@ -8,6 +8,7 @@ import {
   type PieSeriesProps,
 } from "../../series/pie-series";
 import { layoutPieLabels } from "../../series/pie-label";
+import { PieCenterContent } from "../../series/pie-center-content";
 import { PieLabelLayer } from "../../series/pie-label-layer";
 import {
   buildPieSlicesForLayout,
@@ -187,7 +188,11 @@ const AnimatedPieSeries = <TDatum,>({
         transform={pieSeriesTransform(layout)}
       >
         {emptyContent}
-        {centerContent ? <g transform={centerTransform}>{centerContent}</g> : null}
+        <PieCenterContent
+          content={centerContent}
+          transform={centerTransform}
+          innerRadius={layout.innerRadius}
+        />
       </g>
     );
   }
@@ -240,13 +245,23 @@ const AnimatedPieSeries = <TDatum,>({
                 layout,
                 onSlicePointerMove,
               )}
-              onPointerLeave={onSlicePointerLeave}
+              onPointerLeave={(event) => {
+                const next = event.relatedTarget;
+                if (next instanceof Element && next.closest("[data-kamod-chart-pie-segment]")) {
+                  return;
+                }
+                onSlicePointerLeave?.();
+              }}
             />
           </g>
         );
       })}
       <PieLabelLayer layouts={labelLayouts} />
-      {centerContent ? <g transform={centerTransform}>{centerContent}</g> : null}
+      <PieCenterContent
+        content={centerContent}
+        transform={centerTransform}
+        innerRadius={layout.innerRadius}
+      />
     </g>
   );
 };

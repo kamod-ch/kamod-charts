@@ -31,9 +31,29 @@ import { commonCartesianProps, lineSpecificProps } from "../data/props";
 
 ## Gallery
 
-Thirteen functional patterns covering curves, forecasts, stacking, and cartesian annotations. Each preview uses Kamod’s real LineChart API — no copied option objects.
+Fourteen functional patterns covering curves, forecasts, stacking, empty data, and cartesian annotations. Each preview uses Kamod’s real LineChart API — no copied option objects.
 
 <LineExamples />
+
+## End labels and callouts
+
+Set `endLabels` to name each line at its last visible point. Use `callouts` for anchored notes. See [Editorial charts](/foundations/editorial).
+
+## Year and number axes
+
+Set `format={{ x: { kind: "year" } }}` for integer years on a linear axis. See [Axis format](/foundations/axis-format).
+
+## Logarithmic y
+
+Set `yScale="log"` for positive values. 1, 10, 100, and 1000 are equally spaced. `0`, negatives, `NaN`, and `Infinity` stay gaps and are not replaced with a small number. The raw values stay in the data. `includeZero` and bar or area baselines are rejected. The default scale is still linear.
+
+## Large series
+
+`downsample` keeps min and max values for the measured plot width. The budget is two points per pixel unless `pointsPerPixel` or `maxPoints` says otherwise. Rows outside the visible X window are dropped before that reduction, with one point kept on each side so the line enters the clip. Nulls and an explicit `gapThreshold` break the path. Static and motion series use the same prepared indices. Tables, export, keyboard, and tooltips still read the original row. Stacked series share one X sample; if their gaps do not line up, the chart draws every row.
+
+```tsx
+<LineChart data={rows} xKey="t" xScale="linear" series={[{ key: "y" }]} downsample />
+```
 
 ## Props
 

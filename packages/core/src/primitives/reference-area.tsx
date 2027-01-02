@@ -24,6 +24,8 @@ export interface ReferenceAreaProps<TDatum> {
   fill?: string;
   fillOpacity?: number;
   class?: string;
+  showArea?: boolean;
+  showLabel?: boolean;
 }
 
 const hasCompletePair = (start: unknown, end: unknown): boolean => start != null && end != null;
@@ -46,6 +48,8 @@ export const ReferenceArea = <TDatum,>({
   fill = "var(--chart-reference-area)",
   fillOpacity = 0.35,
   class: className,
+  showArea = true,
+  showLabel = true,
 }: ReferenceAreaProps<TDatum>) => {
   const { plotArea } = useChartContext<TDatum>();
   const vertical = hasCompletePair(x1, x2);
@@ -90,33 +94,52 @@ export const ReferenceArea = <TDatum,>({
     return null;
   }
 
+  const labelWidth = label ? Math.max(28, label.length * 6.4 + 10) : 0;
+  const labelFits = Boolean(label) && rect.width >= 36;
+  const labelX = rect.x + 6;
+  const labelY = rect.y + 13;
+
   return (
     <g
       id={id}
       class={className}
-      data-kamod-chart-reference-area=""
+      data-kamod-chart-reference-area={showArea ? "" : undefined}
+      data-kamod-chart-reference-area-label={showLabel && labelFits ? "" : undefined}
       aria-hidden="true"
       pointerEvents="none"
     >
-      <rect
-        x={rect.x}
-        y={rect.y}
-        width={rect.width}
-        height={rect.height}
-        fill={fill}
-        fill-opacity={fillOpacity}
-      />
-      {label ? (
-        <text
-          x={rect.x + 6}
-          y={rect.y + 14}
-          fill="currentColor"
-          fill-opacity={0.72}
-          font-size="11"
-          pointerEvents="none"
-        >
-          {label}
-        </text>
+      {showArea ? (
+        <rect
+          x={rect.x}
+          y={rect.y}
+          width={rect.width}
+          height={rect.height}
+          fill={fill}
+          fill-opacity={fillOpacity}
+        />
+      ) : null}
+      {showLabel && labelFits ? (
+        <>
+          <rect
+            x={labelX - 3}
+            y={labelY - 11}
+            width={Math.min(labelWidth, Math.max(0, rect.width - 6))}
+            height={14}
+            rx={3}
+            fill="var(--background, white)"
+            fill-opacity={0.88}
+          />
+          <text
+            x={labelX}
+            y={labelY}
+            fill="currentColor"
+            font-size="11"
+            font-weight="600"
+            pointerEvents="none"
+          >
+            {label}
+          </text>
+        </>
       ) : null}
     </g>
   );

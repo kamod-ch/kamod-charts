@@ -17,7 +17,9 @@ buffer.append(batch);
 const { items, domain, clippedStart } = buffer.viewTrailing(5 * 60_000);
 ```
 
-Late points are never silently re-sorted globally: `reorder-window` only inserts within the configured span.
+Late points are never silently re-sorted globally: `reorder-window` only inserts within the configured span. `append` and `appendOne` both apply `capacity` and `retentionMs` before they return. `viewTrailing` keeps every sample inside the inclusive `[end - window, end]` range, including duplicate timestamps on either edge.
+
+`clippedStart` is true when a sample older than that start is still buffered or was evicted. It is false for an empty buffer, after `clear()`, and when every evicted sample still sits inside the requested window.
 
 ## Sparkline preset
 
@@ -25,14 +27,14 @@ Late points are never silently re-sorted globally: `reorder-window` only inserts
 
 ## Preact adapter
 
-`useTimeSeriesBuffer` appends immediately (bounded buffer) but refreshes `view.data` / `view.xDomain` on rAF while **live**.
+`useTimeSeriesBuffer` appends immediately into the bounded buffer. While **live**, visual updates share one pending job: the next animation frame when the fps interval has elapsed, otherwise a timer for the remaining interval. An early callback is scheduled again, so the last batch still appears without another append. Pass `scheduler` to drive that clock in tests. The hook does not read `window` during render; a server render that never reaches a browser simply skips the visual flush.
 
-| Mode     | Ingest      | Chart updates                                                              |
-| -------- | ----------- | -------------------------------------------------------------------------- |
-| `live`   | yes, capped | trailing window follows newest timestamp                                   |
-| `paused` | yes, capped | frozen at pause anchor; `historyTruncated` when anchor falls off retention |
+| Mode     | Ingest      | Chart updates                                                                                            |
+| -------- | ----------- | -------------------------------------------------------------------------------------------------------- |
+| `live`   | yes, capped | trailing window follows the newest timestamp, at most `maxUpdateFps` times per second                    |
+| `paused` | yes, capped | snapshot frozen at the pause anchor; `historyTruncated` only after a discarded sample sat in that window |
 
-`resumeLive()` jumps back to the newest trailing window. No WebSocket code in core — apps push batches from any transport.
+`historyTruncated` stays false when the series simply starts inside the window and nothing from that window was evicted. `resumeLive()` cancels the pending job and shows the current trailing window immediately. `clear()` and unmount cancel the pending frame or timer. No WebSocket code in core — apps push batches from any transport.
 
 ## Long browser run (manual)
 

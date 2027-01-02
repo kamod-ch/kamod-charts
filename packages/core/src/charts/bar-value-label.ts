@@ -21,7 +21,10 @@ export type BarValueLabelRect = {
   height: number;
 };
 
-export const formatDefaultBarValueLabel = (value: number): string => String(value);
+export const formatDefaultBarValueLabel = (
+  value: number,
+  formatValue?: (value: number) => string,
+): string => (formatValue ? formatValue(value) : String(value));
 
 export const resolveBarValueLabelOptions = <TDatum>(
   chartValueLabels: boolean | BarValueLabelOptions<TDatum> | undefined,
@@ -53,10 +56,11 @@ export const createBarValueLabelContext = <TDatum>(
     orientation: "vertical" | "horizontal";
     stacked: boolean;
     active: boolean;
+    formatValue?: (value: number) => string;
   },
 ): BarValueLabelContext<TDatum> => ({
   ...createBarDatumContext(bar, options),
-  defaultLabel: formatDefaultBarValueLabel(bar.value as number),
+  defaultLabel: formatDefaultBarValueLabel(bar.value as number, options.formatValue),
 });
 
 export const resolveAutoBarLabelPosition = <TDatum>(
@@ -169,7 +173,7 @@ export const resolveBarValueLabelLayout = (
         x: centerX,
         y: rect.y - offset,
         textAnchor: "middle",
-        dominantBaseline: "middle",
+        dominantBaseline: "alphabetic",
       };
     }
 
@@ -177,7 +181,7 @@ export const resolveBarValueLabelLayout = (
       x: centerX,
       y: rect.y + rect.height + offset,
       textAnchor: "middle",
-      dominantBaseline: "middle",
+      dominantBaseline: "hanging",
     };
   }
 
@@ -227,6 +231,7 @@ export const resolveBarValueLabelPresentation = <TDatum>(
     horizontal: boolean;
     stacked: boolean;
     active: boolean;
+    formatValue?: (value: number) => string;
   },
 ): {
   layout: BarValueLabelLayout;
@@ -247,6 +252,7 @@ export const resolveBarValueLabelPresentation = <TDatum>(
     orientation: options.horizontal ? "horizontal" : "vertical",
     stacked: options.stacked,
     active: options.active,
+    formatValue: options.formatValue,
   });
   const content = resolveBarValueLabelContent(bar.value, context, labelOptions);
   if (content == null) {

@@ -40,6 +40,16 @@ describe("x viewport helpers", () => {
     expect(zoomed[1] - zoomed[0]).toBeLessThan(view[1] - view[0]);
   });
 
+  it("shifts windows at both edges and does not escape degenerate extents", () => {
+    expect(clampXViewportDomain([-30, -10], [0, 100], "linear")).toEqual([0, 20]);
+    expect(clampXViewportDomain([90, 110], [0, 100], "linear")).toEqual([80, 100]);
+    expect(clampXViewportDomain([100, 150], [0, 100], "linear")).toEqual([50, 100]);
+    expect(clampXViewportDomain([-10, 20], [4, 4], "linear")).toEqual([4, 4]);
+    expect(
+      clampXViewportDomain([new Date(90), new Date(110)], [new Date(0), new Date(100)], "time"),
+    ).toEqual([new Date(80), new Date(100)]);
+  });
+
   it("builds trailing time windows", () => {
     const end = new Date("2024-06-01T12:00:00Z");
     const extents: [Date, Date] = [new Date("2024-01-01T00:00:00Z"), end];

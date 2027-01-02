@@ -1,0 +1,30 @@
+---
+title: Charging infrastructure pilot
+description: Journalism pilot with ranking, canton filter, completeness, and editorial export.
+---
+
+import { ChargingInfrastructureDemo } from "../components/examples/ChargingInfrastructureDemo";
+
+<p class="not-prose mb-4 text-sm text-muted-foreground">Examples / Charging infrastructure</p>
+
+## Wie entwickelt sich die Ladeinfrastruktur?
+
+<p data-fictional-banner="">
+  <strong>Fiktive Testdaten · drei Kantone</strong>
+</p>
+
+The ranking, trend, completeness note, subtitle, methodology, and download share one `region` filter. The ranking stays constant. Hover and focus do not change the selection. Incomplete 2025 totals stay a gap.
+
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <ChargingInfrastructureDemo instanceId="pilot-a" />
+</div>
+
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <ChargingInfrastructureDemo instanceId="pilot-b" />
+</div>
+
+```tsx
+import { ChargingInfrastructureDemo } from "./ChargingInfrastructureDemo";
+
+<ChargingInfrastructureDemo instanceId="pilot-a" />;
+```

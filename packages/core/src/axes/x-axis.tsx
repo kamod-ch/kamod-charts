@@ -18,6 +18,7 @@ export interface XAxisProps<TDatum> extends TickCollisionOptions {
   formatSpecifier?: string;
   label?: string;
   tickRotation?: number;
+  tickLabelOffset?: number;
   class?: string;
 }
 
@@ -32,6 +33,7 @@ export const XAxis = <TDatum,>({
   formatSpecifier,
   label,
   tickRotation = 0,
+  tickLabelOffset = 12,
   tickCollision,
   maxTickLabelLength,
   maxTickLabelWidth,
@@ -89,7 +91,7 @@ export const XAxis = <TDatum,>({
           >
             <line y2={6} stroke="var(--chart-axis)" />
             <AxisTickText
-              y={12}
+              y={tickLabelOffset}
               dy="0.71em"
               text-anchor={textAnchor}
               transform={entry.rotation ? `rotate(${entry.rotation})` : undefined}
@@ -100,7 +102,7 @@ export const XAxis = <TDatum,>({
         );
       })}
       {label ? (
-        <text x="50%" y={36} text-anchor="middle" data-kamod-chart-axis-label="">
+        <text x="50%" y={tickLabelOffset + 24} text-anchor="middle" data-kamod-chart-axis-label="">
           {label}
         </text>
       ) : null}

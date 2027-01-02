@@ -53,6 +53,12 @@ export const commonCartesianProps: PropRow[] = [
     description: "Accessible description rendered into SVG desc.",
   },
   {
+    name: "emptyContent",
+    type: "ComponentChildren",
+    description:
+      "Fallback shown when data is empty. Omit to keep the default empty frame and message.",
+  },
+  {
     name: "showGrid",
     type: "boolean",
     description: "Show cartesian grid lines.",
@@ -68,6 +74,12 @@ export const commonCartesianProps: PropRow[] = [
     type: "boolean | CartesianTooltipOptions<TDatum>",
     description:
       "Enable pointer and keyboard tooltips. `true` uses chart defaults: axis mode for Line and Area, nearest mode for Scatter and Bar. Options may set mode, placement, offset, render, formatValue, and formatLabel. PieChart does not support this prop.",
+  },
+  {
+    name: "format",
+    type: "ChartFormatOptions",
+    description:
+      'Locale, time zone, number options, and optional x/y kinds (`auto`, `number`, `year`, `date`). Linear numbers stay numbers. Years use no grouping. `style: "percent"` expects 0.23 for 23%; use `y.unit` when the value is already 23.',
   },
   {
     name: "series",
@@ -89,6 +101,20 @@ export const lineSpecificProps: PropRow[] = [
     type: "boolean",
     defaultValue: "false",
     description: "Stack series on cumulative y1 geometry. Tooltips still report raw series values.",
+  },
+  {
+    name: "stackMissing",
+    type: '"zero" | "gap"',
+    defaultValue: '"zero"',
+    description:
+      "Default `zero` keeps missing stack values on the baseline and does not treat them as confirmed measurements. `gap` breaks a missing series and any series stacked above it. A fully measured lower series stays visible.",
+  },
+  {
+    name: "downsample",
+    type: "boolean | { pointsPerPixel?: number; maxPoints?: number; gapThreshold?: number }",
+    defaultValue: "false",
+    description:
+      "Opt-in min/max geometry from the plot width. Raw rows stay available for tooltips, keyboard, tables, and export.",
   },
   {
     name: "curve",
@@ -126,6 +152,12 @@ export const lineSpecificProps: PropRow[] = [
     description: "Default marker radius when showPoints is enabled.",
   },
   {
+    name: "showAxes",
+    type: "boolean",
+    defaultValue: "true",
+    description: "When false, omit axis ticks and spines. Sparkline uses this for compact chrome.",
+  },
+  {
     name: "referenceLines",
     type: "readonly CartesianReferenceLine<TDatum>[]",
     description:
@@ -142,6 +174,19 @@ export const lineSpecificProps: PropRow[] = [
     description:
       "Explicit x/y event markers with shape, label, and labelPosition. Kamod does not infer peaks.",
   },
+  {
+    name: "endLabels",
+    type: "boolean | EndLabelOptions",
+    defaultValue: "false",
+    description:
+      "Label each visible series at its last visible original point. Narrow charts show a list under the plot instead of reserving right margin.",
+  },
+  {
+    name: "callouts",
+    type: "readonly ChartCallout<TDatum>[]",
+    description:
+      "Anchored notes with title, text, preferred position, and priority. Out-of-window anchors and missing values are omitted.",
+  },
 ];
 
 export const areaSpecificProps: PropRow[] = [
@@ -150,6 +195,13 @@ export const areaSpecificProps: PropRow[] = [
     type: "boolean",
     defaultValue: "false",
     description: "Stack series on a shared baseline.",
+  },
+  {
+    name: "stackMissing",
+    type: '"zero" | "gap"',
+    defaultValue: '"zero"',
+    description:
+      "Default `zero` keeps missing stack values on the baseline. `gap` breaks a missing series and any series stacked above it. A true zero stays defined.",
   },
   {
     name: "baseline",
@@ -207,6 +259,12 @@ export const areaSpecificProps: PropRow[] = [
     defaultValue: "2.5",
     description: "Marker radius in pixels when showPoints is enabled.",
   },
+  {
+    name: "callouts",
+    type: "readonly ChartCallout<TDatum>[]",
+    description:
+      "Anchored notes with title, text, preferred position, and priority. Out-of-window anchors and missing values are omitted.",
+  },
 ];
 
 export const barSpecificProps: PropRow[] = [
@@ -214,7 +272,7 @@ export const barSpecificProps: PropRow[] = [
     name: "series",
     type: "readonly BarSeriesConfig<TDatum>[]",
     description:
-      "One or more bar series. BarSeriesConfig extends the cartesian config with fill and per-series valueLabels.",
+      "One or more bar series. BarSeriesConfig extends the cartesian config with fill, per-series valueLabels, and optional stackId.",
   },
   {
     name: "orientation",
@@ -1073,5 +1131,43 @@ export const scatterReferenceSegmentProps: PropRow[] = [
     name: "strokeWidth / strokeDasharray / class / id",
     type: "mixed",
     description: "Forwarded to the SVG segment group and line.",
+  },
+];
+
+export const composedSpecificProps: PropRow[] = [
+  {
+    name: "series",
+    type: 'readonly ({ type: "bar" | "area" | "line" } & series config)[]',
+    description:
+      "Discriminated series. Areas, bars, and lines share one x axis and one inferred y domain. A bar series includes 0 in that domain.",
+  },
+  {
+    name: "series[].barSize",
+    type: "number",
+    description:
+      "Pixel width for a bar series. Required on linear and time axes. On a band axis it caps the bar.",
+  },
+  {
+    name: "referenceLines",
+    type: "CartesianReferenceLine[]",
+    description:
+      "Reference marks drawn after the series and before the focus crosshair. Set yAxisId to use that axis domain.",
+  },
+  {
+    name: "yAxes",
+    type: "ComposedYAxisConfig[]",
+    description:
+      "Optional left and right axes. Each has an id, domain, includeZero, unit, format, and tickFormatter. The left axis is the grid. Omit this prop for one shared y axis.",
+  },
+  {
+    name: "series[].yAxisId",
+    type: "string",
+    description: "Axis id for that series. Omitted series use the left axis.",
+  },
+  {
+    name: "series[].stackId",
+    type: "string",
+    description:
+      "Series with the same stackId, axis, unit, and mark family share positive and negative baselines. A stack cannot cross axes or mix bars with lines.",
   },
 ];

@@ -35,7 +35,9 @@ export type {
   ChartRootProps,
   ChartSeries,
   ChartSize,
+  AccessorFor,
   DataAccessor,
   DomainDataAccessor,
+  KeysAssignableTo,
   NumericDataAccessor,
 } from "./types";

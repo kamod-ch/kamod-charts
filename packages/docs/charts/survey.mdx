@@ -1,0 +1,45 @@
+---
+title: Survey charts
+description: Horizontal 100 percent bars and host-supplied point-and-interval views for a fictional survey.
+---
+
+import { SurveyDemo } from "../components/examples/SurveyDemo";
+import { SurveyIntervalDemo } from "../components/examples/SurveyIntervalDemo";
+
+# Survey charts
+
+Import `SurveyChart` and `SurveyIntervalChart` from `@kamod-ch/charts/survey`. Shares are `count / denominator` from the documented sample. `BarChart` stacks the prepared percents. It does not normalize the raw counts by itself.
+
+«weiss nicht» is a reported answer. A short sample is `fehlende Meldung`. The two stay separate. Neutral answers stay whole: the diverging view does not split them across zero. Tooltip, table, and CSV keep the unsplit original counts.
+
+A zero denominator leaves every share undefined. Rounded display percents may sum to 99.9 or 100.1. The chart does not force them to 100. A change from 23% to 27% is `+4 Prozentpunkte`.
+
+```tsx
+import { SurveyChart } from "@kamod-ch/charts/survey";
+
+export function Transit({ questions }) {
+  return <SurveyChart questions={questions} view="share" title="ÖV ausbauen?" />;
+}
+```
+
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <SurveyDemo />
+</div>
+
+## Point and interval
+
+`SurveyIntervalChart` draws host values `lower`, `estimate`, and `upper` with scatter points and reference segments. It does not invent a confidence interval. A missing interval stays a point. Crossed bounds stay invalid. Overlapping intervals stay two separate segments. Negative estimates stay on the shared domain.
+
+Show sample, period, client, method, and interval level when the host provides them.
+
+```tsx
+import { SurveyIntervalChart } from "@kamod-ch/charts/survey";
+
+export function Support({ estimates }) {
+  return <SurveyIntervalChart estimates={estimates} title="Dafür" />;
+}
+```
+
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <SurveyIntervalDemo />
+</div>

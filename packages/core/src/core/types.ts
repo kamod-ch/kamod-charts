@@ -13,17 +13,37 @@ export type ChartNullableValue<TValue extends ChartPrimitiveValue = ChartPrimiti
   | null
   | undefined;
 
+/**
+ * Low-level accessor. A key is any string or number property, including fields
+ * whose runtime value does not match `TValue`. Chart props use {@link AccessorFor}
+ * instead, so a string field cannot be passed as a numeric series key.
+ */
 export type DataAccessor<TDatum, TValue = ChartPrimitiveValue> =
   | Extract<keyof TDatum, string | number>
   | ((datum: TDatum, index: number) => TValue);
 
-export type NumericDataAccessor<TDatum> = DataAccessor<TDatum, number | null | undefined>;
-export type DomainDataAccessor<TDatum> = DataAccessor<TDatum, ChartNullableValue>;
+/** Property names whose values are assignable to `TValue`, including `null` and optional fields. */
+export type KeysAssignableTo<TDatum, TValue> = {
+  [Key in keyof TDatum]-?: TDatum[Key] extends TValue ? Extract<Key, string | number> : never;
+}[keyof TDatum];
+
+/**
+ * A matching property name or a function. `number | null | undefined` accepts
+ * `number`, `number | null`, and optional numeric fields. Function accessors,
+ * readonly rows, and numeric property names stay valid. An unmatched key does
+ * not widen `TDatum` when the chart props wrap it in `NoInfer`.
+ */
+export type AccessorFor<TDatum, TValue> =
+  | KeysAssignableTo<TDatum, TValue>
+  | ((datum: TDatum, index: number) => TValue);
+
+export type NumericDataAccessor<TDatum> = AccessorFor<TDatum, number | null | undefined>;
+export type DomainDataAccessor<TDatum> = AccessorFor<TDatum, ChartNullableValue>;
 
 export interface ChartSeries<TDatum> {
   id: string;
   label?: string;
-  value: NumericDataAccessor<TDatum>;
+  value: NumericDataAccessor<NoInfer<TDatum>>;
   color?: string;
   hidden?: boolean;
 }
@@ -87,8 +107,8 @@ export interface ChartRootProps<TDatum>
     ChartDefsSlotOptions,
     ChartClippingOptions {
   data: readonly TDatum[];
-  margin?: Partial<ChartMargin>;
-  xKey?: DomainDataAccessor<TDatum>;
+  margin?: Partial<ChartMargin> | ((size: ChartSize) => Partial<ChartMargin> | undefined);
+  xKey?: DomainDataAccessor<NoInfer<TDatum>>;
   xScale?: ChartCartesianScaleKind;
   children?: ComponentChildren;
   /**
@@ -118,6 +138,6 @@ export interface ChartContextValue<TDatum> {
   size: ChartSize;
   plotArea: ChartRect;
   isEmpty: boolean;
-  xKey?: DomainDataAccessor<TDatum>;
+  xKey?: DomainDataAccessor<NoInfer<TDatum>>;
   xScale?: ChartCartesianScaleKind;
 }

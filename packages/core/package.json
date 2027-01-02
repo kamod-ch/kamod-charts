@@ -54,6 +54,66 @@
       "types": "./dist/charts/bar-chart.d.ts",
       "import": "./dist/charts/bar-chart.js"
     },
+    "./composed": {
+      "types": "./dist/charts/composed-chart.d.ts",
+      "import": "./dist/charts/composed-chart.js"
+    },
+    "./funnel": {
+      "types": "./dist/charts/funnel-chart.d.ts",
+      "import": "./dist/charts/funnel-chart.js"
+    },
+    "./gauge": {
+      "types": "./dist/charts/gauge-chart.d.ts",
+      "import": "./dist/charts/gauge-chart.js"
+    },
+    "./treemap": {
+      "types": "./dist/charts/treemap-chart.d.ts",
+      "import": "./dist/charts/treemap-chart.js"
+    },
+    "./waterfall": {
+      "types": "./dist/charts/waterfall-chart.d.ts",
+      "import": "./dist/charts/waterfall-chart.js"
+    },
+    "./comparison": {
+      "types": "./dist/charts/comparison-chart.d.ts",
+      "import": "./dist/charts/comparison-chart.js"
+    },
+    "./small-multiples": {
+      "types": "./dist/charts/small-multiples.d.ts",
+      "import": "./dist/charts/small-multiples.js"
+    },
+    "./survey": {
+      "types": "./dist/charts/survey-chart.d.ts",
+      "import": "./dist/charts/survey-chart.js"
+    },
+    "./map": {
+      "types": "./dist/charts/canton-map.d.ts",
+      "import": "./dist/charts/canton-map.js"
+    },
+    "./candlestick": {
+      "types": "./dist/charts/candlestick-chart.d.ts",
+      "import": "./dist/charts/candlestick-chart.js"
+    },
+    "./sankey": {
+      "types": "./dist/charts/sankey-chart.d.ts",
+      "import": "./dist/charts/sankey-chart.js"
+    },
+    "./sunburst": {
+      "types": "./dist/charts/sunburst-chart.d.ts",
+      "import": "./dist/charts/sunburst-chart.js"
+    },
+    "./box-plot": {
+      "types": "./dist/charts/box-plot-chart.d.ts",
+      "import": "./dist/charts/box-plot-chart.js"
+    },
+    "./calendar-heatmap": {
+      "types": "./dist/charts/calendar-heatmap-chart.d.ts",
+      "import": "./dist/charts/calendar-heatmap-chart.js"
+    },
+    "./heatmap": {
+      "types": "./dist/charts/heatmap-chart.d.ts",
+      "import": "./dist/charts/heatmap-chart.js"
+    },
     "./core": {
       "types": "./dist/core/index.d.ts",
       "import": "./dist/core/index.js"
@@ -66,6 +126,10 @@
       "types": "./dist/export/png.d.ts",
       "import": "./dist/export/png.js"
     },
+    "./editorial": {
+      "types": "./dist/editorial/index.d.ts",
+      "import": "./dist/editorial/index.js"
+    },
     "./interaction": {
       "types": "./dist/interaction/index.d.ts",
       "import": "./dist/interaction/index.js"
@@ -77,6 +141,14 @@
     "./performance": {
       "types": "./dist/performance/index.d.ts",
       "import": "./dist/performance/index.js"
+    },
+    "./radar": {
+      "types": "./dist/charts/radar-chart.d.ts",
+      "import": "./dist/charts/radar-chart.js"
+    },
+    "./radial-bar": {
+      "types": "./dist/charts/radial-bar-chart.d.ts",
+      "import": "./dist/charts/radial-bar-chart.js"
     },
     "./pie": {
       "types": "./dist/charts/pie-chart.d.ts",
@@ -106,7 +178,31 @@
       "types": "./dist/motion/index.d.ts",
       "import": "./dist/motion/index.js"
     },
-    "./theme.css": "./dist/theme/tokens.css"
+    "./theme.css": "./dist/theme/tokens.css",
+    "./data": {
+      "types": "./dist/data/index.d.ts",
+      "import": "./dist/data/index.js"
+    },
+    "./multi-pane": {
+      "types": "./dist/charts/multi-pane-chart.d.ts",
+      "import": "./dist/charts/multi-pane-chart.js"
+    },
+    "./runtime": {
+      "types": "./dist/runtime/index.d.ts",
+      "import": "./dist/runtime/index.js"
+    },
+    "./dashboard": {
+      "types": "./dist/dashboard/index.d.ts",
+      "import": "./dist/dashboard/index.js"
+    },
+    "./openui": {
+      "types": "./dist/openui/index.d.ts",
+      "import": "./dist/openui/index.js"
+    },
+    "./spec": {
+      "types": "./dist/spec/index.d.ts",
+      "import": "./dist/spec/index.js"
+    }
   },
   "publishConfig": {
     "access": "public"
@@ -122,6 +218,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@types/d3-scale": "^4.0.9",
+    "@types/d3-shape": "^3.2.0",
     "d3-array": "^3.2.5",
     "d3-format": "^3.1.3",
     "d3-interpolate": "^3.0.2",
@@ -130,14 +228,12 @@
     "d3-time-format": "^4.1.1"
   },
   "devDependencies": {
-    "@kamod-ch/motion": "^0.1.0",
+    "@kamod-ch/motion": "^0.2.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/preact": "^3.2.6",
     "@types/d3-array": "^3.2.2",
     "@types/d3-format": "^3.0.4",
     "@types/d3-interpolate": "^3.0.4",
-    "@types/d3-scale": "^4.0.9",
-    "@types/d3-shape": "^3.2.0",
     "@types/d3-time-format": "^4.0.3",
     "jsdom": "~31.0.1",
     "motion": "^14.14.0",
@@ -147,7 +243,7 @@
     "vitest": "^5.1.2"
   },
   "peerDependencies": {
-    "@kamod-ch/motion": "^0.1.0",
+    "@kamod-ch/motion": "^0.2.0",
     "motion": "^14.4.0",
     "preact": "^11.0.1"
   },

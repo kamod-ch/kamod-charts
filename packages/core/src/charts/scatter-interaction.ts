@@ -1,4 +1,4 @@
-import { pointKey, uniquifyKeys } from "../animation/keys";
+import { scatterPointKeys, type ScatterPointIdAccessor } from "./scatter-point-key";
 import type { ChartCartesianScaleKind, DataAccessor } from "../core";
 import { createCartesianScales, getCartesianPoints } from "../series/cartesian";
 import { getSeriesId } from "./series-identity";
@@ -37,6 +37,7 @@ export interface BuildScatterInteractionCandidatesOptions<TDatum> {
   xKey?: DataAccessor<TDatum, string | number | Date | null | undefined>;
   xScale?: ChartCartesianScaleKind;
   yDomain: readonly [number, number];
+  xDomain?: readonly [number, number] | readonly [Date, Date];
   plotWidth: number;
   plotHeight: number;
   sizeKey?: DataAccessor<TDatum, number | null | undefined>;
@@ -51,6 +52,7 @@ export interface BuildScatterInteractionCandidatesOptions<TDatum> {
   hiddenSeriesIds?: readonly string[];
   categoryContext?: ScatterCategoryContext<TDatum> | null;
   sortByRadius?: boolean;
+  pointIdKey?: ScatterPointIdAccessor<TDatum>;
 }
 
 const indexXKey = <TDatum>(_datum: TDatum, index: number): number => index;
@@ -81,6 +83,7 @@ export const buildScatterInteractionCandidates = <TDatum>({
   xKey,
   xScale,
   yDomain,
+  xDomain,
   plotWidth,
   plotHeight,
   sizeKey,
@@ -95,6 +98,7 @@ export const buildScatterInteractionCandidates = <TDatum>({
   hiddenSeriesIds = [],
   categoryContext = null,
   sortByRadius = false,
+  pointIdKey,
 }: BuildScatterInteractionCandidatesOptions<TDatum>): ScatterInteractionCandidate<TDatum>[] => {
   const { points } = resolveScatterPoints({
     data,
@@ -118,6 +122,7 @@ export const buildScatterInteractionCandidates = <TDatum>({
     xKey,
     yKey,
     xScale,
+    xDomain,
     yDomain,
     xRange: [0, plotWidth],
     yRange: [plotHeight, 0],
@@ -135,16 +140,7 @@ export const buildScatterInteractionCandidates = <TDatum>({
       resolvedXKey,
       entry.key,
     );
-    const keys = uniquifyKeys(
-      cartesianPoints.map((point) =>
-        pointKey(
-          seriesId,
-          point.xValue,
-          point.index,
-          typeof point.yValue === "number" ? point.yValue : null,
-        ),
-      ),
-    );
+    const keys = scatterPointKeys(cartesianPoints, seriesId, entry.pointIdKey ?? pointIdKey);
     const layouts = buildScatterSeriesLayout({
       points: cartesianPoints,
       seriesId,

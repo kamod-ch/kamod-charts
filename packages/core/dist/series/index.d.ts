@@ -1,19 +1,19 @@
-import { C as CartesianPoint } from '../cartesian-LEaq0pDo.js';
-export { a as CartesianScaleOptions, i as inferCombinedNumericDomain } from '../cartesian-LEaq0pDo.js';
-export { i as AreaFill, j as AreaGradientDirection, k as AreaGradientFill, n as BarRenderContext, F as CircularVariant, G as DEFAULT_INNER_RADIUS_RATIO, H as DEFAULT_PIE_ACTIVE_OFFSET, I as FULL_PIE_END_ANGLE, J as FULL_PIE_START_ANGLE, K as HALF_PIE_CENTER_Y_RATIO, M as HALF_PIE_END_ANGLE, N as HALF_PIE_START_ANGLE, f as LineCurve, Q as MAX_INNER_RADIUS_RATIO, R as PieDatum, T as PieLabelCollision, U as PieLabelLineOptions, V as PieLabelOptions, P as PieLabels, W as PieLayoutLabelOptions, Y as PieLayoutPlotArea, _ as PieRose, $ as PieRoseOptions, a0 as PieSliceContext, a1 as PieSortComparator, a3 as PointRenderContext, a4 as RenderBar, a5 as RenderPoint, a6 as ResolvePieLayoutOptions, a7 as ResolvedPieLayout, ad as computeOutsideLabelGeometry, ae as computeOutsideLabelGutter, af as computeRoseOuterRadius, ag as layoutPieLabels, ah as normalizePieData, ai as normalizePieValue, aj as normalizeRoseScale, ak as resolveNextActiveIndexAfterHide, al as resolvePieLabelOptions, am as resolvePieLayout, an as resolvePieOuterRadius, ao as resolvePieRoseOptions, ap as resolveRoseMinRadius } from '../types-njDpRl2P.js';
-import { f as StackSeries, l as StackedValue } from '../stacked-line-series-DI86l4UG.js';
-export { A as AreaSeries, a as AreaSeriesProps, B as BarSeries, b as BarSeriesProps, L as LineSeries, c as LineSeriesProps, P as PieSeries, d as PieSeriesProps, S as ScatterSeries, e as ScatterSeriesProps, g as StackedAreaSeries, h as StackedAreaSeriesProps, i as StackedLineSeries, j as StackedLineSeriesEntry, k as StackedLineSeriesProps, m as getStackedValues, n as inferGroupedDomain, o as inferStackedDomain } from '../stacked-line-series-DI86l4UG.js';
-import { DataAccessor } from '../core/index.js';
+import { C as CartesianPoint } from '../cartesian-CTdQINbZ.js';
+export { a as CartesianScaleOptions, i as inferCombinedNumericDomain } from '../cartesian-CTdQINbZ.js';
+import { s as StackSeries, au as StackedValue, t as StackMissingMode } from '../types-BRfFUClc.js';
+export { j as AreaFill, x as AreaGradientDirection, y as AreaGradientFill, E as BarRenderContext, m as CircularVariant, a3 as DEFAULT_INNER_RADIUS_RATIO, a4 as DEFAULT_PIE_ACTIVE_OFFSET, a7 as FULL_PIE_END_ANGLE, a8 as FULL_PIE_START_ANGLE, a9 as HALF_PIE_CENTER_Y_RATIO, aa as HALF_PIE_END_ANGLE, ab as HALF_PIE_START_ANGLE, k as LineCurve, ad as MAX_INNER_RADIUS_RATIO, ae as PieDatum, af as PieLabelCollision, ag as PieLabelLineOptions, ah as PieLabelOptions, P as PieLabels, ai as PieLayoutLabelOptions, aj as PieLayoutPlotArea, o as PieRose, al as PieRoseOptions, p as PieSliceContext, n as PieSortComparator, an as PointRenderContext, ao as RenderBar, R as RenderPoint, ap as ResolvePieLayoutOptions, aq as ResolvedPieLayout, av as computeOutsideLabelGeometry, aw as computeOutsideLabelGutter, ax as computeRoseOuterRadius, ay as getSignedStackValues, az as getStackedValues, aA as inferGroupedDomain, aB as inferStackedDomain, aC as isCompleteStackIndex, aD as isDefinedStackBaselineIndex, aE as isDefinedStackSeriesIndex, aF as isFiniteStackValue, aG as layoutPieLabels, aH as normalizePieData, aI as normalizePieValue, aJ as normalizeRoseScale, aK as resolveNextActiveIndexAfterHide, aL as resolvePieLabelOptions, aM as resolvePieLayout, aN as resolvePieOuterRadius, aO as resolvePieRoseOptions, aP as resolveRoseMinRadius, aQ as signedStackExtent } from '../types-BRfFUClc.js';
+export { A as AreaSeries, a as AreaSeriesProps, B as BarSeries, b as BarSeriesProps, L as LineSeries, c as LineSeriesProps, P as PieSeries, d as PieSeriesProps, S as ScatterSeries, e as ScatterSeriesProps, f as StackedAreaSeries, g as StackedAreaSeriesProps, h as StackedLineSeries, i as StackedLineSeriesEntry, j as StackedLineSeriesProps } from '../stacked-line-series-CuAhibiT.js';
+import { DataAccessor } from '../charts/radial-bar-chart.js';
 import { AxisScale } from '../axes/index.js';
-import '../domain-BWwIEiBj.js';
+import '../domain-BYhrUH8d.js';
 import 'preact';
 import '../types-vhy5Wa3f.js';
-import '../tick-collision-BnKxhH61.js';
-import '../x-viewport-DnjNKMMu.js';
-import 'd3-shape';
+import '../tick-collision-DmNK1AU3.js';
+import '../x-viewport-hoWGuPqn.js';
 import 'd3-scale';
+import '../log-scale-SejrysdQ.js';
 
-declare const stackedLayerToCartesianPoints: <TDatum>(layer: readonly StackedValue<TDatum>[], valueKey: DataAccessor<TDatum, number | null | undefined>, xScale: AxisScale, yScale: AxisScale, xKey: DataAccessor<TDatum, string | number | Date | null | undefined> | undefined, connectNulls: boolean) => CartesianPoint<TDatum>[];
+declare const stackedLayerToCartesianPoints: <TDatum>(layer: readonly StackedValue<TDatum>[], valueKey: DataAccessor<TDatum, number | null | undefined>, xScale: AxisScale, yScale: AxisScale, xKey: DataAccessor<TDatum, string | number | Date | null | undefined> | undefined, connectNulls: boolean, stackMissing?: StackMissingMode, stackSeries?: readonly StackSeries<TDatum>[]) => CartesianPoint<TDatum>[];
 declare const getStackedSeriesValueAt: <TDatum>(data: readonly TDatum[], series: readonly StackSeries<TDatum>[], seriesId: string, index: number) => StackedValue<TDatum> | null;
 
-export { CartesianPoint, StackSeries, StackedValue, getStackedSeriesValueAt, stackedLayerToCartesianPoints };
+export { CartesianPoint, StackMissingMode, StackSeries, StackedValue, getStackedSeriesValueAt, stackedLayerToCartesianPoints };

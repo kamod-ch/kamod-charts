@@ -1,0 +1,30 @@
+---
+title: Migrating from Recharts
+description: A mapping for common Recharts props. Kamod Charts is not a drop-in replacement.
+---
+
+# Migrating from Recharts
+
+Kamod Charts is a Preact SVG library. It does not render React components, and a Recharts tree will not run unchanged. The snippets below are documentation, not executable React imports.
+
+| Recharts              | Kamod Charts                                                  |
+| --------------------- | ------------------------------------------------------------- |
+| `dataKey`             | `series[].key`, which may be a field name or an accessor      |
+| `XAxis` `dataKey`     | `xKey` plus `xScale` (`point`, `band`, `linear`, or `time`)   |
+| `ComposedChart`       | `ComposedChart` from `@kamod-ch/charts/composed`              |
+| `YAxis` `yAxisId`     | `yAxes` and `series[].yAxisId`                                |
+| `ResponsiveContainer` | `responsive` and `initialWidth` on the chart                  |
+| `Tooltip`             | `tooltip`                                                     |
+| `Brush`               | `LineChartWithXBrush` or `AreaChartWithXBrush`                |
+| `syncId`              | synchronized x-domain helpers from `@kamod-ch/charts`         |
+| `isAnimationActive`   | omit `@kamod-ch/charts/motion`; static imports do not load it |
+
+## Open differences
+
+- There is no React entry and no `preact/compat` adapter.
+- Log scales are Y-only and reject non-positive domains.
+- Canvas scatter rendering is not a public entry. The decision record is `docs/performance/canvas-decision.md`.
+- Downsampling is opt-in on line and area and never changes CSV export.
+- Stacked areas with `stackId` still follow the current composed-circle limitation where a filled stack is not available.
+
+Start from the [line chart](/charts/line), the [Devjobs example](/examples/devjobs), or the [monitoring example](/examples/monitoring).

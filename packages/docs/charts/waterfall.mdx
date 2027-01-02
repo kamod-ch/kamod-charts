@@ -1,0 +1,41 @@
+---
+title: Waterfall chart
+description: Opening value, changes, subtotals, and a closing total.
+---
+
+import { WaterfallChart } from "@kamod-ch/charts/waterfall";
+
+# Waterfall chart
+
+Import `WaterfallChart` from `@kamod-ch/charts/waterfall`. `start` sets the running total. `delta` adds a finite change. `subtotal` and `end` show the current total and do not add it again. A null delta is a gap. A delta before the start is invalid.
+
+```tsx
+import { WaterfallChart } from "@kamod-ch/charts/waterfall";
+
+const steps = [
+  { id: "start", label: "Start", kind: "start", value: 100 },
+  { id: "up", label: "Gain", kind: "delta", value: 30 },
+  { id: "down", label: "Loss", kind: "delta", value: -50 },
+  { id: "mid", label: "Subtotal", kind: "subtotal" },
+  { id: "end", label: "End", kind: "end" },
+];
+
+export function RevenueBridge() {
+  return <WaterfallChart steps={steps} title="Revenue bridge" />;
+}
+```
+
+<WaterfallChart
+  steps={[
+    { id: "start", label: "Start", kind: "start", value: 100 },
+    { id: "up", label: "Gain", kind: "delta", value: 30 },
+    { id: "down", label: "Loss", kind: "delta", value: -50 },
+    { id: "mid", label: "Subtotal", kind: "subtotal" },
+    { id: "again", label: "Rebound", kind: "delta", value: 20 },
+    { id: "end", label: "End", kind: "end" },
+  ]}
+  height={300}
+  initialWidth={640}
+  responsive
+  title="Revenue bridge"
+/>

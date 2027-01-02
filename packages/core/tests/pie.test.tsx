@@ -159,6 +159,36 @@ describe("PieChart", () => {
     expect(markup).toContain("<path");
   });
 
+  it("renders HTML and primitive center content in the donut hole", () => {
+    const html = renderToString(
+      <PieChart
+        data={data}
+        valueKey="value"
+        labelKey="name"
+        width={320}
+        height={320}
+        innerRadius={48}
+        centerContent={<span>79%</span>}
+      />,
+    );
+    const primitive = renderToString(
+      <PieChart
+        data={data}
+        valueKey="value"
+        labelKey="name"
+        width={320}
+        height={320}
+        innerRadius={48}
+        centerContent="79%"
+      />,
+    );
+
+    expect(html).toContain("79%");
+    expect(html).toContain("foreignObject");
+    expect(primitive).toContain("79%");
+    expect(primitive).toContain("<text");
+  });
+
   it("shows chart empty state for empty data and custom emptyContent for invalid values", () => {
     const noPositive = renderToString(
       <PieChart
@@ -171,7 +201,13 @@ describe("PieChart", () => {
       />,
     );
     const empty = renderToString(
-      <PieChart data={[]} valueKey="value" labelKey="name" width={320} height={320} />,
+      <PieChart
+        data={[] as { name: string; value: number }[]}
+        valueKey="value"
+        labelKey="name"
+        width={320}
+        height={320}
+      />,
     );
 
     expect(noPositive).toContain("No positive values");

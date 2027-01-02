@@ -16,6 +16,7 @@ import {
   useCartesianScales,
   type CartesianPoint,
 } from "../../series/cartesian";
+import { applySeriesGeometry } from "../../series/geometry-points";
 import { buildAreaPath } from "../../series/paths";
 import { lerpOptional } from "../interpolate";
 import { usePathReveal } from "../path-reveal";
@@ -61,6 +62,8 @@ const AnimatedAreaSeries = <TDatum,>({
   activeIndex = null,
   class: className,
   animate,
+  geometryIndices,
+  geometryGapXs,
 }: MotionAreaSeriesProps<TDatum>) => {
   const resolved = useResolvedAnimate(animate);
   const suppressed = useMotionSuppressed(resolved);
@@ -77,8 +80,13 @@ const AnimatedAreaSeries = <TDatum,>({
   });
   const baselineY = scales.yScale(baseline as never) ?? 0;
   const points = useMemo(
-    () => getCartesianPoints(data, scales.xScale, scales.yScale, resolvedXKey, dataKey),
-    [data, dataKey, resolvedXKey, scales.xScale, scales.yScale],
+    () =>
+      applySeriesGeometry(
+        getCartesianPoints(data, scales.xScale, scales.yScale, resolvedXKey, dataKey),
+        geometryIndices,
+        geometryGapXs,
+      ),
+    [data, dataKey, geometryGapXs, geometryIndices, resolvedXKey, scales.xScale, scales.yScale],
   );
   const keys = uniquifyKeys(points.map((point) => pointKey(seriesId, point.xValue, point.index)));
   const motionPoints = points.map((point, index) => ({
@@ -126,6 +134,9 @@ const AnimatedAreaSeries = <TDatum,>({
       data-kamod-chart-area-series=""
       data-kamod-chart-series-id={id}
       data-kamod-chart-motion=""
+      data-kamod-chart-geometry-count={
+        geometryIndices ? points.filter((point) => point.defined).length : undefined
+      }
     >
       {isAreaGradientFill(fill) ? (
         <defs>

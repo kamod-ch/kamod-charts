@@ -74,3 +74,40 @@ export const calculatePlotArea = (size: ChartSize, margin: ChartMargin): ChartRe
     height,
   };
 };
+
+export const chartPlotAttribute = {
+  x: "data-kamod-plot-x",
+  y: "data-kamod-plot-y",
+  width: "data-kamod-plot-width",
+  height: "data-kamod-plot-height",
+} as const;
+
+const readPlotNumber = (element: SVGSVGElement, name: string): number | null => {
+  const raw = element.getAttribute(name);
+  if (raw == null || raw === "") {
+    return null;
+  }
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : null;
+};
+
+/** Plot rect stamped by `ChartRoot`. Missing or non-finite attributes return null. */
+export const readChartPlotArea = (node: EventTarget | null): ChartRect | null => {
+  const surface =
+    node instanceof SVGSVGElement && node.hasAttribute("data-kamod-chart-surface")
+      ? node
+      : node instanceof Element
+        ? node.closest("[data-kamod-chart-surface]")
+        : null;
+  if (!(surface instanceof SVGSVGElement)) {
+    return null;
+  }
+  const x = readPlotNumber(surface, chartPlotAttribute.x);
+  const y = readPlotNumber(surface, chartPlotAttribute.y);
+  const width = readPlotNumber(surface, chartPlotAttribute.width);
+  const height = readPlotNumber(surface, chartPlotAttribute.height);
+  if (x == null || y == null || width == null || height == null) {
+    return null;
+  }
+  return { x, y, width, height };
+};

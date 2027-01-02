@@ -1,0 +1,32 @@
+---
+title: Comparison charts
+description: Dumbbell and slope views for before-and-after values on one shared scale.
+---
+
+import { ComparisonDemo } from "../components/examples/ComparisonDemo";
+
+# Comparison charts
+
+Import `ComparisonChart`, `DumbbellChart`, or `SlopeChart` from `@kamod-ch/charts/comparison`. Both views read the same prepared rows: start, end, absolute change, and status. Start and end share one numeric domain so a connector cannot stretch across two scales.
+
+`ComposedChart` and `ScatterChart` can already draw `referenceSegments`. They do not prepare missing ends, a relative change from zero, or a shared before-and-after table. Use the comparison entry when those rules matter. There is no ChartSpec JSON type for this view.
+
+```tsx
+import { DumbbellChart, comparisonFromPeriodRows } from "@kamod-ch/charts/comparison";
+
+const data = comparisonFromPeriodRows(rows, 2024, 2026);
+
+export function CantonChange() {
+  return <DumbbellChart data={data} startLabel="2024" endLabel="2026" title="Charging points" />;
+}
+```
+
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <ComparisonDemo />
+</div>
+
+A relative change is undefined when the start value is 0. A missing end stays incomplete; the chart does not invent a connector. Sort ties keep the original order. Negative values stay on the shared domain.
+
+Prefer the table when labels would collide, when many categories share almost the same end value, when the viewport is narrow, or when a reader needs the exact absolute and relative change. Compact mode hides plot labels and keeps the table.
+
+Arrow keys move the active row. SVG and CSV export use the same prepared values as the table.

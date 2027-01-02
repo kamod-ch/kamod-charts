@@ -140,6 +140,7 @@ export const CircularChartView = <TDatum,>({
       svgProps={svgProps}
       defs={defs}
       onKeyDown={handleChartKeyDown}
+      margin={{ top: 10, right: 12, bottom: 10, left: 12 }}
       overlay={overlay.showLegend || tooltipEnabled ? chartOverlay : undefined}
     >
       <PieSeries
