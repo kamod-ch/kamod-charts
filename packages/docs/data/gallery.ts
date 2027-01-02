@@ -50,7 +50,7 @@ export const galleryExamples = [
   },
   {
     id: "line-multi",
-    title: "Revenue vs customers",
+    title: "Revenue vs costs",
     description: "Multiple series with legend and tooltip.",
     kind: "line",
     href: "/charts/line#multiple-series",
@@ -187,7 +187,7 @@ export const galleryExamples = [
   {
     id: "donut-revenue",
     title: "Revenue split",
-    description: "Full donut with outside labels, legend, and tooltip.",
+    description: "Full donut with legend, center total, and tooltip.",
     kind: "donut",
     href: "/charts/donut#revenue-split",
     tags: ["legend", "tooltip", "responsive"],
@@ -339,7 +339,7 @@ export const galleryExamples = [
   {
     id: "treemap-storage",
     title: "Folder sizes",
-    description: "Synthetic disk usage for logs, cache, and temp.",
+    description: "Synthetic folder sizes. Logs split into App and Sys.",
     kind: "treemap",
     href: "/charts/treemap",
     tags: ["basic"],
@@ -355,7 +355,7 @@ export const galleryExamples = [
   {
     id: "candlestick-session",
     title: "Synthetic session",
-    description: "Two OHLC candles with a one-day gap and no invented prices.",
+    description: "OHLC candles with a missing day left empty and no invented prices.",
     kind: "candlestick",
     href: "/charts/candlestick",
     tags: ["basic"],

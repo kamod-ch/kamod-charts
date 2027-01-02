@@ -10,7 +10,7 @@ export const cartesianAxisCollisionProps = ({
   maxTickLabelWidth,
   tickRotation,
 }: CartesianAxisCollisionProps) => ({
-  tickCollision,
+  tickCollision: tickCollision ?? "hide",
   maxTickLabelLength,
   maxTickLabelWidth,
   tickRotation,

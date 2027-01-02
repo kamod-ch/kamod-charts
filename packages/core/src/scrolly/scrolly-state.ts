@@ -187,3 +187,57 @@ export const prepareScrollyCantonRows = (
 
 export const formatScrollyValue = (value: number | null): string =>
   value == null ? "Lücke" : String(value);
+
+export interface ScrollyTableColumn {
+  readonly id: string;
+  readonly header: string;
+}
+
+export interface ScrollyTableModel {
+  readonly caption: string;
+  readonly columns: readonly ScrollyTableColumn[];
+  readonly rows: readonly Readonly<Record<string, string | number | null>>[];
+  readonly activeIndex: number | null;
+}
+
+/** Table, chart and step text share the same step and canton intent. */
+export const prepareScrollyTable = (
+  view: ScrollyView,
+  sumRows: readonly ScrollySumRow[],
+  cantonRows: readonly ScrollyCantonChartRow[],
+): ScrollyTableModel => {
+  const step = SCROLLY_STEPS[view.stepIndex]!;
+  const choice = view.userCanton ? scrollyCantonName(view.userCanton) : "Alle Kantone";
+  const highlight = view.highlightCanton
+    ? ` · Hervorgehoben: ${scrollyCantonName(view.highlightCanton)}`
+    : "";
+  const caption = `Schritt ${view.stepIndex + 1}: ${step.title} · ${choice}${highlight}`;
+  if (view.chartMode === "cantons") {
+    return {
+      caption,
+      columns: [
+        { id: "year", header: "Jahr" },
+        ...SCROLLY_CANTONS.map((canton) => ({ id: canton.id, header: canton.name })),
+      ],
+      rows: cantonRows.map((row) => ({
+        year: row.year,
+        ZH: row.ZH,
+        BE: row.BE,
+        TI: row.TI,
+      })),
+      activeIndex: view.selectedIndex,
+    };
+  }
+  return {
+    caption,
+    columns: [
+      { id: "year", header: "Jahr" },
+      {
+        id: "total",
+        header: view.userCanton ? scrollyCantonName(view.userCanton) : "Ladepunkte",
+      },
+    ],
+    rows: sumRows.map((row) => ({ year: row.year, total: row.total })),
+    activeIndex: view.selectedIndex,
+  };
+};

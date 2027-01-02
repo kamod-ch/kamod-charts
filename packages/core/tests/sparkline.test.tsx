@@ -20,5 +20,6 @@ describe("Sparkline", () => {
     expect(markup).toContain("data-kamod-sparkline");
     expect(markup).toContain("CPU trend");
     expect(markup).toContain("Synthetic upward trend");
+    expect(markup).not.toContain("data-kamod-chart-tick");
   });
 });

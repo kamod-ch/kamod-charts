@@ -107,7 +107,7 @@ export interface ChartRootProps<TDatum>
     ChartDefsSlotOptions,
     ChartClippingOptions {
   data: readonly TDatum[];
-  margin?: Partial<ChartMargin>;
+  margin?: Partial<ChartMargin> | ((size: ChartSize) => Partial<ChartMargin> | undefined);
   xKey?: DomainDataAccessor<NoInfer<TDatum>>;
   xScale?: ChartCartesianScaleKind;
   children?: ComponentChildren;

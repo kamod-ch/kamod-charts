@@ -42,7 +42,7 @@ import {
 import { getSeriesId } from "./series-identity";
 import { StackGroupSeries } from "./stack-group-series";
 import { planChartGeometry } from "./series-geometry";
-import { isCompleteStackIndex } from "../series/stack";
+import { isDefinedStackSeriesIndex } from "../series/stack";
 import { domainForResolvedGroups, planStackGroups, seriesUseExplicitStacks } from "./stack-groups";
 import { isTooltipEnabled } from "./tooltip-options";
 import type { LineChartProps, LineSeriesConfig } from "./types";
@@ -72,6 +72,7 @@ export const LineChart = <TDatum,>({
   id,
   showGrid = false,
   showLegend = false,
+  showAxes = true,
   tooltip = false,
   stacked = false,
   stackMissing = "zero",
@@ -239,12 +240,21 @@ export const LineChart = <TDatum,>({
     return planChartGeometry({
       data,
       readX,
-      readYs: visibleSeries.map((entry) => normalizeAccessor(entry.key)),
+      readYs: visibleSeries.map((entry, seriesIndex) => {
+        const read = normalizeAccessor(entry.key);
+        return (datum: TDatum, index: number) => {
+          if (
+            stacked &&
+            !explicitStacks &&
+            stackMissing === "gap" &&
+            !isDefinedStackSeriesIndex(datum, index, stackSeries, seriesIndex)
+          ) {
+            return null;
+          }
+          return read(datum, index);
+        };
+      }),
       stacked: stacked || explicitStacks,
-      readStackComplete:
-        stacked && !explicitStacks && stackMissing === "gap"
-          ? (datum, index) => isCompleteStackIndex(datum, index, stackSeries)
-          : undefined,
       plotWidth,
       window: xScale === "linear" || xScale === "time" ? numericWindow : undefined,
       pointsPerPixel: options.pointsPerPixel,
@@ -794,21 +804,25 @@ export const LineChart = <TDatum,>({
           ),
           axes: (
             <>
-              <XAxis
-                dataKey={xKey}
-                scale={xScale}
-                domain={resolvedXDomain}
-                tickFormatter={xTickFormatter}
-                {...axisCollision}
-              />
-              <YAxis
-                domain={yDomain}
-                scale={yScaleKind}
-                tickFormatter={yTickFormatter}
-                tickCollision={tickCollision}
-                maxTickLabelLength={maxTickLabelLength}
-                maxTickLabelWidth={maxTickLabelWidth}
-              />
+              {showAxes ? (
+                <>
+                  <XAxis
+                    dataKey={xKey}
+                    scale={xScale}
+                    domain={resolvedXDomain}
+                    tickFormatter={xTickFormatter}
+                    {...axisCollision}
+                  />
+                  <YAxis
+                    domain={yDomain}
+                    scale={yScaleKind}
+                    tickFormatter={yTickFormatter}
+                    tickCollision={tickCollision}
+                    maxTickLabelLength={maxTickLabelLength}
+                    maxTickLabelWidth={maxTickLabelWidth}
+                  />
+                </>
+              ) : null}
               <CartesianReferenceLineLayers
                 xKey={xKey}
                 xScale={xScale}

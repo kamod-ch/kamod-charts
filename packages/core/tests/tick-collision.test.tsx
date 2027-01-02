@@ -16,10 +16,10 @@ describe("tick collision utilities", () => {
 
   it("does not cap collision width below uncropped label width", () => {
     const full = "0123456789";
-    expect(estimateTickCollisionWidth(full, full, 20)).toBe(full.length * 6.5);
+    expect(estimateTickCollisionWidth(full, full, 20)).toBe(full.length * 10);
     const truncated = truncateTickLabel(full, 2).display;
     expect(estimateTickCollisionWidth(truncated, full, 40)).toBeGreaterThanOrEqual(
-      truncated.length * 6.5,
+      truncated.length * 10,
     );
   });
 
@@ -27,10 +27,10 @@ describe("tick collision utilities", () => {
     const prepared = prepareAxisTicks(
       [
         { position: 0, labelText: "January" },
-        { position: 24, labelText: "February" },
-        { position: 48, labelText: "March" },
-        { position: 72, labelText: "April" },
-        { position: 96, labelText: "May" },
+        { position: 40, labelText: "February" },
+        { position: 80, labelText: "March" },
+        { position: 120, labelText: "April" },
+        { position: 200, labelText: "May" },
       ],
       { tickCollision: "hide", orientation: "x", maxTickLabelWidth: 36 },
     );
@@ -39,12 +39,34 @@ describe("tick collision utilities", () => {
     expect(prepared.filter((entry) => entry.visible).length).toBeLessThan(prepared.length);
   });
 
-  it("applies auto rotation when strategy is rotate", () => {
-    const prepared = prepareAxisTicks([{ position: 10, labelText: "Q1" }], {
-      tickCollision: "rotate",
-      orientation: "x",
-    });
+  it("applies auto rotation when strategy is rotate and labels collide", () => {
+    const prepared = prepareAxisTicks(
+      [
+        { position: 20, labelText: "Enterprise" },
+        { position: 56, labelText: "Trials" },
+      ],
+      {
+        tickCollision: "rotate",
+        orientation: "x",
+      },
+    );
     expect(prepared[0]?.rotation).toBe(-45);
+    expect(prepared[1]?.rotation).toBe(-45);
+  });
+
+  it("keeps x labels horizontal when rotate is set but labels fit", () => {
+    const prepared = prepareAxisTicks(
+      [
+        { position: 20, labelText: "Q1" },
+        { position: 80, labelText: "Q2" },
+      ],
+      {
+        tickCollision: "rotate",
+        orientation: "x",
+      },
+    );
+    expect(prepared[0]?.rotation).toBe(0);
+    expect(prepared[1]?.rotation).toBe(0);
   });
 
   it("uses vertical extent for y-axis hide collisions", () => {

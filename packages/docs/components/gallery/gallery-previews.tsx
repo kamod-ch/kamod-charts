@@ -3,6 +3,7 @@ import { ComposedChart } from "@kamod-ch/charts/composed";
 import { BarChart } from "@kamod-ch/charts/bar";
 import { DonutChart } from "@kamod-ch/charts/donut";
 import { LineChart } from "@kamod-ch/charts/line";
+import { Sparkline } from "@kamod-ch/charts";
 import { PieChart } from "@kamod-ch/charts/pie";
 import { FunnelChart } from "@kamod-ch/charts/funnel";
 import { GaugeChart } from "@kamod-ch/charts/gauge";
@@ -67,42 +68,55 @@ const monitoringSamples = [
   { minute: "20", cpu: 36, ram: 53, net: 21 },
 ];
 
+const monitoringLatest = monitoringSamples[monitoringSamples.length - 1]!;
+
+const monitoringRows = [
+  {
+    key: "cpu" as const,
+    label: "CPU",
+    value: `${monitoringLatest.cpu}%`,
+    color: chartColors.primary,
+  },
+  {
+    key: "ram" as const,
+    label: "RAM",
+    value: `${monitoringLatest.ram}%`,
+    color: chartColors.secondary,
+  },
+  {
+    key: "net" as const,
+    label: "Network",
+    value: String(monitoringLatest.net),
+    color: chartColors.tertiary,
+  },
+];
+
 function MonitoringGalleryPreview(): JSX.Element {
   return (
-    <div class="grid gap-2" data-kamod-monitoring-gallery="">
-      <LineChart
-        data={monitoringSamples}
-        xKey="minute"
-        xScale="point"
-        series={[{ key: "cpu", label: "CPU %", color: chartColors.primary }]}
-        height={72}
-        initialWidth={420}
-        responsive
-        title="CPU"
-        description="Fixed CPU samples for the gallery card."
-      />
-      <LineChart
-        data={monitoringSamples}
-        xKey="minute"
-        xScale="point"
-        series={[{ key: "ram", label: "RAM %", color: chartColors.secondary }]}
-        height={72}
-        initialWidth={420}
-        responsive
-        title="Memory"
-        description="Fixed memory samples for the gallery card."
-      />
-      <LineChart
-        data={monitoringSamples}
-        xKey="minute"
-        xScale="point"
-        series={[{ key: "net", label: "Network", color: chartColors.tertiary }]}
-        height={72}
-        initialWidth={420}
-        responsive
-        title="Network"
-        description="Fixed network samples for the gallery card."
-      />
+    <div class="grid min-w-0 gap-2.5" data-kamod-monitoring-gallery="">
+      {monitoringRows.map((row) => (
+        <div
+          key={row.key}
+          class="grid min-w-0 grid-cols-[4.5rem_2.75rem_minmax(0,1fr)] items-center gap-2"
+          data-kamod-monitoring-kpi={row.key}
+        >
+          <span class="text-xs font-medium text-foreground">{row.label}</span>
+          <span class="text-xs tabular-nums text-muted-foreground">{row.value}</span>
+          <Sparkline
+            data={monitoringSamples}
+            xKey="minute"
+            xScale="point"
+            valueKey={row.key}
+            label={`${row.label} sparkline`}
+            trendSummary={`${row.label} latest ${row.value}`}
+            color={row.color}
+            height={36}
+            initialWidth={160}
+            responsive
+            class="min-w-0"
+          />
+        </div>
+      ))}
     </div>
   );
 }
@@ -111,11 +125,15 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
   "line-basic": () => (
     <LineChart
       {...frame}
+      height={220}
+      margin={{ top: 16, right: 16, bottom: 28, left: 40 }}
       data={halfYearMetrics}
       xKey="month"
       xScale="point"
+      yDomain={[25000, 52000]}
       series={[{ key: "revenue", label: "Revenue", color: chartColors.primary }]}
       showGrid
+      showPoints
       tooltip
       title="Revenue over time"
     />
@@ -164,6 +182,7 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
       showGrid
       stacked
       outline
+      showLegend
       tooltip
       title="Stacked costs"
     />
@@ -208,12 +227,14 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
   "bar-horizontal-labels": () => (
     <BarChart
       {...frame}
+      height={220}
       data={acquisitionChannels}
       xKey="channel"
       series={[{ key: "signups", label: "Signups", color: chartColors.primary }]}
       orientation="horizontal"
       radius={4}
       showGrid
+      tooltip
       title="Acquisition channels"
       description="Horizontal layout keeps lengthy category names readable."
     />
@@ -221,16 +242,25 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
   "bar-grouped-legend": () => (
     <BarChart
       {...frame}
+      height={220}
       data={productMix}
       xKey="segment"
+      yDomain={[0, 450]}
       series={[
         { key: "units", id: "units", label: "Units shipped", color: chartColors.primary },
-        { key: "returns", id: "returns", label: "Returns", color: chartColors.secondary },
+        {
+          key: "returns",
+          id: "returns",
+          label: "Returns",
+          color: chartColors.secondary,
+        },
       ]}
       grouped
+      showGrid
       showLegend
       tooltip
       radius={4}
+      tickCollision="rotate"
       title="Product mix by segment"
       description="Grouped bars with legend toggles."
     />
@@ -255,6 +285,7 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
   "bar-signed-fill": () => (
     <BarChart
       {...frame}
+      height={220}
       data={cashflowLedger}
       xKey="period"
       series={[
@@ -267,8 +298,9 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
       ]}
       valueLabels={{
         position: "outside",
-        format: (value) => (value >= 0 ? `+${value}` : String(value)),
+        format: (value) => (value >= 0 ? `+${value}` : `−${Math.abs(value)}`),
       }}
+      showGrid
       tooltip
       radius={4}
       title="Monthly net cashflow"
@@ -285,7 +317,7 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
         position: "outside",
         offset: 8,
         color: "currentColor",
-        format: (value) => (value == null ? null : `${formatNumber(value)} deploys`),
+        format: (value) => (value == null ? null : formatNumber(value)),
       }}
       radius={4}
       showGrid
@@ -316,6 +348,9 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
   "bar-carrier-mtd": () => (
     <BarChart
       {...frame}
+      height={200}
+      margin={{ top: 22, right: 12, bottom: 28, left: 36 }}
+      yDomain={[0, 1100]}
       data={shipmentWeeks}
       xKey="week"
       series={[
@@ -355,11 +390,14 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
   "pie-donut": () => (
     <PieChart
       {...frame}
+      height={240}
       data={trafficSources}
       valueKey="value"
       labelKey="name"
       colors={palette}
-      innerRadius={42}
+      innerRadius={34}
+      padAngle={0.02}
+      cornerRadius={3}
       labels="outside"
       title="Acquisition mix"
     />
@@ -371,8 +409,11 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
       valueKey="value"
       labelKey="name"
       colors={palette}
+      height={260}
       rose
-      labels="outside"
+      labels="none"
+      showLegend
+      tooltip
       title="Regional volumes"
     />
   ),
@@ -387,7 +428,7 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
       labels="none"
       showLegend
       title="Hub capacity"
-      centerContent={<span class="text-xs font-semibold">79%</span>}
+      centerContent={<span class="text-sm font-semibold">79%</span>}
     />
   ),
   "donut-revenue": () => (
@@ -397,6 +438,7 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
       valueKey="revenue"
       labelKey="product"
       colors={palette}
+      labels="none"
       tooltip
       showLegend
       title="Revenue split"
@@ -410,6 +452,7 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
       labelKey="label"
       colors={[chartColors.primary, chartColors.quaternary]}
       labels="none"
+      showLegend
       showTotal={false}
       centerContent="68%"
       title="Storage utilization"
@@ -496,20 +539,36 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
   "bar-colors": () => (
     <BarChart
       {...frame}
+      height={220}
+      margin={{ top: 22, right: 12, bottom: 28, left: 32 }}
       data={weeklyDeployments}
       xKey="day"
       series={[
         { key: "deploys", label: "Deploys", color: chartColors.primary },
         { key: "failures", label: "Failures", color: chartColors.quaternary },
       ]}
+      grouped
       showGrid
       showLegend
+      tooltip={{
+        placement: "top",
+        render: (context) => (
+          <div>
+            {context.xLabel}
+            {context.seriesValues.map((entry) => (
+              <div key={entry.id}>
+                {entry.label}: {entry.displayValue ?? entry.value ?? "–"}
+              </div>
+            ))}
+          </div>
+        ),
+      }}
       radius={4}
       title="Custom palette"
     />
   ),
-  "histogram-latency": () => <HistogramLatencyExample />,
-  scrollytelling: () => <ScrollyChargingStory instanceId="gallery" />,
+  "histogram-latency": () => <HistogramLatencyExample compact />,
+  scrollytelling: () => <ScrollyChargingStory instanceId="gallery" compact />,
   "monitoring-demo": () => <MonitoringGalleryPreview />,
   "composed-recruiting": () => (
     <ComposedChart
@@ -521,10 +580,17 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
       ]}
       xKey="month"
       series={[
-        { type: "area", key: "applications", label: "Applications", color: chartColors.secondary },
-        { type: "bar", key: "calls", label: "Calls", color: chartColors.primary },
+        {
+          type: "area",
+          key: "applications",
+          label: "Applications",
+          color: chartColors.secondary,
+          opacity: 0.42,
+        },
+        { type: "bar", key: "calls", label: "Calls", color: chartColors.primary, barSize: 28 },
         { type: "line", key: () => 30, id: "target", label: "Target", color: chartColors.tertiary },
       ]}
+      showGrid
       showLegend
       tooltip
       title="Calls, applications, and target"
@@ -533,6 +599,8 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
   "devjobs-dashboard": () => (
     <ComposedChart
       {...frame}
+      height={240}
+      margin={{ top: 16, right: 48, bottom: 56, left: 52 }}
       data={[
         { week: "KW 48", calls: 1200, rate: 48 / 1200 },
         { week: "KW 49", calls: 1500, rate: 75 / 1500 },
@@ -540,11 +608,20 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
         { week: "KW 51", calls: 0, rate: null },
       ]}
       xKey="week"
+      format={{ locale: "de-DE" }}
       yAxes={[
-        { id: "calls", orientation: "left", unit: "calls" },
+        {
+          id: "calls",
+          orientation: "left",
+          domain: [0, 2000],
+          ticks: [0, 1000, 2000],
+          format: { locale: "de-DE" },
+        },
         {
           id: "rate",
           orientation: "right",
+          domain: [0.038, 0.052],
+          ticks: [0.04, 0.045, 0.05],
           format: { locale: "de-DE", number: { style: "percent", maximumFractionDigits: 1 } },
         },
       ]}
@@ -552,7 +629,11 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
         { type: "bar", key: "calls", id: "calls", label: "Calls", yAxisId: "calls" },
         { type: "line", key: "rate", id: "rate", label: "Rate", yAxisId: "rate" },
       ]}
+      showGrid
+      showLegend
       tooltip
+      tickCollision="rotate"
+      tickRotation={-40}
       title="Devjobs"
     />
   ),
@@ -565,8 +646,9 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
       ]}
       labelKey="label"
       valueKey="value"
-      width={640}
-      height={280}
+      height={180}
+      initialWidth={420}
+      responsive
     />
   ),
   "heatmap-latency": () => (
@@ -579,10 +661,12 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
       xKey="hour"
       yKey="day"
       valueKey="latency"
-      xOrder={["9", "10"]}
+      xOrder={["9", "10", "11"]}
       yOrder={["Mon", "Tue"]}
-      width={640}
-      height={240}
+      height={180}
+      initialWidth={320}
+      responsive
+      title="API latency"
     />
   ),
   "radar-quality": () => (
@@ -595,8 +679,10 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
       ]}
       categoryKey="axis"
       series={[{ id: "quality", label: "Quality", key: "score" }]}
-      width={360}
-      height={360}
+      height={320}
+      initialWidth={320}
+      responsive
+      title="Quality"
     />
   ),
   "radial-storage": () => (
@@ -605,12 +691,24 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
         { id: "laptop", label: "Laptop", value: 72 },
         { id: "phone", label: "Phone", value: 40 },
       ]}
-      width={320}
       height={320}
+      initialWidth={320}
+      responsive
+      title="Storage use"
     />
   ),
   "gauge-syncding": () => (
-    <GaugeChart value={75} min={50} max={100} unit="%" label="Syncding" status="in range" />
+    <GaugeChart
+      value={75}
+      min={50}
+      max={100}
+      unit="%"
+      label="Syncding"
+      status="in range"
+      height={180}
+      initialWidth={320}
+      responsive
+    />
   ),
   "treemap-storage": () => (
     <TreemapChart
@@ -619,14 +717,22 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
           id: "disk",
           label: "Disk",
           children: [
-            { id: "logs", label: "Logs", value: 6 },
+            {
+              id: "logs",
+              label: "Logs",
+              children: [
+                { id: "app", label: "App", value: 4 },
+                { id: "sys", label: "Sys", value: 2 },
+              ],
+            },
             { id: "cache", label: "Cache", value: 3 },
             { id: "tmp", label: "Temp", value: 1 },
           ],
         },
       ]}
-      width={320}
       height={180}
+      initialWidth={320}
+      responsive
       title="Folder sizes"
     />
   ),
@@ -639,19 +745,25 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
         { id: "mid", label: "Subtotal", kind: "subtotal" },
         { id: "end", label: "End", kind: "end" },
       ]}
-      width={360}
-      height={180}
+      height={200}
+      initialWidth={320}
+      responsive
       title="Revenue bridge"
     />
   ),
   "candlestick-session": () => (
     <CandlestickChart
       candles={[
-        { time: 0, open: 10, high: 14, low: 9, close: 12 },
-        { time: 86_400_000, open: 12, high: 15, low: 8, close: 11 },
+        { time: Date.UTC(2024, 0, 2), open: 10, high: 14, low: 9, close: 12 },
+        { time: Date.UTC(2024, 0, 4), open: 12, high: 15, low: 8, close: 11 },
+        { time: Date.UTC(2024, 0, 5), open: 11, high: 13, low: 10, close: 13 },
+        { time: Date.UTC(2024, 0, 8), open: 13, high: 16, low: 12, close: 15 },
       ]}
-      width={320}
       height={180}
+      initialWidth={320}
+      responsive
+      aspectRatio={1.8}
+      timeZone="UTC"
       title="Synthetic session"
     />
   ),
@@ -669,8 +781,9 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
         { id: "bd", source: "B", target: "D", value: 6 },
         { id: "cd", source: "C", target: "D", value: 4 },
       ]}
-      width={320}
-      height={180}
+      height={200}
+      initialWidth={320}
+      responsive
       title="Flow"
     />
   ),
@@ -681,21 +794,50 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
           id: "disk",
           label: "Disk",
           children: [
-            { id: "logs", label: "Logs", value: 1 },
+            {
+              id: "logs",
+              label: "Logs",
+              children: [
+                { id: "app", label: "App", value: 4 },
+                { id: "sys", label: "Sys", value: 2 },
+              ],
+            },
             { id: "cache", label: "Cache", value: 3 },
+            { id: "tmp", label: "Temp", value: 1 },
           ],
         },
       ]}
-      width={220}
-      height={220}
+      height={240}
+      initialWidth={240}
+      responsive
       title="Storage sunburst"
     />
   ),
   "box-latency": () => (
     <BoxPlotChart
-      boxes={[{ id: "api", label: "API", source: "raw", values: [1, 2, 3, 4, 100] }]}
-      width={280}
-      height={180}
+      boxes={[
+        {
+          id: "mon",
+          label: "Mon",
+          source: "raw",
+          values: [18, 21, 22, 24, 25, 27, 29, 31, 34, 96],
+        },
+        {
+          id: "tue",
+          label: "Tue",
+          source: "raw",
+          values: [16, 19, 20, 22, 23, 24, 26, 28, 30, 33],
+        },
+        {
+          id: "wed",
+          label: "Wed",
+          source: "raw",
+          values: [20, 22, 25, 27, 28, 30, 32, 35, 38, 41, 110],
+        },
+      ]}
+      height={200}
+      initialWidth={320}
+      responsive
       title="API latency"
     />
   ),
@@ -703,9 +845,19 @@ export const galleryPreviews: Record<GalleryExampleId, () => JSX.Element> = {
     <CalendarHeatmap
       year={2024}
       timeZone="UTC"
-      width={320}
-      height={120}
-      events={[{ at: "2024-02-29T12:00:00Z", value: 2 }]}
+      height={132}
+      initialWidth={420}
+      responsive
+      events={Array.from({ length: 366 }, (_, index) => {
+        const date = new Date(Date.UTC(2024, 0, 1 + index, 12));
+        if (index % 4 === 0) {
+          return null;
+        }
+        return {
+          at: date.toISOString(),
+          value: index === 59 ? 2 : (index * 3) % 5,
+        };
+      }).filter((event) => event != null)}
       title="Activity"
     />
   ),

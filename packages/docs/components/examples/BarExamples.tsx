@@ -42,12 +42,19 @@ function BarSelectionDemo(): JSX.Element {
         xKey="segment"
         series={[
           { key: "units", id: "units", label: "Units shipped", color: chartColors.primary },
-          { key: "returns", id: "returns", label: "Returns", color: chartColors.secondary },
+          {
+            key: "returns",
+            id: "returns",
+            label: "Returns",
+            color: chartColors.secondary,
+            valueLabels: { position: "outside", offset: 10 },
+          },
         ]}
         grouped
         showLegend
         tooltip
         radius={4}
+        yDomain={[0, 450]}
         title="Product mix by segment"
         description="Grouped bars with legend toggles. Click a bar or focus the chart and press Enter."
         onBarClick={(datum, seriesId, _index, value) => {
@@ -166,7 +173,7 @@ export function BarExamples(): JSX.Element {
   xKey="segment"
   series={[
     { key: "units", id: "units", label: "Units shipped", color: "var(--chart-1)" },
-    { key: "returns", id: "returns", label: "Returns", color: "var(--chart-2)" },
+    { key: "returns", id: "returns", label: "Returns", color: "var(--chart-2)", valueLabels: { position: "outside", offset: 10 } },
   ]}
   grouped
   showLegend
@@ -238,7 +245,7 @@ export function BarExamples(): JSX.Element {
             ]}
             valueLabels={{
               position: "outside",
-              format: (value) => (value >= 0 ? `+${value}` : String(value)),
+              format: (value) => (value >= 0 ? `+${value}` : `−${Math.abs(value)}`),
             }}
             tooltip
             radius={4}
@@ -265,7 +272,7 @@ const signedFill = (context: BarDatumContext<Row>) =>
   ]}
   valueLabels={{
     position: "outside",
-    format: (value) => (value >= 0 ? \`+\${value}\` : String(value)),
+    format: (value) => (value >= 0 ? \`+\${value}\` : \`−\${Math.abs(value)}\`),
   }}
   tooltip
   title="Monthly net cashflow"

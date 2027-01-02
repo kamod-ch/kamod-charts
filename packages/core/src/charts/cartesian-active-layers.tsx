@@ -223,7 +223,7 @@ const useActiveInteraction = <TDatum,>({
           const numeric = typeof raw === "number" && Number.isFinite(raw) ? raw : null;
           const stackComplete =
             stackMissing !== "gap" ||
-            stackSeries.every((member) => {
+            stackSeries.slice(0, seriesIndex + 1).every((member) => {
               const memberValue = normalizeAccessor(member.value)(activeDatum, activeIndex);
               return typeof memberValue === "number" && Number.isFinite(memberValue);
             });

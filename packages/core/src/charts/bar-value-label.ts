@@ -173,7 +173,7 @@ export const resolveBarValueLabelLayout = (
         x: centerX,
         y: rect.y - offset,
         textAnchor: "middle",
-        dominantBaseline: "middle",
+        dominantBaseline: "alphabetic",
       };
     }
 
@@ -181,7 +181,7 @@ export const resolveBarValueLabelLayout = (
       x: centerX,
       y: rect.y + rect.height + offset,
       textAnchor: "middle",
-      dominantBaseline: "middle",
+      dominantBaseline: "hanging",
     };
   }
 

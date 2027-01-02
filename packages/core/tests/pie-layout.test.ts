@@ -78,6 +78,19 @@ describe("resolvePieLayout full variant", () => {
 
     expect(layout.outerRadius).toBe(72);
   });
+
+  it("keeps a readable outer radius when outside labels would collapse a short plot", () => {
+    const layout = resolvePieLayout({
+      plotArea: { width: 280, height: 132 },
+      variant: "full",
+      innerRadius: 42,
+      labelOptions: resolvePieLabelOptions("outside"),
+    });
+
+    expect(layout.outerRadius).toBeGreaterThan(24);
+    expect(layout.innerRadius).toBeLessThan(layout.outerRadius * 0.84);
+    expect(layout.outerRadius - layout.innerRadius).toBeGreaterThan(4);
+  });
 });
 
 describe("resolvePieLayout half variant", () => {

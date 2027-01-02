@@ -11,6 +11,10 @@ import {
   resolveBarValueLabelPresentation,
 } from "../src/charts/bar-value-label";
 import { resolvePlotAreaFromSize } from "../src/charts/cartesian-interaction";
+import {
+  resolveVerticalBarValueLabelMargin,
+  resolveVerticalBarValueLabelSides,
+} from "../src/charts/vertical-bar-value-label-margin";
 import type { BarValueLabelContext } from "../src/charts/types";
 import { inferGroupedDomain, inferStackedDomain } from "../src/series";
 
@@ -59,8 +63,10 @@ describe("bar value labels", () => {
 
     expect(positiveLayout.y).toBe(positive.y - DEFAULT_VALUE_LABEL_OFFSET);
     expect(positiveLayout.textAnchor).toBe("middle");
+    expect(positiveLayout.dominantBaseline).toBe("alphabetic");
     expect(negativeLayout.y).toBe(negative.y + negative.height + DEFAULT_VALUE_LABEL_OFFSET);
     expect(negativeLayout.textAnchor).toBe("middle");
+    expect(negativeLayout.dominantBaseline).toBe("hanging");
   });
 
   it("places positive and negative horizontal outside labels on the correct sides", () => {
@@ -211,5 +217,35 @@ describe("bar value labels", () => {
     expect(presentation?.color).toBe("#abc");
     expect(presentation?.class).toBe("series-label");
     expect(presentation?.layout.y).toBe(jan!.y - 12);
+  });
+
+  it("detects signed outside labels and grows the matching plot margins", () => {
+    expect(
+      resolveVerticalBarValueLabelSides({
+        data,
+        series: [{ key: "losses", id: "losses" }],
+        valueLabels: { position: "outside" },
+      }),
+    ).toEqual({ positive: false, negative: true });
+    expect(
+      resolveVerticalBarValueLabelMargin({ outsidePositive: true, outsideNegative: true }),
+    ).toEqual({
+      top: 34,
+      right: 16,
+      bottom: 62,
+      left: 48,
+    });
+    expect(
+      resolveVerticalBarValueLabelMargin({
+        margin: { top: 20, bottom: 40 },
+        outsidePositive: true,
+        outsideNegative: true,
+      }),
+    ).toEqual({
+      top: 20,
+      right: 16,
+      bottom: 40,
+      left: 48,
+    });
   });
 });

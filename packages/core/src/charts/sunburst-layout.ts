@@ -5,6 +5,8 @@ export interface SunburstArc {
   label: string;
   value: number;
   depth: number;
+  parentId: string;
+  siblingIndex: number;
   start: number;
   end: number;
   sweepDeg: number;
@@ -33,6 +35,8 @@ export const layoutSunburst = (
       label: child.label,
       value: child.aggregated,
       depth,
+      parentId: node.id,
+      siblingIndex: index,
       start: cursor,
       end: childEnd,
       sweepDeg: sweepOf(cursor, childEnd),

@@ -1,4 +1,5 @@
 :root {
+  --kamod-sunburst-shade: #1a1204;
   --chart-1: var(--primary);
   --chart-2: var(--color-blue-500);
   --chart-3: var(--color-emerald-500);
@@ -19,6 +20,7 @@
 }
 
 .dark {
+  --kamod-sunburst-shade: #f4f4f5;
   --chart-grid: color-mix(in oklab, var(--border) 65%, transparent);
   --chart-reference-area: color-mix(in oklab, var(--chart-2) 28%, transparent);
 }
@@ -31,8 +33,487 @@
   fill: currentColor;
 }
 
+[data-kamod-chart-surface] [data-kamod-chart-pie-center] text {
+  fill: var(--foreground, currentColor);
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-kamod-chart-pie-center] foreignObject,
+[data-kamod-chart-pie-center] foreignObject div {
+  color: var(--foreground, currentColor);
+  overflow: visible;
+}
+
+[data-kamod-chart-surface] text[data-kamod-chart-pie-label-text] {
+  fill: var(--foreground, currentColor);
+  font-size: 11px;
+  font-weight: 550;
+}
+
+[data-kamod-chart-surface] text[data-kamod-chart-value-label] {
+  fill: var(--foreground, currentColor);
+  font-size: 11px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+[data-kamod-chart-surface] [data-kamod-chart-pie-label-line] {
+  stroke: color-mix(in oklab, var(--foreground, currentColor) 42%, var(--chart-axis));
+  stroke-width: 1;
+}
+
+[data-kamod-chart-surface] text[data-kamod-chart-funnel-label],
+[data-kamod-chart-surface] text[data-kamod-chart-funnel-value] {
+  fill: var(--foreground, currentColor);
+}
+
+[data-kamod-chart-surface] text[data-kamod-calendar-month],
+[data-kamod-chart-surface] text[data-kamod-calendar-weekday] {
+  fill: var(--foreground, currentColor);
+}
+
+[data-kamod-calendar] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-calendar] [data-kamod-chart-container] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-calendar] [data-kamod-chart-surface] {
+  display: block;
+  max-width: 100%;
+  cursor: default;
+}
+
+[data-kamod-calendar-day] {
+  cursor: pointer;
+}
+
+[data-kamod-chart-surface] text[data-kamod-box-tick],
+[data-kamod-chart-surface] text[data-kamod-box-label] {
+  fill: var(--foreground, currentColor);
+}
+
+[data-kamod-box-plot] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-box-plot] [data-kamod-chart-container] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-box-plot] [data-kamod-chart-surface] {
+  display: block;
+  max-width: 100%;
+  cursor: default;
+}
+
+[data-kamod-box] {
+  cursor: pointer;
+}
+
+[data-kamod-chart-surface] text[data-kamod-candle-tick],
+[data-kamod-chart-surface] text[data-kamod-candle-label] {
+  fill: var(--foreground, currentColor);
+}
+
+[data-kamod-candlestick] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-candlestick] [data-kamod-chart-container] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-candlestick] [data-kamod-chart-surface] {
+  display: block;
+  max-width: 100%;
+  cursor: default;
+}
+
+[data-kamod-candlestick-candle] {
+  cursor: pointer;
+}
+
+[data-kamod-chart-surface] text[data-kamod-sunburst-label] {
+  fill: var(--foreground, currentColor);
+  stroke: var(--background, white);
+  stroke-width: 3.5px;
+  paint-order: stroke fill;
+  pointer-events: none;
+}
+
+[data-kamod-chart-surface] text[data-kamod-sunburst-center-label],
+[data-kamod-chart-surface] text[data-kamod-sunburst-center-value] {
+  fill: var(--foreground, currentColor);
+  pointer-events: none;
+}
+
+[data-kamod-sunburst] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-sunburst] [data-kamod-chart-container] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-sunburst] [data-kamod-chart-surface] {
+  display: block;
+  max-width: 100%;
+  cursor: default;
+}
+
+[data-kamod-sunburst-arc] {
+  cursor: pointer;
+}
+
+[data-kamod-sunburst-center] {
+  cursor: pointer;
+}
+
+[data-kamod-sunburst-nav] button,
+[data-kamod-treemap-nav] button {
+  border: 0;
+  background: transparent;
+  color: var(--foreground, currentColor);
+  padding: 0;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+[data-kamod-sunburst-nav] button:disabled,
+[data-kamod-treemap-nav] button:disabled {
+  color: var(--muted-foreground, currentColor);
+  cursor: default;
+}
+
+[data-kamod-sunburst-nav] button + button::before,
+[data-kamod-treemap-nav] button + button::before {
+  content: "/";
+  margin-right: 0.35rem;
+  color: var(--muted-foreground, currentColor);
+}
+
+[data-kamod-chart-surface] text[data-kamod-treemap-label],
+[data-kamod-chart-surface] text[data-kamod-treemap-value] {
+  fill: var(--foreground, currentColor);
+  stroke: var(--background, white);
+  stroke-width: 3.5px;
+  paint-order: stroke fill;
+  pointer-events: none;
+}
+
+[data-kamod-treemap] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-treemap] [data-kamod-chart-container] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-treemap] [data-kamod-chart-surface] {
+  display: block;
+  max-width: 100%;
+  cursor: default;
+}
+
+[data-kamod-treemap-tile] {
+  cursor: pointer;
+}
+
+[data-kamod-chart-surface] text[data-kamod-chart-gauge-value-text],
+[data-kamod-chart-surface] text[data-kamod-chart-gauge-label],
+[data-kamod-chart-surface] text[data-kamod-chart-gauge-status],
+[data-kamod-chart-surface] text[data-kamod-chart-gauge-min],
+[data-kamod-chart-surface] text[data-kamod-chart-gauge-max] {
+  fill: var(--foreground, currentColor);
+  pointer-events: none;
+}
+
+[data-kamod-chart-surface] text[data-kamod-chart-gauge-label],
+[data-kamod-chart-surface] text[data-kamod-chart-gauge-min],
+[data-kamod-chart-surface] text[data-kamod-chart-gauge-max] {
+  fill: color-mix(
+    in oklab,
+    var(--foreground, currentColor) 72%,
+    var(--muted-foreground, currentColor)
+  );
+}
+
+[data-kamod-gauge] {
+  display: grid;
+  gap: 0.45rem;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-gauge][data-responsive="true"] {
+  width: 100%;
+}
+
+[data-kamod-gauge] [data-kamod-chart-container] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-gauge] [data-kamod-chart-surface] {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+  cursor: default;
+}
+
+[data-kamod-gauge-status] {
+  margin: 0;
+  color: var(--foreground, currentColor);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+[data-kamod-gauge-status][data-status="above"],
+[data-kamod-gauge-status][data-status="invalid-range"] {
+  color: var(--chart-negative, currentColor);
+}
+
+[data-kamod-chart-surface] text[data-kamod-chart-radial-center-value],
+[data-kamod-chart-surface] text[data-kamod-chart-radial-center-label],
+[data-kamod-chart-surface] text[data-kamod-chart-radial-empty] {
+  fill: var(--foreground, currentColor);
+  pointer-events: none;
+}
+
+[data-kamod-chart-surface] text[data-kamod-chart-radial-center-label] {
+  fill: color-mix(
+    in oklab,
+    var(--foreground, currentColor) 72%,
+    var(--muted-foreground, currentColor)
+  );
+}
+
+[data-kamod-chart-radial] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-chart-radial] [data-kamod-chart-container] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-chart-radial] [data-kamod-chart-surface] {
+  display: block;
+  max-width: 100%;
+  cursor: pointer;
+}
+
+[data-kamod-chart-radial-status] {
+  margin: 0;
+  color: var(--foreground, currentColor);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+[data-kamod-chart-legend] {
+  color: var(--foreground, currentColor);
+  font-size: 0.75rem;
+}
+
+[data-kamod-chart-legend-item]:focus-visible {
+  outline: 2px solid var(--chart-focus-ring);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+[data-kamod-chart-radial] [data-kamod-chart-legend-item]:focus-visible {
+  outline: 2px solid var(--chart-focus-ring);
+  outline-offset: 2px;
+}
+
+[data-kamod-chart-surface] text[data-kamod-chart-radar-label] {
+  fill: var(--foreground, currentColor);
+  pointer-events: auto;
+}
+
+[data-kamod-chart-radar-list] button:focus-visible {
+  outline: 2px solid var(--chart-focus-ring);
+  outline-offset: 2px;
+}
+
+[data-kamod-chart-surface] text[data-kamod-chart-heatmap-x],
+[data-kamod-chart-surface] text[data-kamod-chart-heatmap-y],
+[data-kamod-chart-surface] text[data-kamod-chart-heatmap-value] {
+  pointer-events: none;
+}
+
+[data-kamod-chart-surface] text[data-kamod-chart-heatmap-x],
+[data-kamod-chart-surface] text[data-kamod-chart-heatmap-y],
+[data-kamod-chart-surface] text[data-kamod-chart-heatmap-value][data-ink="dark"] {
+  fill: var(--foreground, currentColor);
+}
+
+[data-kamod-chart-surface] text[data-kamod-chart-heatmap-value][data-ink="light"] {
+  fill: var(--background, white);
+}
+
+[data-kamod-sparkline] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-sparkline] [data-kamod-chart-container],
+[data-kamod-sparkline] [data-kamod-chart-surface] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-monitoring-gallery] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-chart-heatmap] {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-chart-data-table-clip],
+[data-kamod-chart-data-table][style*="clip-path"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+[data-kamod-chart-heatmap-table] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+[data-kamod-chart-heatmap] [data-kamod-chart-container] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-chart-heatmap] [data-kamod-chart-surface] {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+  cursor: default;
+}
+
+[data-kamod-chart-cell] {
+  cursor: pointer;
+}
+
+[data-kamod-chart-heatmap-status] {
+  margin: 0;
+  color: var(--foreground, currentColor);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+[data-kamod-chart-radar-wrap] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-chart-radar-wrap] [data-kamod-chart-container] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-chart-radar-wrap] [data-kamod-chart-surface] {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+  cursor: default;
+}
+
+[data-kamod-chart-radar-status] {
+  margin: 0;
+  color: var(--foreground, currentColor);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+[data-kamod-chart-radar-label] {
+  cursor: pointer;
+}
+
+[data-kamod-chart-radar-point] {
+  cursor: pointer;
+}
+
 [data-kamod-chart-plot] > text {
   fill: var(--chart-empty-foreground);
+}
+
+[data-kamod-chart-empty-frame] {
+  fill: color-mix(in oklab, var(--muted, #f4f4f5) 80%, transparent);
+  stroke: color-mix(in oklab, var(--muted-foreground) 42%, var(--border, #e4e4e7));
+  stroke-dasharray: 5 4;
+}
+
+.dark [data-kamod-chart-empty-frame] {
+  fill: color-mix(in oklab, var(--muted, #27272a) 70%, transparent);
+  stroke: color-mix(in oklab, var(--muted-foreground) 62%, transparent);
+}
+
+[data-kamod-chart-surface] text[data-kamod-chart-empty-label] {
+  fill: var(--foreground, currentColor);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 [data-kamod-chart-surface]:focus-visible {
@@ -60,7 +541,8 @@
   position: absolute;
   pointer-events: none;
   z-index: 40;
-  max-width: 16rem;
+  width: max-content;
+  max-width: min(16rem, calc(100% - 1rem));
   background: var(--chart-tooltip-background);
   color: var(--chart-tooltip-foreground);
   border: 1px solid var(--chart-tooltip-border);
@@ -93,4 +575,338 @@
   height: 0.5rem;
   border-radius: 999px;
   flex: 0 0 auto;
+}
+
+[data-kamod-sankey] {
+  position: relative;
+  display: grid;
+  gap: 0.55rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-sankey] [data-kamod-chart-data-table] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+[data-kamod-sankey] [data-kamod-chart-container] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-sankey] [data-kamod-chart-surface] {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  cursor: default;
+}
+
+[data-kamod-sankey-link] {
+  opacity: 0.34;
+  transition: opacity 140ms ease;
+}
+
+[data-kamod-sankey-link][data-related="true"] {
+  opacity: 0.5;
+}
+
+[data-kamod-sankey-link][data-related="false"] {
+  opacity: 0.1;
+}
+
+[data-kamod-sankey-node] {
+  cursor: pointer;
+}
+
+[data-kamod-sankey-node] rect {
+  stroke: color-mix(in oklab, var(--background, white) 70%, transparent);
+  stroke-width: 1;
+}
+
+[data-kamod-sankey-node][data-focused="true"] rect {
+  stroke: var(--foreground, currentColor);
+  stroke-width: 1.5;
+}
+
+[data-kamod-sankey-node]:focus-visible {
+  outline: none;
+}
+
+[data-kamod-sankey-node]:focus-visible rect {
+  stroke: var(--chart-focus-ring);
+  stroke-width: 2;
+}
+
+[data-kamod-chart-surface] text[data-kamod-sankey-label] {
+  fill: var(--foreground, currentColor);
+  stroke: var(--background, white);
+  stroke-width: 3px;
+  paint-order: stroke fill;
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+[data-kamod-sankey-error],
+[data-kamod-sankey-focus] {
+  margin: 0;
+  color: var(--muted-foreground, currentColor);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+[data-kamod-sankey-error] {
+  color: var(--chart-negative, currentColor);
+}
+
+[data-kamod-sankey-focus]:not([data-empty="true"]) {
+  color: var(--foreground, currentColor);
+}
+
+[data-kamod-waterfall] {
+  position: relative;
+  display: grid;
+  gap: 0.55rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-waterfall] [data-kamod-chart-data-table] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+[data-kamod-waterfall] [data-kamod-chart-container] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-kamod-waterfall] [data-kamod-chart-surface] {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  cursor: default;
+}
+
+.docs-chart-frame [data-kamod-waterfall] [data-kamod-chart-surface] {
+  cursor: default;
+}
+
+[data-kamod-waterfall-baseline],
+[data-kamod-waterfall-connector] {
+  stroke: var(--chart-axis);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+[data-kamod-waterfall-connector] {
+  stroke-dasharray: 3 3;
+}
+
+[data-kamod-waterfall-step] {
+  cursor: pointer;
+}
+
+[data-kamod-waterfall-hit] {
+  fill: transparent;
+}
+
+[data-kamod-waterfall-step]:hover rect:not([data-kamod-waterfall-hit]) {
+  filter: brightness(1.08);
+}
+
+[data-kamod-waterfall-step][data-active="true"] rect:not([data-kamod-waterfall-hit]) {
+  stroke: var(--foreground, currentColor);
+  stroke-width: 1.5;
+}
+
+[data-kamod-waterfall-step]:focus,
+[data-kamod-waterfall-step]:focus-visible {
+  outline: none;
+}
+
+[data-kamod-waterfall-step]:focus-visible rect:not([data-kamod-waterfall-hit]) {
+  stroke: var(--chart-focus-ring);
+  stroke-width: 2;
+}
+
+[data-kamod-chart-surface] text[data-kamod-waterfall-value] {
+  fill: var(--foreground, currentColor);
+  font-size: 11px;
+  font-weight: 650;
+  pointer-events: none;
+}
+
+[data-kamod-chart-surface] text[data-kamod-waterfall-value][data-inside="true"] {
+  fill: #fff;
+}
+
+[data-kamod-chart-surface] text[data-kamod-waterfall-label] {
+  fill: color-mix(
+    in oklab,
+    var(--foreground, currentColor) 72%,
+    var(--muted-foreground, currentColor)
+  );
+  font-size: 11px;
+  font-weight: 550;
+  pointer-events: none;
+}
+
+[data-kamod-waterfall-status] {
+  margin: 0;
+  color: var(--foreground, currentColor);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+[data-scrolly-story] {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--foreground, currentColor);
+}
+
+[data-scrolly-chrome] {
+  display: grid;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+[data-scrolly-story] h2,
+[data-scrolly-story] h3,
+[data-scrolly-story] p {
+  margin: 0;
+}
+
+[data-scrolly-story] h2 {
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+[data-scrolly-story] h3 {
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+[data-scrolly-story] [data-fictional-note],
+[data-scrolly-story] [data-scrolly-intro],
+[data-scrolly-story] [data-scrolly-indicator],
+[data-scrolly-story] [data-scrolly-values],
+[data-scrolly-story] [data-scrolly-filter],
+[data-scrolly-story] [data-scrolly-step] p {
+  color: var(--muted-foreground, currentColor);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+[data-scrolly-controls],
+[data-scrolly-canton-choice] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+[data-scrolly-story] button {
+  min-height: 2rem;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--border, currentColor);
+  border-radius: 0.45rem;
+  background: var(--background, transparent);
+  color: var(--foreground, currentColor);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+[data-scrolly-story] button[aria-pressed="true"] {
+  background: var(--foreground, currentColor);
+  color: var(--background, white);
+}
+
+[data-scrolly-story] button:focus-visible {
+  outline: 2px solid var(--ring, currentColor);
+  outline-offset: 2px;
+}
+
+[data-scrolly-chart] {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+[data-scrolly-table],
+[data-scrolly-source] {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+[data-scrolly-table] table,
+[data-scrolly-source] table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+[data-scrolly-table] caption,
+[data-scrolly-source] caption {
+  margin-bottom: 0.35rem;
+  text-align: left;
+  color: var(--muted-foreground, currentColor);
+}
+
+[data-scrolly-table] th,
+[data-scrolly-table] td,
+[data-scrolly-source] th,
+[data-scrolly-source] td {
+  padding: 0.2rem 0.4rem;
+  border-bottom: 1px solid var(--border, currentColor);
+  text-align: left;
+}
+
+[data-scrolly-table] [data-kamod-chart-active="true"] {
+  font-weight: 600;
+}
+
+[data-scrolly-chart] [data-kamod-chart-container],
+[data-scrolly-chart] [data-kamod-chart-surface] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-scrolly-steps] {
+  display: grid;
+  gap: 0.75rem;
+}
+
+[data-scrolly-step] {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--border, currentColor);
+  border-radius: 0.7rem;
+}
+
+[data-scrolly-step][aria-current="step"] {
+  border-color: var(--foreground, currentColor);
+}
+
+[data-scrolly-story][data-scrolly-compact="true"] [data-scrolly-step]:not([aria-current="step"]) {
+  display: none;
 }

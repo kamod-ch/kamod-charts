@@ -1,7 +1,8 @@
 import { useMemo, useState } from "preact/hooks";
 import { useChartMotionContext } from "../animation/slots";
 import { XAxis, YAxis } from "../axes";
-import { Chart, resolveChartSize, useChartContext } from "../core";
+import { xTickLabelsCollide } from "../axes/tick-collision";
+import { Chart, normalizeAccessor, resolveChartSize, useChartContext } from "../core";
 import type { ChartSvgProps } from "../core/chart-svg-props";
 import { createChartKeyboardHandler } from "../interaction";
 import { Grid, Legend, ReferenceArea, ReferenceLine } from "../primitives";
@@ -9,7 +10,7 @@ import { inferGroupedDomain, inferStackedDomain } from "../series";
 import { barStackGroupsFor, domainForBarStackGroups } from "./stack-groups";
 import { CartesianActiveCrosshair, CartesianActiveOverlay } from "./cartesian-active-layers";
 import type { CartesianActivePoint } from "./cartesian-interaction";
-import { calculatePlotArea, normalizeMargin, readChartPlotArea } from "../core/chart-layout";
+import { calculatePlotArea, readChartPlotArea } from "../core/chart-layout";
 import { resolvePlotAreaFromSize } from "./cartesian-interaction";
 import {
   findDefinedBar,
@@ -33,6 +34,11 @@ import { useCartesianIntlAxisTicks } from "./cartesian-axis-formatters";
 import { cartesianAxisCollisionProps } from "./cartesian-axis-props";
 import { CartesianChartFrame } from "./cartesian-chart-frame";
 import { resolveCartesianEmptyState } from "./cartesian-empty-state";
+import { resolveHorizontalBarMargin } from "./horizontal-bar-margin";
+import {
+  resolveVerticalBarValueLabelMargin,
+  resolveVerticalBarValueLabelSides,
+} from "./vertical-bar-value-label-margin";
 import type { BarChartProps } from "./types";
 
 export const BarChart = <TDatum,>({
@@ -165,9 +171,72 @@ export const BarChart = <TDatum,>({
     responsive,
     aspectRatio,
   }).height;
+  const { xTickFormatter, yTickFormatter } = useCartesianIntlAxisTicks(format, xScale);
+  const categoryLabels = useMemo(() => {
+    const readX = normalizeAccessor(xKey ?? ((_datum: TDatum, index: number) => index));
+    return data.map((datum, index) => {
+      const raw = readX(datum, index);
+      if (
+        xTickFormatter &&
+        (typeof raw === "string" || typeof raw === "number" || raw instanceof Date)
+      ) {
+        return xTickFormatter(raw, index);
+      }
+      return String(raw ?? "");
+    });
+  }, [data, xKey, xTickFormatter]);
+  const valueLabelSides = useMemo(
+    () =>
+      isHorizontal
+        ? { positive: false, negative: false }
+        : resolveVerticalBarValueLabelSides({
+            data,
+            series: visibleSeries,
+            valueLabels,
+          }),
+    [data, isHorizontal, valueLabels, visibleSeries],
+  );
+  const chartMargin = (size: { width: number; height: number }) => {
+    if (isHorizontal) {
+      return resolveHorizontalBarMargin({ size, margin, labels: categoryLabels });
+    }
+    const resolved = resolveVerticalBarValueLabelMargin({
+      margin,
+      outsidePositive: valueLabelSides.positive,
+      outsideNegative: valueLabelSides.negative,
+    });
+    const categoryCollision = tickCollision ?? (isHorizontal ? undefined : "rotate");
+    if (categoryCollision !== "rotate" || tickRotation || margin?.bottom != null) {
+      return resolved;
+    }
+    const plotWidth = Math.max(0, size.width - resolved.left - resolved.right);
+    const step = categoryLabels.length > 0 ? plotWidth / categoryLabels.length : plotWidth;
+    const ticks = categoryLabels.map((labelText, index) => ({
+      position: step * (index + 0.5),
+      labelText,
+    }));
+    return xTickLabelsCollide(ticks, maxTickLabelWidth)
+      ? { ...resolved, bottom: Math.max(resolved.bottom, 72) }
+      : resolved;
+  };
+  const layoutMargin = useMemo(
+    () => chartMargin({ width: fallbackWidth, height: chartHeight }),
+    [
+      categoryLabels,
+      chartHeight,
+      fallbackWidth,
+      isHorizontal,
+      margin,
+      maxTickLabelWidth,
+      tickCollision,
+      tickRotation,
+      valueLabelSides.negative,
+      valueLabelSides.positive,
+    ],
+  );
   const layoutPlot = useMemo(
-    () => calculatePlotArea({ width: fallbackWidth, height: chartHeight }, normalizeMargin(margin)),
-    [chartHeight, fallbackWidth, margin],
+    () => calculatePlotArea({ width: fallbackWidth, height: chartHeight }, layoutMargin),
+    [chartHeight, fallbackWidth, layoutMargin],
   );
   const cachedBars = useMemo(
     () =>
@@ -248,9 +317,8 @@ export const BarChart = <TDatum,>({
           ...(tooltipEnabled ? { cursor: "crosshair" } : {}),
           touchAction: "pan-y",
         };
-  const { xTickFormatter, yTickFormatter } = useCartesianIntlAxisTicks(format, xScale);
   const axisCollision = cartesianAxisCollisionProps({
-    tickCollision,
+    tickCollision: tickCollision ?? (isHorizontal ? undefined : "rotate"),
     maxTickLabelLength,
     maxTickLabelWidth,
     tickRotation,
@@ -260,6 +328,8 @@ export const BarChart = <TDatum,>({
     maxTickLabelLength,
     maxTickLabelWidth,
   };
+  const horizontalValueAxisCollision =
+    isHorizontal && tickCollision == null ? { tickCollision: "hide" as const } : axisCollisionY;
 
   if (stackPlan.error) {
     throw new Error(stackPlan.error);
@@ -276,7 +346,7 @@ export const BarChart = <TDatum,>({
         initialWidth={initialWidth}
         responsive={responsive}
         aspectRatio={aspectRatio}
-        margin={margin}
+        margin={chartMargin}
         class={className}
         title={title}
         description={description}
@@ -305,15 +375,16 @@ export const BarChart = <TDatum,>({
             ? (event) => {
                 const { plot, position } = resolvePointerPlot(event, fallbackWidth, chartHeight);
                 const bars = barsForPlot(plot.width, plot.height);
-                activateBar(
-                  hitTestBars(
-                    bars,
-                    position.plotX,
-                    position.plotY,
-                    tooltipOptions?.mode ?? "nearest",
-                    isHorizontal,
-                  ),
+                const hit = hitTestBars(
+                  bars,
+                  position.plotX,
+                  position.plotY,
+                  tooltipOptions?.mode ?? "nearest",
+                  isHorizontal,
                 );
+                if (hit) {
+                  activateBar(hit);
+                }
               }
             : undefined
         }
@@ -420,6 +491,7 @@ export const BarChart = <TDatum,>({
                     yDomain,
                     horizontal: isHorizontal,
                   })}
+                  showLabel={false}
                 />
               ))}
               {showGrid ? (
@@ -453,6 +525,18 @@ export const BarChart = <TDatum,>({
           ),
           foreground: (
             <>
+              {referenceAreas.map((area, index) => (
+                <ReferenceArea
+                  key={`label-${area.id ?? `reference-area-${index}`}`}
+                  {...resolveBarReferenceAreaProps(area, {
+                    xKey,
+                    xScale,
+                    yDomain,
+                    horizontal: isHorizontal,
+                  })}
+                  showArea={false}
+                />
+              ))}
               <BarActiveCrosshair
                 data={data}
                 xKey={xKey}
@@ -482,13 +566,13 @@ export const BarChart = <TDatum,>({
                     scale="linear"
                     domain={yDomain}
                     tickFormatter={yTickFormatter}
-                    {...axisCollisionY}
+                    {...horizontalValueAxisCollision}
                   />
                   <YAxis
                     dataKey={xKey}
                     scale={xScale}
                     tickFormatter={xTickFormatter}
-                    {...axisCollision}
+                    {...axisCollisionY}
                   />
                 </>
               ) : (
@@ -497,6 +581,7 @@ export const BarChart = <TDatum,>({
                     dataKey={xKey}
                     scale={xScale}
                     tickFormatter={xTickFormatter}
+                    tickLabelOffset={valueLabelSides.negative ? 26 : undefined}
                     {...axisCollision}
                   />
                   <YAxis domain={yDomain} tickFormatter={yTickFormatter} {...axisCollisionY} />

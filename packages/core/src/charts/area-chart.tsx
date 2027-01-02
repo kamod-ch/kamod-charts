@@ -24,7 +24,7 @@ import { resolvePlotAreaFromSize } from "./cartesian-interaction";
 import { buildCartesianLayoutModel } from "./cartesian-layout-model";
 import { resolveCartesianViewport } from "./resolve-cartesian-viewport";
 import { planChartGeometry } from "./series-geometry";
-import { isCompleteStackIndex } from "../series/stack";
+import { isDefinedStackSeriesIndex } from "../series/stack";
 import { isContinuousCartesianXScale } from "./x-viewport";
 import { useCartesianXViewportGestures } from "./use-cartesian-x-viewport-gestures";
 import type { ChartSvgProps } from "../core/chart-svg-props";
@@ -205,12 +205,20 @@ export const AreaChart = <TDatum,>({
     return planChartGeometry({
       data,
       readX,
-      readYs: visibleSeries.map((entry) => normalizeAccessor(entry.key)),
+      readYs: visibleSeries.map((entry, seriesIndex) => {
+        const read = normalizeAccessor(entry.key);
+        return (datum: TDatum, index: number) => {
+          if (
+            stacked &&
+            stackMissing === "gap" &&
+            !isDefinedStackSeriesIndex(datum, index, stackSeries, seriesIndex)
+          ) {
+            return null;
+          }
+          return read(datum, index);
+        };
+      }),
       stacked,
-      readStackComplete:
-        stacked && stackMissing === "gap"
-          ? (datum, index) => isCompleteStackIndex(datum, index, stackSeries)
-          : undefined,
       plotWidth,
       window: xScale === "linear" || xScale === "time" ? numericWindow : undefined,
       pointsPerPixel: options.pointsPerPixel,

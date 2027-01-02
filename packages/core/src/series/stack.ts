@@ -20,6 +20,33 @@ export const isCompleteStackIndex = <TDatum>(
 ): boolean =>
   series.every((entry) => isFiniteStackValue(normalizeAccessor(entry.value)(datum, index)));
 
+/**
+ * True when this series and every series below it have a finite value.
+ * A missing upper series does not hide a fully measured lower series.
+ */
+export const isDefinedStackSeriesIndex = <TDatum>(
+  datum: TDatum,
+  index: number,
+  series: readonly StackSeries<TDatum>[],
+  seriesIndex: number,
+): boolean => {
+  for (let current = 0; current <= seriesIndex; current += 1) {
+    const entry = series[current];
+    if (!entry || !isFiniteStackValue(normalizeAccessor(entry.value)(datum, index))) {
+      return false;
+    }
+  }
+  return seriesIndex >= 0 && seriesIndex < series.length;
+};
+
+/** True when every series below this one has a finite value. The series itself may be missing. */
+export const isDefinedStackBaselineIndex = <TDatum>(
+  datum: TDatum,
+  index: number,
+  series: readonly StackSeries<TDatum>[],
+  seriesIndex: number,
+): boolean => seriesIndex === 0 || isDefinedStackSeriesIndex(datum, index, series, seriesIndex - 1);
+
 export interface StackedValue<TDatum> {
   datum: TDatum;
   index: number;

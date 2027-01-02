@@ -64,6 +64,12 @@ describe("treemap and sunburst hierarchy", () => {
     expect(sweeps[0]).toBeCloseTo(90);
     expect(sweeps[1]).toBeCloseTo(270);
     expect(sweeps.reduce((sum, value) => sum + value, 0)).toBeCloseTo(360);
+    expect(container.querySelector("[data-kamod-sunburst-label]")?.textContent).toContain("Small");
+    expect(container.querySelector("[data-kamod-sunburst-center-label]")?.textContent).toBe("Root");
+    expect(container.querySelector("[data-kamod-sunburst-status]")?.textContent).toContain("Small");
+    expect(container.querySelector("[data-kamod-sunburst-arc]")?.getAttribute("data-active")).toBe(
+      "false",
+    );
     expect(model.roots[0]?.aggregated).toBe(10);
   });
 
@@ -111,6 +117,8 @@ describe("treemap and sunburst hierarchy", () => {
     expect(container.querySelector("[data-width]")?.getAttribute("data-width")).not.toBe(first);
     fireEvent.click(container.querySelector("[data-id='logs'] rect")!);
     expect(container.querySelector("[data-id='logs']")).toBeTruthy();
+    expect(container.querySelector("[data-kamod-treemap-status]")?.textContent).toContain("Logs");
+    expect(container.querySelector("[data-kamod-treemap-label]")?.textContent).toContain("Logs");
     const { container: tiny } = render(<SunburstChart nodes={folderTree} width={20} height={20} />);
     expect(tiny.querySelector("[data-kamod-sunburst]")).toBeTruthy();
     const html = renderToString(<TreemapChart nodes={folderTree} width={80} height={40} />);
@@ -135,7 +143,11 @@ describe("waterfall", () => {
     const { container } = render(<WaterfallChart steps={steps} width={420} height={180} />);
     expect(container.querySelector("[data-id='mid']")?.getAttribute("data-running")).toBe("80");
     expect(container.querySelector("[data-id='end']")?.getAttribute("data-running")).toBe("100");
-    expect(container.querySelector("[data-id='down'] text")?.textContent).toContain("-50");
+    expect(container.querySelector("[data-id='down'] text")?.textContent).toContain("−50");
+    expect(container.querySelector("[data-kamod-waterfall-label]")?.textContent).toBe("Start");
+    expect(
+      container.querySelector("[data-kamod-chart-data-table]")?.getAttribute("style"),
+    ).toContain("clip-path");
   });
 
   it("marks gaps, zero changes, invalid order, negatives, and resize", () => {
@@ -177,6 +189,18 @@ describe("waterfall", () => {
       width,
     );
   });
+
+  it("follows the host width when responsive", () => {
+    const { container } = render(
+      <WaterfallChart steps={steps} height={180} initialWidth={320} responsive />,
+    );
+    expect(container.querySelector("[data-kamod-waterfall]")?.getAttribute("data-responsive")).toBe(
+      "true",
+    );
+    expect(container.querySelector("[data-kamod-chart-surface]")?.getAttribute("width")).toBe(
+      "320",
+    );
+  });
 });
 
 describe("candlestick", () => {
@@ -200,6 +224,10 @@ describe("candlestick", () => {
     expect(container.querySelector("[data-invalid='true']")).toBeTruthy();
     expect(container.querySelectorAll("[data-duplicate='true']")).toHaveLength(2);
     expect(container.querySelectorAll("[data-kamod-candlestick-candle]")).toHaveLength(4);
+    expect(container.querySelector("[data-kamod-candlestick-tip]")?.textContent).toContain(
+      "open 10",
+    );
+    expect(container.querySelector("[data-kamod-chart-data-table]")).toBeTruthy();
   });
 });
 
@@ -249,6 +277,26 @@ describe("sankey", () => {
       <SankeyChart nodes={nodes} links={links} width={80} height={100} />,
     );
     expect(container.querySelector("[data-id='D']")?.getAttribute("data-inflow")).toBe("10");
+    expect(layout.nodes.every((node) => node.labelY > 0 && node.labelY < 120)).toBe(true);
+    expect(layout.nodes.find((node) => node.id === "A")?.labelAnchor).toBe("end");
+    expect(layout.nodes.find((node) => node.id === "B")?.labelAnchor).toBe("start");
+    expect(layout.nodes.find((node) => node.id === "D")?.labelAnchor).toBe("start");
+    expect(layout.links.find((link) => link.id === "ab")?.path.endsWith("Z")).toBe(true);
+    expect(
+      container.querySelector("[data-kamod-chart-data-table]")?.getAttribute("style"),
+    ).toContain("clip-path");
+  });
+
+  it("follows the host width when responsive", () => {
+    const { container } = render(
+      <SankeyChart nodes={nodes} links={links} height={160} initialWidth={320} responsive />,
+    );
+    expect(container.querySelector("[data-kamod-sankey]")?.getAttribute("data-responsive")).toBe(
+      "true",
+    );
+    expect(container.querySelector("[data-kamod-chart-surface]")?.getAttribute("width")).toBe(
+      "320",
+    );
   });
 });
 
@@ -274,6 +322,10 @@ describe("box plot", () => {
       />,
     );
     expect(container.querySelector("[data-outliers]")?.getAttribute("data-outliers")).toBe("100");
+    expect(container.querySelector("[data-kamod-box-label]")?.textContent).toBe("API latency");
+    expect(container.querySelector("[data-kamod-box-tick]")).toBeTruthy();
+    expect(container.querySelector("[data-kamod-box-status]")?.textContent).toContain("median 3");
+    expect(container.querySelector("[data-kamod-box]")?.getAttribute("data-active")).toBe("false");
     expect(
       render(
         <BoxPlotChart
@@ -342,6 +394,22 @@ describe("calendar heatmap", () => {
       host,
     );
     expect(host.querySelectorAll("[data-kamod-calendar-day]")).toHaveLength(366);
+    expect(host.querySelector("[data-kamod-calendar-month]")?.textContent).toBe("Jan");
+    expect(host.querySelector("[data-kamod-calendar-status]")?.textContent).toContain(
+      "January 2024",
+    );
+    expect(host.querySelector("[data-kamod-calendar-legend]")?.textContent).toContain("Missing");
+    expect(host.querySelector("[data-key='2024-02-29']")?.getAttribute("fill")).not.toBe(
+      "var(--chart-grid)",
+    );
+    expect(host.querySelector("[data-key='2024-01-01']")?.getAttribute("data-active")).toBe(
+      "false",
+    );
+    fireEvent.keyDown(host.querySelector("[data-kamod-chart-surface]")!, { key: "ArrowRight" });
+    expect(host.querySelector("[data-kamod-calendar-status]")?.textContent).toContain(
+      "2 January 2024",
+    );
+    expect(host.querySelector("[data-key='2024-01-02']")?.getAttribute("data-active")).toBe("true");
   });
 });
 

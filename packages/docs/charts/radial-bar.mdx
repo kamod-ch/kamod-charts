@@ -7,15 +7,38 @@ import { RadialBarChart } from "@kamod-ch/charts/radial-bar";
 
 # Radial bar chart
 
-Import `RadialBarChart` from `@kamod-ch/charts/radial-bar`. The radius identifies the series. The arc length is that series' share of the shared domain, not of the sum of the other series. Values outside the domain keep their raw number and draw an overflow mark on the clipped arc. A small chart clamps radii at zero.
+Import `RadialBarChart` from `@kamod-ch/charts/radial-bar`. The radius identifies the series. The arc length is that series' share of the shared domain, not of the sum of the other series. Values outside the domain keep their raw number and draw an overflow mark on the clipped arc. A small chart clamps radii at zero. Set `responsive` to fill the host width.
 
-<RadialBarChart
-  series={[
-    { id: "laptop", label: "Laptop", value: 72 },
-    { id: "phone", label: "Phone", value: 40 },
-    { id: "tablet", label: "Tablet", value: 15 },
-  ]}
-  width={360}
-  height={360}
-  title="Storage use"
-/>
+```tsx
+import { RadialBarChart } from "@kamod-ch/charts/radial-bar";
+
+export function StorageRadial() {
+  return (
+    <RadialBarChart
+      series={[
+        { id: "laptop", label: "Laptop", value: 72 },
+        { id: "phone", label: "Phone", value: 40 },
+        { id: "tablet", label: "Tablet", value: 15 },
+      ]}
+      title="Storage use"
+    />
+  );
+}
+```
+
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <RadialBarChart
+    series={[
+      { id: "laptop", label: "Laptop", value: 72 },
+      { id: "phone", label: "Phone", value: 40 },
+      { id: "tablet", label: "Tablet", value: 15 },
+    ]}
+    height={360}
+    initialWidth={360}
+    responsive
+    title="Storage use"
+  />
+  <p class="mt-3 mb-0 text-sm text-muted-foreground">
+    Synthetic disk use. Laptop 72, Phone 40, Tablet 15 on a shared 0 to 100 scale.
+  </p>
+</div>

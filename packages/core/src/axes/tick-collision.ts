@@ -4,14 +4,16 @@ export interface TickCollisionOptions {
   tickCollision?: TickCollisionStrategy;
   /** Character cap for `truncate` (SSR-safe heuristic). */
   maxTickLabelLength?: number;
-  /** Pixel width cap for `truncate` / `hide` estimates (≈6.5px per character). */
+  /** Pixel width cap for `truncate` / `hide` estimates (≈10px per character). */
   maxTickLabelWidth?: number;
 }
 
-const ESTIMATED_CHAR_WIDTH = 6.5;
+const ESTIMATED_CHAR_WIDTH = 10;
+const AXIS_TICK_CHAR_WIDTH = 10;
+const AXIS_TICK_COLLISION_GAP = 8;
 const ESTIMATED_LINE_HEIGHT = 12;
 const DEFAULT_MAX_TICK_LABEL_LENGTH = 12;
-const TICK_GAP = 4;
+const TICK_GAP = 6;
 const AUTO_X_ROTATION = -45;
 
 export const estimateTickLabelWidth = (text: string, maxTickLabelWidth?: number): number => {
@@ -64,6 +66,37 @@ export const estimateTickLabelExtent = (
     return ESTIMATED_LINE_HEIGHT;
   }
   return estimateRotatedExtent(width, ESTIMATED_LINE_HEIGHT, rotation);
+};
+
+export const xTickLabelsCollide = (
+  ticks: readonly { position: number; labelText: string }[],
+  maxTickLabelWidth?: number,
+): boolean => {
+  if (ticks.length < 2) {
+    return false;
+  }
+
+  const ordered = [...ticks].sort((left, right) => left.position - right.position);
+  for (let index = 1; index < ordered.length; index += 1) {
+    const previous = ordered[index - 1]!;
+    const current = ordered[index]!;
+    const previousWidth = Math.max(
+      estimateTickLabelWidth(previous.labelText, maxTickLabelWidth),
+      previous.labelText.length * AXIS_TICK_CHAR_WIDTH,
+    );
+    const currentWidth = Math.max(
+      estimateTickLabelWidth(current.labelText, maxTickLabelWidth),
+      current.labelText.length * AXIS_TICK_CHAR_WIDTH,
+    );
+    if (
+      current.position - previous.position <
+      previousWidth / 2 + currentWidth / 2 + AXIS_TICK_COLLISION_GAP
+    ) {
+      return true;
+    }
+  }
+
+  return false;
 };
 
 export const truncateTickLabel = (
@@ -131,19 +164,42 @@ const applyHideStrategy = (
 
   const lastHalf = extentAt(lastIndex) / 2;
   const lastCenter = base[lastIndex]!.position;
-  const lastFits = lastCenter - lastHalf >= cursor;
-  if (lastFits) {
+  const lastFitsAgainst = (limit: number) => lastCenter - lastHalf >= limit;
+  if (lastFitsAgainst(cursor)) {
     visible[lastIndex] = true;
-  } else if (visible[firstIndex] && order.length > 2) {
-    const firstHalf = extentAt(firstIndex) / 2;
-    const firstCenter = base[firstIndex]!.position;
-    const firstOverlapsLast = Math.abs(lastCenter - firstCenter) < lastHalf + firstHalf + TICK_GAP;
-    if (firstOverlapsLast) {
-      visible[firstIndex] = false;
-      visible[lastIndex] = true;
-    }
   } else {
-    visible[lastIndex] = lastFits;
+    for (let orderIndex = order.length - 2; orderIndex >= 1; orderIndex -= 1) {
+      const index = order[orderIndex]!;
+      if (!visible[index]) {
+        continue;
+      }
+      visible[index] = false;
+      let previousCursor = base[firstIndex]!.position + extentAt(firstIndex) / 2 + TICK_GAP;
+      for (let earlier = 1; earlier < orderIndex; earlier += 1) {
+        const earlierIndex = order[earlier]!;
+        if (!visible[earlierIndex]) {
+          continue;
+        }
+        previousCursor = base[earlierIndex]!.position + extentAt(earlierIndex) / 2 + TICK_GAP;
+      }
+      if (!visible[firstIndex]) {
+        previousCursor = Number.NEGATIVE_INFINITY;
+      }
+      if (lastFitsAgainst(previousCursor)) {
+        visible[lastIndex] = true;
+        break;
+      }
+    }
+    if (!visible[lastIndex] && visible[firstIndex] && order.length > 2) {
+      const firstHalf = extentAt(firstIndex) / 2;
+      const firstCenter = base[firstIndex]!.position;
+      const firstOverlapsLast =
+        Math.abs(lastCenter - firstCenter) < lastHalf + firstHalf + TICK_GAP;
+      if (firstOverlapsLast) {
+        visible[firstIndex] = false;
+        visible[lastIndex] = true;
+      }
+    }
   }
 
   return base.map((entry, index) => ({ ...entry, visible: visible[index]! }));
@@ -190,7 +246,11 @@ export const prepareAxisTicks = (
 
   if (strategy === "rotate") {
     const rotation =
-      explicitRotation !== 0 ? explicitRotation : options.orientation === "x" ? AUTO_X_ROTATION : 0;
+      explicitRotation !== 0
+        ? explicitRotation
+        : options.orientation === "x" && xTickLabelsCollide(ticks, options.maxTickLabelWidth)
+          ? AUTO_X_ROTATION
+          : 0;
     return base.map((entry) => ({ ...entry, rotation }));
   }
 

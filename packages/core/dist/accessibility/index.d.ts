@@ -1,6 +1,6 @@
-export { D as DataTable, a as DataTableColumn, b as DataTableProps } from '../data-table-nEPLrG_G.js';
+export { D as DataTable, a as DataTableColumn, b as DataTableProps } from '../data-table-seGqYJct.js';
 import 'preact';
-import '../types-BaIKWa9O.js';
+import '../types-DSgph6Vm.js';
 
 interface ChartDescriptionInput {
     title?: string;

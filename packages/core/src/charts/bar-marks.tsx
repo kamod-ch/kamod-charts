@@ -112,6 +112,51 @@ export const BarMarks = <TDatum,>({
     geometry,
     geometryPlot,
   );
+  const visibleLabelKeys = useMemo(() => {
+    const placed: Array<{ x: number; y: number; width: number; height: number }> = [];
+    const visible = new Set<string>();
+    for (const bar of bars) {
+      if (!bar.defined) {
+        continue;
+      }
+      const label = resolveBarValueLabelPresentation(bar, bars, bar, {
+        chartValueLabels: valueLabels,
+        horizontal,
+        stacked,
+        active: activeIndex === bar.index && activeSeriesIndex === bar.seriesIndex,
+        formatValue,
+      });
+      if (!label || label.content == null || typeof label.content === "object") {
+        if (label) {
+          visible.add(barKey(bar.seriesId, bar.category));
+        }
+        continue;
+      }
+      const text = String(label.content);
+      const width = Math.max(8, text.length * 6.4);
+      const height = 12;
+      const anchor = label.layout.textAnchor;
+      const x =
+        anchor === "start"
+          ? label.layout.x
+          : anchor === "end"
+            ? label.layout.x - width
+            : label.layout.x - width / 2;
+      const y = label.layout.y - height;
+      const overlaps = placed.some(
+        (other) =>
+          x < other.x + other.width + 3 &&
+          x + width + 3 > other.x &&
+          y < other.y + other.height + 2 &&
+          y + height + 2 > other.y,
+      );
+      if (!overlaps) {
+        placed.push({ x, y, width, height });
+        visible.add(barKey(bar.seriesId, bar.category));
+      }
+    }
+    return visible;
+  }, [activeIndex, activeSeriesIndex, bars, formatValue, horizontal, stacked, valueLabels]);
 
   return (
     <g data-kamod-chart-bars="">
@@ -127,13 +172,15 @@ export const BarMarks = <TDatum,>({
           stacked,
           active: isActive,
         });
-        const label = resolveBarValueLabelPresentation(bar, bars, bar, {
-          chartValueLabels: valueLabels,
-          horizontal,
-          stacked,
-          active: isActive,
-          formatValue,
-        });
+        const label = visibleLabelKeys.has(key)
+          ? resolveBarValueLabelPresentation(bar, bars, bar, {
+              chartValueLabels: valueLabels,
+              horizontal,
+              stacked,
+              active: isActive,
+              formatValue,
+            })
+          : null;
         const path = roundedRectPath(bar.x, bar.y, bar.width, bar.height, radius);
         const barContext: BarRenderContext<TDatum> = {
           datum: bar.datum,

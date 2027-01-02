@@ -46,7 +46,8 @@ points. Animation starts after hydration, so markup does not drift.
   pie marks reuse that clock instead of opening one WAAPI timeline per point
   when many items change together.
 - For streaming or very large datasets, set `animate={false}` or downsample
-  first with `@kamod-ch/charts/performance`.
+  first with `@kamod-ch/charts/performance`. Motion line and area series reuse
+  the chart's prepared geometry indices; they do not sample again per frame.
 
 ## Bundle impact
 

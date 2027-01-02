@@ -6,7 +6,9 @@ import {
   applyScrollyStep,
   applyScrollyUserCanton,
   nextScrollyStep,
+  prepareScrollyCantonRows,
   prepareScrollySumRows,
+  prepareScrollyTable,
   previousScrollyStep,
   resetScrollyIntent,
   scrollyView,
@@ -48,6 +50,16 @@ describe("scrolly step state", () => {
     ]);
     expect(prepareScrollySumRows(journalism, "BE").map((row) => row.total)).toEqual([40, null, 60]);
     expect(prepareScrollySumRows(journalism, "TI").map((row) => row.total)).toEqual([0, 5, 10]);
+    const cantonTable = prepareScrollyTable(
+      scrollyView({ step: "cantons", userCanton: null }),
+      prepareScrollySumRows(journalism, null),
+      prepareScrollyCantonRows(journalism),
+    );
+    expect(cantonTable.caption).toContain("Kantonsvergleich");
+    expect(cantonTable.caption).toContain("Hervorgehoben: Bern");
+    expect(cantonTable.rows.map((row) => row.TI)).toEqual([0, 5, 10]);
+    expect(cantonTable.rows.map((row) => row.BE)).toEqual([40, null, 60]);
+    expect(cantonTable.activeIndex).toBe(2);
   });
 });
 
@@ -59,6 +71,10 @@ describe("scrolly story", () => {
     expect(html).toContain("Kantonsvergleich");
     expect(html).toContain("2024 100 · 2025 Lücke · 2026 160");
     expect(html).toContain('data-scrolly-layout="flow"');
+    expect(html).toContain("Schritt 1: Gesamtentwicklung");
+    expect(html).toContain("Fiktive Kantonswerte");
+    expect(html).toContain("Lücke");
+    expect(html).toContain("Tessin 0 / 5 / 10");
   });
 
   it("advances with buttons and keyboard, including a rapid direction change", async () => {
@@ -73,6 +89,15 @@ describe("scrolly story", () => {
     expect(root.querySelector("[data-scrolly-indicator]")?.textContent).toContain(
       "Kantonsvergleich",
     );
+    expect(root.querySelector("[data-scrolly-table]")?.getAttribute("data-scrolly-table")).toBe(
+      "cantons",
+    );
+    expect(root.querySelector("[data-scrolly-table] caption")?.textContent).toContain(
+      "Kantonsvergleich",
+    );
+    expect(
+      root.querySelector("[data-scrolly-table] [data-kamod-chart-active='true']")?.textContent,
+    ).toContain("2026");
     expect(root.querySelector("svg")).toBe(svg);
     fireEvent.keyDown(root, { key: "ArrowLeft" });
     expect(root.getAttribute("data-scrolly-step-active")).toBe("gap-2025");

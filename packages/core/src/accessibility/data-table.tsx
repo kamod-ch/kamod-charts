@@ -43,12 +43,17 @@ export const DataTable = <TDatum,>({
         position: "absolute",
         width: "1px",
         height: "1px",
+        padding: 0,
+        margin: "-1px",
         overflow: "hidden",
+        clip: "rect(0, 0, 0, 0)",
         clipPath: "inset(50%)",
+        whiteSpace: "nowrap",
+        border: 0,
       }
     : undefined;
 
-  return (
+  const table = (
     <table data-kamod-chart-data-table="" style={tableStyle}>
       {caption ? <caption>{caption}</caption> : null}
       <thead>
@@ -88,5 +93,15 @@ export const DataTable = <TDatum,>({
         ))}
       </tbody>
     </table>
+  );
+
+  if (!visuallyHidden) {
+    return table;
+  }
+
+  return (
+    <div data-kamod-chart-data-table-clip="" style={tableStyle}>
+      {table}
+    </div>
   );
 };

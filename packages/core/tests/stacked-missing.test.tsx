@@ -3,7 +3,13 @@ import { describe, expect, it } from "vitest";
 import { AreaChart as StaticAreaChart } from "../src/charts/area-chart";
 import { LineChart as StaticLineChart } from "../src/charts/line-chart";
 import { AreaChart as MotionAreaChart, LineChart as MotionLineChart } from "../src/motion";
-import { getStackedValues, inferStackedDomain, isCompleteStackIndex } from "../src/series/stack";
+import {
+  getSignedStackValues,
+  getStackedValues,
+  inferStackedDomain,
+  isCompleteStackIndex,
+  isDefinedStackSeriesIndex,
+} from "../src/series/stack";
 import { serializeChartDataCsv } from "../src/export/csv";
 import { fireEvent, render } from "./testing-library";
 
@@ -11,6 +17,14 @@ const rows = [
   { t: 1, a: 60, b: 40 },
   { t: 2, a: 60, b: null },
   { t: 3, a: 60, b: 0 },
+];
+
+const neighborRows = [
+  { t: 1, a: 60, b: 40 },
+  { t: 2, a: 60, b: 40 },
+  { t: 3, a: 60, b: null },
+  { t: 4, a: 60, b: 0 },
+  { t: 5, a: 60, b: 0 },
 ];
 
 const series = [
@@ -46,22 +60,35 @@ describe("stacked missing values", () => {
     expect(inferStackedDomain(rows, stackSeries, undefined, "gap")).toEqual([0, 100]);
   });
 
-  it("breaks stacked areas and lines when stackMissing is gap", () => {
+  it("keeps A continuous and breaks B at 100, gap, 60", () => {
+    const layers = getSignedStackValues(neighborRows, stackSeries);
+    expect(layers[1]?.map((point) => (point.defined ? point.y1 : null))).toEqual([
+      100,
+      100,
+      null,
+      60,
+      60,
+    ]);
+    expect(isDefinedStackSeriesIndex(neighborRows[2]!, 2, stackSeries, 0)).toBe(true);
+    expect(isDefinedStackSeriesIndex(neighborRows[2]!, 2, stackSeries, 1)).toBe(false);
+    expect(isDefinedStackSeriesIndex(neighborRows[3]!, 3, stackSeries, 1)).toBe(true);
+
     const area = renderToString(
       <StaticAreaChart
-        data={rows}
+        data={neighborRows}
         xKey="t"
         xScale="linear"
         series={series}
         stacked
         stackMissing="gap"
+        showPoints
         width={480}
         height={240}
       />,
     );
     const line = renderToString(
       <StaticLineChart
-        data={rows}
+        data={neighborRows}
         xKey="t"
         xScale="linear"
         series={series}
@@ -73,10 +100,57 @@ describe("stacked missing values", () => {
     );
     expect(area).toContain("data-kamod-chart-stacked-area-series");
     expect(area).not.toContain("NaN");
-    expect(pathMoves(area, "a")).toBeGreaterThan(1);
+    expect(pathMoves(area, "a")).toBe(1);
+    expect(pathMoves(area, "b")).toBeGreaterThan(1);
+    expect(
+      area.match(/data-kamod-chart-series-id="a"[\s\S]*?<\/g>/)?.[0].match(/<circle/g)?.length,
+    ).toBe(5);
+    expect(
+      area.match(/data-kamod-chart-series-id="b"[\s\S]*?<\/g>/)?.[0].match(/<circle/g)?.length,
+    ).toBe(4);
     expect(line).toContain("data-kamod-chart-stacked-line-series");
     expect(line).not.toContain("NaN");
-    expect(pathMoves(line, "a")).toBeGreaterThan(1);
+    expect(pathMoves(line, "a")).toBe(1);
+    expect(pathMoves(line, "b")).toBeGreaterThan(1);
+  });
+
+  it("treats a missing field like null and a true zero as defined", () => {
+    const missingField = [
+      { t: 1, a: 60, b: 40 },
+      { t: 2, a: 60, b: 40 },
+      { t: 3, a: 60 },
+      { t: 4, a: 60, b: 0 },
+      { t: 5, a: 60, b: 0 },
+    ];
+    const zero = neighborRows.map((row) => (row.t === 3 ? { ...row, b: 0 } : row));
+    const missingMarkup = renderToString(
+      <StaticAreaChart
+        data={missingField}
+        xKey="t"
+        xScale="linear"
+        series={series}
+        stacked
+        stackMissing="gap"
+        width={480}
+        height={240}
+      />,
+    );
+    const zeroMarkup = renderToString(
+      <StaticAreaChart
+        data={zero}
+        xKey="t"
+        xScale="linear"
+        series={series}
+        stacked
+        stackMissing="gap"
+        width={480}
+        height={240}
+      />,
+    );
+    expect(pathMoves(missingMarkup, "a")).toBe(1);
+    expect(pathMoves(missingMarkup, "b")).toBeGreaterThan(1);
+    expect(pathMoves(zeroMarkup, "a")).toBe(1);
+    expect(pathMoves(zeroMarkup, "b")).toBe(1);
   });
 
   it("does not announce a placeholder stack total for a missing value", () => {
@@ -163,7 +237,8 @@ describe("stacked missing values", () => {
       />,
     );
     expect(motion).toContain("data-kamod-chart-stacked-area-series");
-    expect(pathMoves(motion, "a")).toBeGreaterThan(1);
+    expect(pathMoves(motion, "a")).toBe(1);
+    expect(pathMoves(motion, "b")).toBeGreaterThan(1);
 
     const motionLine = renderToString(
       <MotionLineChart
@@ -179,7 +254,8 @@ describe("stacked missing values", () => {
       />,
     );
     expect(motionLine).toContain("data-kamod-chart-stacked-line-series");
-    expect(pathMoves(motionLine, "a")).toBeGreaterThan(1);
+    expect(pathMoves(motionLine, "a")).toBe(1);
+    expect(pathMoves(motionLine, "b")).toBeGreaterThan(1);
 
     const viewport = renderToString(
       <StaticAreaChart
@@ -196,7 +272,8 @@ describe("stacked missing values", () => {
       />,
     );
     expect(viewport).not.toContain("NaN");
-    expect(pathMoves(viewport, "a")).toBeGreaterThan(1);
+    expect(pathMoves(viewport, "a")).toBe(1);
+    expect(pathMoves(viewport, "b")).toBeGreaterThan(1);
 
     const csv = serializeChartDataCsv({
       data: rows,
@@ -232,7 +309,8 @@ describe("stacked missing values", () => {
       />,
     );
     expect(sampled).not.toContain("NaN");
-    expect(pathMoves(sampled, "a")).toBeGreaterThan(1);
+    expect(pathMoves(sampled, "a")).toBe(1);
+    expect(pathMoves(sampled, "b")).toBeGreaterThan(1);
 
     const grouped = renderToString(
       <StaticLineChart
@@ -252,8 +330,81 @@ describe("stacked missing values", () => {
     expect(grouped).toContain('data-kamod-chart-series-id="c"');
     expect(grouped).toContain("L208,76.8");
     expect(grouped).not.toContain("NaN");
-    expect(grouped).not.toContain(
-      'data-kamod-chart-series-id="a" data-kamod-chart-stack-member=""><circle cx="208"',
+    const groupA = grouped.match(/data-kamod-chart-series-id="a"[\s\S]*?<\/g>/)?.[0];
+    const groupB = grouped.match(/data-kamod-chart-series-id="b"[\s\S]*?<\/g>/)?.[0];
+    expect(groupA).toContain('data-kamod-chart-index="1"');
+    expect(groupB).not.toContain('data-kamod-chart-index="1"');
+  });
+
+  it("keeps an explicit connectNulls bridge on stacked lines", () => {
+    const bridged = renderToString(
+      <StaticLineChart
+        data={neighborRows}
+        xKey="t"
+        xScale="linear"
+        series={series}
+        stacked
+        stackMissing="gap"
+        connectNulls
+        width={480}
+        height={240}
+      />,
     );
+    expect(pathMoves(bridged, "a")).toBe(1);
+    expect(pathMoves(bridged, "b")).toBe(1);
+  });
+
+  it("updates null and zero on the same baseline without inventing a bridge", () => {
+    const { container, rerender } = render(
+      <MotionAreaChart
+        data={neighborRows}
+        xKey="t"
+        xScale="linear"
+        series={series}
+        stacked
+        stackMissing="gap"
+        animate={{ reducedMotion: "never" }}
+        width={480}
+        height={240}
+      />,
+    );
+    const pathOf = (seriesId: string) =>
+      container
+        .querySelector(`[data-kamod-chart-series-id="${seriesId}"] path`)
+        ?.getAttribute("d") ?? "";
+    expect(pathOf("a").match(/M/g)?.length ?? 0).toBe(1);
+    expect(pathOf("b").match(/M/g)?.length ?? 0).toBeGreaterThan(1);
+
+    rerender(
+      <MotionAreaChart
+        data={neighborRows.map((row) => (row.t === 3 ? { ...row, b: 0 } : row))}
+        xKey="t"
+        xScale="linear"
+        series={series}
+        stacked
+        stackMissing="gap"
+        animate={{ reducedMotion: "never" }}
+        width={480}
+        height={240}
+      />,
+    );
+    expect(pathOf("a").match(/M/g)?.length ?? 0).toBe(1);
+    expect(pathOf("b").match(/M/g)?.length ?? 0).toBe(1);
+
+    rerender(
+      <MotionAreaChart
+        data={neighborRows}
+        xKey="t"
+        xScale="linear"
+        series={series}
+        stacked
+        stackMissing="gap"
+        animate={{ reducedMotion: "never" }}
+        width={480}
+        height={240}
+      />,
+    );
+    expect(pathOf("a").match(/M/g)?.length ?? 0).toBe(1);
+    expect(pathOf("b").match(/M/g)?.length ?? 0).toBeGreaterThan(1);
   });
 });

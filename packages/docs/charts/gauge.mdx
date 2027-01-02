@@ -7,6 +7,29 @@ import { GaugeChart } from "@kamod-ch/charts/gauge";
 
 # Gauge
 
-Import `GaugeChart` from `@kamod-ch/charts/gauge`. It draws one value on the same arc math as radial bars. 75 on a range of 50 to 100 sits on the midpoint. Out-of-range values are clipped on the arc and still shown as text. A passive gauge is not a tab stop. Valid values use meter semantics once.
+Import `GaugeChart` from `@kamod-ch/charts/gauge`. It draws one value on the same arc math as radial bars. 75 on a range of 50 to 100 sits on the midpoint. Out-of-range values are clipped on the arc and still shown as text. A passive gauge is not a tab stop. Valid values use meter semantics once. Set `responsive` to fill the host width.
 
-<GaugeChart value={75} min={50} max={100} unit="%" label="Syncding" status="in range" />
+```tsx
+import { GaugeChart } from "@kamod-ch/charts/gauge";
+
+export function SyncdingGauge() {
+  return <GaugeChart value={75} min={50} max={100} unit="%" label="Syncding" status="in range" />;
+}
+```
+
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <GaugeChart
+    value={75}
+    min={50}
+    max={100}
+    unit="%"
+    label="Syncding"
+    status="in range"
+    height={240}
+    initialWidth={480}
+    responsive
+  />
+  <p class="mt-3 mb-0 text-sm text-muted-foreground">
+    Synthetic sync progress. 75% sits halfway between 50% and 100%.
+  </p>
+</div>

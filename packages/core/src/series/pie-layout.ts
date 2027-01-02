@@ -17,6 +17,10 @@ const DEFAULT_PIE_RADIAL_LINE_LENGTH = 12;
 const DEFAULT_PIE_HORIZONTAL_LINE_LENGTH = 16;
 const DEFAULT_PIE_LABEL_OFFSET = 4;
 const DEFAULT_PIE_LABEL_TEXT_HALF_WIDTH = 24;
+/** Keep a readable pie when outside labels would otherwise consume the plot. */
+const MIN_OUTSIDE_OUTER_RADIUS_RATIO = 0.48;
+/** Keep a visible ring when a pixel inner radius is larger than the resolved outer radius. */
+const MIN_RING_RATIO = 0.18;
 
 /** Minimum plot height reserved below the half-pie baseline for center content. */
 const HALF_PIE_BOTTOM_ZONE_MIN = 16;
@@ -87,7 +91,8 @@ const computeOutsideLabelGutter = (labelOptions: PieLayoutLabelOptions | undefin
 
 const resolveFullAutoOuterRadius = (width: number, height: number, labelGutter: number): number => {
   const maxRadius = Math.max(0, Math.min(width, height) / 2);
-  return Math.max(0, maxRadius - labelGutter);
+  const reserved = Math.min(labelGutter, maxRadius * (1 - MIN_OUTSIDE_OUTER_RADIUS_RATIO));
+  return Math.max(0, maxRadius - reserved);
 };
 
 const resolveHalfCenterY = (height: number): number => {
@@ -129,7 +134,12 @@ const resolveInnerRadius = (
   }
 
   if (typeof pixelInnerRadius === "number" && Number.isFinite(pixelInnerRadius)) {
-    return clamp(Math.max(0, pixelInnerRadius), 0, Math.max(0, outerRadius - 1e-6));
+    const requested = clamp(Math.max(0, pixelInnerRadius), 0, Math.max(0, outerRadius - 1e-6));
+    const minRing = outerRadius * MIN_RING_RATIO;
+    if (outerRadius - requested < minRing) {
+      return Math.max(0, outerRadius - minRing);
+    }
+    return requested;
   }
 
   if (innerRadiusRatio === undefined) {

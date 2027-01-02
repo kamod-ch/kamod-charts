@@ -1,19 +1,73 @@
 import type { PointerEventHandler } from "preact";
-import { useId, useMemo } from "preact/hooks";
+import { useId } from "preact/hooks";
 import { createPlotClipPathId } from "./chart-clip";
 import { calculatePlotArea, normalizeMargin, resolveChartSize } from "./chart-layout";
-import { ChartProvider } from "./chart-context";
+import { ChartProvider, useChartContext } from "./chart-context";
 import { ChartSurface } from "./chart-surface";
 import { ResponsiveContainer } from "./responsive-container";
 import type { ChartContextValue, ChartRootProps } from "./types";
 
-export const defaultEmptyState = (
-  <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle">
-    Keine Daten verfügbar
-  </text>
-);
+const EMPTY_FRAME_INSET = 12;
+
+const DefaultEmptyState = () => {
+  const { size } = useChartContext();
+  const frameWidth = Math.max(0, size.width - EMPTY_FRAME_INSET * 2);
+  const frameHeight = Math.max(0, size.height - EMPTY_FRAME_INSET * 2);
+
+  return (
+    <g data-kamod-chart-empty="">
+      <rect
+        data-kamod-chart-empty-frame=""
+        x={EMPTY_FRAME_INSET}
+        y={EMPTY_FRAME_INSET}
+        width={frameWidth}
+        height={frameHeight}
+        rx={8}
+      />
+      <text
+        data-kamod-chart-empty-label=""
+        x={size.width / 2}
+        y={size.height / 2}
+        text-anchor="middle"
+        dominant-baseline="middle"
+      >
+        Keine Daten verfügbar
+      </text>
+    </g>
+  );
+};
+
+export const defaultEmptyState = <DefaultEmptyState />;
 
 const normalizeIdPart = (value: string): string => value.replace(/[^a-zA-Z0-9_-]/g, "-");
+
+const isInternalPlotPointerLeave = (event: {
+  relatedTarget: EventTarget | null;
+  currentTarget: EventTarget | null;
+}): boolean => {
+  const related = event.relatedTarget;
+  const current = event.currentTarget;
+  if (!(related instanceof Node) || !(current instanceof Element)) {
+    return false;
+  }
+
+  const svg =
+    current instanceof SVGElement
+      ? current.ownerSVGElement
+      : current.closest("[data-kamod-chart-surface]");
+  return Boolean(svg?.contains(related));
+};
+
+const capturePointerLeave = (
+  onPointerLeave: PointerEventHandler<SVGSVGElement>,
+): PointerEventHandler<SVGRectElement> => {
+  return (event) => {
+    if (isInternalPlotPointerLeave(event)) {
+      return;
+    }
+    onPointerLeave(event as unknown as Parameters<PointerEventHandler<SVGSVGElement>>[0]);
+  };
+};
 
 const PlotPointerCapture = ({
   plotArea,
@@ -40,7 +94,7 @@ const PlotPointerCapture = ({
       fill="transparent"
       aria-hidden="true"
       onPointerMove={onPointerMove as unknown as PointerEventHandler<SVGRectElement>}
-      onPointerLeave={onPointerLeave as unknown as PointerEventHandler<SVGRectElement> | undefined}
+      onPointerLeave={onPointerLeave ? capturePointerLeave(onPointerLeave) : undefined}
     />
   );
 };
@@ -78,7 +132,6 @@ export const ChartRoot = <TDatum,>({
 }: ChartRootProps<TDatum>) => {
   const generatedId = useId();
   const rootId = id ?? `kamod-chart-${normalizeIdPart(generatedId)}`;
-  const normalizedMargin = useMemo(() => normalizeMargin(margin), [margin]);
   const plotClipPathId = clipPlotArea ? createPlotClipPathId(rootId) : undefined;
   const hasRootDefs = Boolean(defs) || Boolean(plotClipPathId);
 
@@ -98,6 +151,9 @@ export const ChartRoot = <TDatum,>({
           aspectRatio,
           measuredWidth: responsive ? resolvedWidth : undefined,
         });
+        const normalizedMargin = normalizeMargin(
+          typeof margin === "function" ? margin(size) : margin,
+        );
         const plotArea = calculatePlotArea(size, normalizedMargin);
         const context: ChartContextValue<TDatum> = {
           data,
@@ -150,35 +206,37 @@ export const ChartRoot = <TDatum,>({
                   {defs}
                 </defs>
               ) : null}
-              <g data-kamod-chart-plot="" transform={`translate(${plotArea.x} ${plotArea.y})`}>
-                {legacyPlot && !context.isEmpty ? (
-                  <PlotPointerCapture
-                    plotArea={plotArea}
-                    enabled={Boolean(onPointerMove)}
-                    onPointerMove={onPointerMove}
-                    onPointerLeave={onPointerLeave}
-                  />
-                ) : null}
-                {context.isEmpty ? (
-                  emptyState
-                ) : layeredPlot ? (
-                  <>
+              {context.isEmpty ? (
+                emptyState
+              ) : (
+                <g data-kamod-chart-plot="" transform={`translate(${plotArea.x} ${plotArea.y})`}>
+                  {legacyPlot ? (
                     <PlotPointerCapture
                       plotArea={plotArea}
                       enabled={Boolean(onPointerMove)}
                       onPointerMove={onPointerMove}
                       onPointerLeave={onPointerLeave}
                     />
-                    <g data-kamod-chart-layer="clipped" clip-path={clipPathUrl}>
-                      {plotLayers.clipped}
-                    </g>
-                    <g data-kamod-chart-layer="foreground">{plotLayers.foreground}</g>
-                    <g data-kamod-chart-layer="axes">{plotLayers.axes}</g>
-                  </>
-                ) : (
-                  children
-                )}
-              </g>
+                  ) : null}
+                  {layeredPlot ? (
+                    <>
+                      <PlotPointerCapture
+                        plotArea={plotArea}
+                        enabled={Boolean(onPointerMove)}
+                        onPointerMove={onPointerMove}
+                        onPointerLeave={onPointerLeave}
+                      />
+                      <g data-kamod-chart-layer="clipped" clip-path={clipPathUrl}>
+                        {plotLayers.clipped}
+                      </g>
+                      <g data-kamod-chart-layer="foreground">{plotLayers.foreground}</g>
+                      <g data-kamod-chart-layer="axes">{plotLayers.axes}</g>
+                    </>
+                  ) : (
+                    children
+                  )}
+                </g>
+              )}
             </ChartSurface>
             {overlay}
           </ChartProvider>

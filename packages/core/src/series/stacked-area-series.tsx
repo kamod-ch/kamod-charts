@@ -15,7 +15,7 @@ import {
 } from "./area-style";
 import {
   getStackedValues,
-  isCompleteStackIndex,
+  isDefinedStackSeriesIndex,
   type StackSeries,
   type StackedValue,
 } from "./stack";
@@ -115,7 +115,8 @@ export const StackedAreaSeries = <TDatum,>({
           .defined(
             (point) =>
               !point.gapBreak &&
-              (stackMissing !== "gap" || isCompleteStackIndex(point.datum, point.index, series)),
+              (stackMissing !== "gap" ||
+                isDefinedStackSeriesIndex(point.datum, point.index, series, layerIndex)),
           )
           .x((point) => scales.xScale(readX(point.datum, point.index) as never) ?? 0)
           .y0((point) => scales.yScale(point.y0 as never) ?? 0)
@@ -136,7 +137,10 @@ export const StackedAreaSeries = <TDatum,>({
           if (typeof value !== "number" || !Number.isFinite(value)) {
             return [];
           }
-          if (stackMissing === "gap" && !isCompleteStackIndex(point.datum, point.index, series)) {
+          if (
+            stackMissing === "gap" &&
+            !isDefinedStackSeriesIndex(point.datum, point.index, series, layerIndex)
+          ) {
             return [];
           }
 

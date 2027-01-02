@@ -53,6 +53,12 @@ export const commonCartesianProps: PropRow[] = [
     description: "Accessible description rendered into SVG desc.",
   },
   {
+    name: "emptyContent",
+    type: "ComponentChildren",
+    description:
+      "Fallback shown when data is empty. Omit to keep the default empty frame and message.",
+  },
+  {
     name: "showGrid",
     type: "boolean",
     description: "Show cartesian grid lines.",
@@ -101,7 +107,7 @@ export const lineSpecificProps: PropRow[] = [
     type: '"zero" | "gap"',
     defaultValue: '"zero"',
     description:
-      "Default `zero` keeps missing stack values on the baseline and does not treat them as confirmed measurements. `gap` breaks the stack where any visible series is missing.",
+      "Default `zero` keeps missing stack values on the baseline and does not treat them as confirmed measurements. `gap` breaks a missing series and any series stacked above it. A fully measured lower series stays visible.",
   },
   {
     name: "downsample",
@@ -144,6 +150,12 @@ export const lineSpecificProps: PropRow[] = [
     type: "number",
     defaultValue: "2.5",
     description: "Default marker radius when showPoints is enabled.",
+  },
+  {
+    name: "showAxes",
+    type: "boolean",
+    defaultValue: "true",
+    description: "When false, omit axis ticks and spines. Sparkline uses this for compact chrome.",
   },
   {
     name: "referenceLines",
@@ -189,7 +201,7 @@ export const areaSpecificProps: PropRow[] = [
     type: '"zero" | "gap"',
     defaultValue: '"zero"',
     description:
-      "Default `zero` keeps missing stack values on the baseline. `gap` shows a hole for an incomplete stacked sum. A true zero stays defined.",
+      "Default `zero` keeps missing stack values on the baseline. `gap` breaks a missing series and any series stacked above it. A true zero stays defined.",
   },
   {
     name: "baseline",

@@ -22,6 +22,9 @@ export interface SankeyLayoutNode {
   outflow: number;
   /** inflow − outflow. Missing flow is reported, not invented as a link. */
   remainder: number;
+  labelX: number;
+  labelY: number;
+  labelAnchor: "start" | "middle" | "end";
 }
 
 export interface SankeyLayoutLink {
@@ -60,6 +63,18 @@ const hasCycle = (ids: readonly string[], links: readonly SankeyLinkInput[]): bo
     return false;
   };
   return ids.some((id) => (color.get(id) ?? 0) === 0 && walk(id));
+};
+
+const ribbonPath = (
+  x1: number,
+  x2: number,
+  sourceTop: number,
+  sourceBottom: number,
+  targetTop: number,
+  targetBottom: number,
+): string => {
+  const mid = (x1 + x2) / 2;
+  return `M${x1} ${sourceTop} C${mid} ${sourceTop} ${mid} ${targetTop} ${x2} ${targetTop} L${x2} ${targetBottom} C${mid} ${targetBottom} ${mid} ${sourceBottom} ${x1} ${sourceBottom} Z`;
 };
 
 export const layoutSankey = (
@@ -127,10 +142,16 @@ export const layoutSankey = (
     list.sort((left, right) => left.id.localeCompare(right.id));
   }
 
+  const padLeft = Math.min(44, Math.max(22, width * 0.1));
+  const padRight = Math.min(44, Math.max(22, width * 0.1));
+  const padTop = Math.min(22, Math.max(16, height * 0.09));
+  const padBottom = Math.min(14, Math.max(8, height * 0.05));
+  const innerWidth = Math.max(1, width - padLeft - padRight);
+  const innerHeight = Math.max(1, height - padTop - padBottom);
   const columnCount = Math.max(1, columns.size);
-  const nodeWidth = Math.min(24, Math.max(8, width / (columnCount * 4)));
+  const nodeWidth = Math.min(16, Math.max(8, innerWidth / (columnCount * 6)));
   const gapX =
-    columnCount === 1 ? 0 : (width - columnCount * nodeWidth) / Math.max(1, columnCount - 1);
+    columnCount === 1 ? 0 : (innerWidth - columnCount * nodeWidth) / Math.max(1, columnCount - 1);
   const nodes: SankeyLayoutNode[] = [];
 
   for (const [column, list] of [...columns.entries()].sort((left, right) => left[0] - right[0])) {
@@ -144,49 +165,86 @@ export const layoutSankey = (
       return { node, inflow, outflow, weight: Math.max(inflow, outflow) };
     });
     const total = measured.reduce((sum, item) => sum + item.weight, 0);
-    const gapY = 8;
-    const usable = Math.max(1, height - gapY * Math.max(0, list.length - 1));
-    let y = 0;
+    const gapY = list.length > 1 ? 22 : 10;
+    const usable = Math.max(1, innerHeight - gapY * Math.max(0, list.length - 1));
+    let y = padTop;
     for (const item of measured) {
       const share = total === 0 ? 1 / list.length : item.weight / total;
       const barHeight = Math.max(total === 0 ? 12 : 4, share * usable);
+      const x = padLeft + column * (nodeWidth + gapX);
+      const isSource = column === 0;
       nodes.push({
         id: item.node.id,
         label: item.node.label,
         column,
-        x: column * (nodeWidth + gapX),
+        x,
         y,
         width: nodeWidth,
         height: barHeight,
         inflow: item.inflow,
         outflow: item.outflow,
         remainder: item.inflow - item.outflow,
+        labelX: isSource ? x - 8 : x + nodeWidth + 8,
+        labelY: Math.min(height - 10, Math.max(10, y + barHeight / 2)),
+        labelAnchor: isSource ? "end" : "start",
       });
       y += barHeight + gapY;
     }
   }
 
   const byId = new Map(nodes.map((node) => [node.id, node]));
-  const layoutLinks: SankeyLayoutLink[] = links.map((link) => {
+  const sourceCursor = new Map<string, number>();
+  const targetCursor = new Map<string, number>();
+  for (const node of nodes) {
+    sourceCursor.set(node.id, node.y);
+    targetCursor.set(node.id, node.y);
+  }
+
+  const orderedLinks = [...links].sort((left, right) => {
+    const leftSource = byId.get(left.source);
+    const rightSource = byId.get(right.source);
+    const leftTarget = byId.get(left.target);
+    const rightTarget = byId.get(right.target);
+    return (
+      (leftSource?.column ?? 0) - (rightSource?.column ?? 0) ||
+      (leftSource?.y ?? 0) - (rightSource?.y ?? 0) ||
+      (leftTarget?.y ?? 0) - (rightTarget?.y ?? 0) ||
+      left.id.localeCompare(right.id)
+    );
+  });
+
+  const layoutLinks: SankeyLayoutLink[] = orderedLinks.map((link) => {
     const source = byId.get(link.source);
     const target = byId.get(link.target);
     if (!source || !target) {
       return { ...link, width: 0, path: "" };
     }
-    const basis = Math.max(source.outflow, source.inflow, link.value, 1);
-    const stroke = source.height * (link.value / basis);
-    const x1 = source.x + source.width;
-    const x2 = target.x;
-    const y1 = source.y + source.height / 2;
-    const y2 = target.y + target.height / 2;
-    const mid = (x1 + x2) / 2;
+    const sourceBasis = Math.max(source.outflow, source.inflow, link.value, 1);
+    const targetBasis = Math.max(target.inflow, target.outflow, link.value, 1);
+    const sourceWidth = source.height * (link.value / sourceBasis);
+    const targetWidth = target.height * (link.value / targetBasis);
+    const sourceTop = sourceCursor.get(source.id) ?? source.y;
+    const targetTop = targetCursor.get(target.id) ?? target.y;
+    sourceCursor.set(source.id, sourceTop + sourceWidth);
+    targetCursor.set(target.id, targetTop + targetWidth);
+    const thickness = Math.max(sourceWidth, targetWidth);
+    if (link.value <= 0 || thickness <= 0) {
+      return { ...link, width: 0, path: "" };
+    }
     return {
       id: link.id,
       source: link.source,
       target: link.target,
       value: link.value,
-      width: stroke,
-      path: `M${x1} ${y1} C${mid} ${y1} ${mid} ${y2} ${x2} ${y2}`,
+      width: thickness,
+      path: ribbonPath(
+        source.x + source.width,
+        target.x,
+        sourceTop,
+        sourceTop + sourceWidth,
+        targetTop,
+        targetTop + targetWidth,
+      ),
     };
   });
 

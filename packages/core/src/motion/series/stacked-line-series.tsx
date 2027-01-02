@@ -217,7 +217,7 @@ const AnimatedStackedLineLayer = <TDatum,>({
     opacity: point.defined ? 1 : 0,
   }));
   const targetKey = `${plotArea.width}x${plotArea.height}::${motionPoints
-    .map((point) => `${point.key}:${point.x}:${point.y}:${point.r}`)
+    .map((point) => `${point.key}:${point.x}:${point.y}:${point.r}:${point.defined}`)
     .join("|")}`;
   const displayed = useKeyedTransition(motionPoints, {
     enabled,
@@ -228,13 +228,18 @@ const AnimatedStackedLineLayer = <TDatum,>({
     skipEnter: true,
     enterOrigin: (item) => ({ ...item, r: 0, opacity: 0 }),
     exitTarget: (item) => ({ ...item, r: 0, opacity: 0 }),
-    interpolate: (from, to, t) => ({
-      ...to,
-      x: lerpOptional(from.x, to.x, t),
-      y: lerpOptional(from.y, to.y, t),
-      r: lerp(from.r, to.r, t),
-      opacity: lerp(from.opacity, to.opacity, t),
-    }),
+    interpolate: (from, to, t) => {
+      if (!from.defined || !to.defined) {
+        return to;
+      }
+      return {
+        ...to,
+        x: lerpOptional(from.x, to.x, t),
+        y: lerpOptional(from.y, to.y, t),
+        r: lerp(from.r, to.r, t),
+        opacity: lerp(from.opacity, to.opacity, t),
+      };
+    },
   });
   const pathPoints = displayed.map((point) => ({
     datum: point.datum,

@@ -7,18 +7,44 @@ import { RadarChart } from "@kamod-ch/charts/radar";
 
 # Radar chart
 
-Import `RadarChart` from `@kamod-ch/charts/radar`. Every series uses one numeric scale. Values are not normalized per series. Five categories sit 72° apart. A missing measurement breaks the polygon instead of closing across the gap. Fewer than three categories draw points only.
+Import `RadarChart` from `@kamod-ch/charts/radar`. Every series uses one numeric scale. Values are not normalized per series. Five categories sit 72° apart. A missing measurement breaks the polygon instead of closing across the gap. Fewer than three categories draw points only. Set `responsive` to fill the host width.
 
-<RadarChart
-  data={[
-    { axis: "Clarity", score: 4 },
-    { axis: "Speed", score: 3 },
-    { axis: "Access", score: 5 },
-    { axis: "Trust", score: 4 },
-  ]}
-  categoryKey="axis"
-  series={[{ id: "quality", label: "Quality", key: "score" }]}
-  width={420}
-  height={420}
-  title="Quality"
-/>
+```tsx
+import { RadarChart } from "@kamod-ch/charts/radar";
+
+export function QualityRadar() {
+  return (
+    <RadarChart
+      data={[
+        { axis: "Clarity", score: 4 },
+        { axis: "Speed", score: 3 },
+        { axis: "Access", score: 5 },
+        { axis: "Trust", score: 4 },
+      ]}
+      categoryKey="axis"
+      series={[{ id: "quality", label: "Quality", key: "score" }]}
+      title="Quality"
+    />
+  );
+}
+```
+
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <RadarChart
+    data={[
+      { axis: "Clarity", score: 4 },
+      { axis: "Speed", score: 3 },
+      { axis: "Access", score: 5 },
+      { axis: "Trust", score: 4 },
+    ]}
+    categoryKey="axis"
+    series={[{ id: "quality", label: "Quality", key: "score" }]}
+    height={360}
+    initialWidth={360}
+    responsive
+    title="Quality"
+  />
+  <p class="mt-3 mb-0 text-sm text-muted-foreground">
+    Synthetic quality scores. Access is 5, Speed is 3, Clarity and Trust are 4.
+  </p>
+</div>

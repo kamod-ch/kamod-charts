@@ -5,9 +5,20 @@ description: One cell per civil day, including leap days and daylight-saving tra
 
 import { CalendarHeatmap } from "@kamod-ch/charts/calendar-heatmap";
 
+export const activityEvents = Array.from({ length: 366 }, (_, index) => {
+  const date = new Date(Date.UTC(2024, 0, 1 + index, 12));
+  if (index % 4 === 0) {
+    return null;
+  }
+  return {
+    at: date.toISOString(),
+    value: index === 59 ? 4 : (index * 3) % 5,
+  };
+}).filter(Boolean);
+
 # Calendar heatmap
 
-Import `CalendarHeatmap` from `@kamod-ch/charts/calendar-heatmap`. Days are civil dates in `timeZone`. The year is not walked by adding 24 hours, so a daylight-saving day appears once. 2024 has 366 days, including 29 February. A day with no events is missing and is drawn differently from an explicit 0. Several events on one day use `sum` or `mean`. Arrow keys move by one day or one week.
+Import `CalendarHeatmap` from `@kamod-ch/charts/calendar-heatmap`. Days are civil dates in `timeZone`. The year is not walked by adding 24 hours, so a daylight-saving day appears once. 2024 has 366 days, including 29 February. A day with no events is missing and is drawn differently from an explicit 0. Several events on one day use `sum` or `mean`. Arrow keys move by one day or one week. Set `responsive` to fill the host width.
 
 ```tsx
 import { CalendarHeatmap } from "@kamod-ch/charts/calendar-heatmap";
@@ -25,12 +36,18 @@ export function ActivityCalendar() {
 }
 ```
 
-<CalendarHeatmap
-  year={2024}
-  timeZone="Europe/Vienna"
-  weekStartsOn="monday"
-  width={720}
-  height={160}
-  title="Activity"
-  events={[{ at: "2024-02-29T12:00:00Z", value: 4 }]}
-/>
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <CalendarHeatmap
+    year={2024}
+    timeZone="Europe/Vienna"
+    weekStartsOn="monday"
+    height={168}
+    initialWidth={720}
+    responsive
+    title="Activity"
+    events={activityEvents}
+  />
+  <p class="mt-3 mb-0 text-sm text-muted-foreground">
+    Synthetic 2024 counts. 29 February is 4. Every fourth day stays missing.
+  </p>
+</div>

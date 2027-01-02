@@ -1,8 +1,9 @@
 import renderToString from "preact-render-to-string";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render } from "./testing-library";
-import { resolvePlotAreaFromSize } from "../src/charts/cartesian-interaction";
 import { DEFAULT_VALUE_LABEL_OFFSET } from "../src/charts/bar-value-label";
+import { resolveVerticalBarValueLabelMargin } from "../src/charts/vertical-bar-value-label-margin";
+import { calculatePlotArea } from "../src/core/chart-layout";
 import { BarChart } from "../src/charts/bar-chart";
 import { BarChart as MotionBarChart } from "../src/motion";
 import { resolveBarGeometry } from "../src/charts/bar-geometry";
@@ -160,7 +161,10 @@ describe("Bar chart release QA", () => {
     });
 
     it("places negative outside labels on the negative value end in vertical charts", () => {
-      const plot = resolvePlotAreaFromSize(CHART_WIDTH, CHART_HEIGHT);
+      const plot = calculatePlotArea(
+        { width: CHART_WIDTH, height: CHART_HEIGHT },
+        resolveVerticalBarValueLabelMargin({ outsidePositive: false, outsideNegative: true }),
+      );
       const series = [{ key: "losses" as const, id: "losses" }];
       const bars = resolveBarGeometry({
         data,

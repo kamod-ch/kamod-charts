@@ -47,7 +47,7 @@ export const YAxis = <TDatum,>({
   id,
   orientation = "left",
 }: YAxisProps<TDatum>) => {
-  const { plotArea } = useChartContext<TDatum>();
+  const { plotArea, size } = useChartContext<TDatum>();
   const axisScale = useAxisScale<TDatum>({
     dataKey,
     scale,
@@ -90,17 +90,35 @@ export const YAxis = <TDatum,>({
     });
     return [{ position, labelText, index, value: tick }];
   });
+  const right = orientation === "right";
+  const availableLabelWidth = Math.max(
+    8,
+    right ? size.width - plotArea.x - plotArea.width - 9 : plotArea.x - 9,
+  );
+  const widestLabel = formattedTicks.reduce(
+    (max, entry) => Math.max(max, entry.labelText.length * 9.5),
+    0,
+  );
+  const categorical = scale === "band" || scale === "point";
+  const overflowCollision =
+    categorical && tickCollision == null && widestLabel > availableLabelWidth + 0.5
+      ? {
+          tickCollision: "truncate" as const,
+          maxTickLabelLength: Math.max(1, Math.floor(availableLabelWidth / 9.5)),
+          maxTickLabelWidth: availableLabelWidth,
+        }
+      : {
+          tickCollision,
+          maxTickLabelLength,
+          maxTickLabelWidth,
+        };
   const prepared = prepareAxisTicks(
     formattedTicks.map((entry) => ({ position: entry.position, labelText: entry.labelText })),
     {
-      tickCollision,
-      maxTickLabelLength,
-      maxTickLabelWidth,
+      ...overflowCollision,
       orientation: "y",
     },
   );
-
-  const right = orientation === "right";
   return (
     <g
       class={className}

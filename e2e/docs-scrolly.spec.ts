@@ -6,6 +6,8 @@ test("docs scrolly recipe keeps two stories isolated", async ({ page }) => {
   const first = page.locator("[data-scrolly-story='recipe-a']");
   const second = page.locator("[data-scrolly-story='recipe-b']");
   await expect(first.locator("[data-scrolly-values]")).toContainText("2025 Lücke");
+  await expect(first.locator("[data-scrolly-table] caption")).toContainText("Gesamtentwicklung");
+  await expect(first.locator("[data-scrolly-table]")).toContainText("Lücke");
   await first.locator("[data-scrolly-canton='TI']").click();
   await first.locator("[data-scrolly-next]").click();
   await expect(first).toHaveAttribute("data-scrolly-user-canton", "TI");

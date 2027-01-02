@@ -3,7 +3,7 @@ import { area } from "d3-shape";
 import { pointKey, uniquifyKeys, type ChartAnimate } from "../../animation";
 import { normalizeAccessor, useChartContext } from "../../core";
 import { useCartesianScales } from "../../series/cartesian";
-import { getStackedValues, isCompleteStackIndex } from "../../series/stack";
+import { getStackedValues, isDefinedStackSeriesIndex } from "../../series/stack";
 import { applyStackedLayerGeometry, readStackedX } from "../../series/geometry-points";
 import { resolveCurve, type LineCurve } from "../../series/paths";
 import type { AreaFill } from "../../series/area-fill";
@@ -125,7 +125,8 @@ const AnimatedStackedAreaSeries = <TDatum,>({
           y1: scales.yScale(point.y1 as never) ?? 0,
           defined:
             !("gapBreak" in point && point.gapBreak) &&
-            (stackMissing !== "gap" || isCompleteStackIndex(point.datum, point.index, series)),
+            (stackMissing !== "gap" ||
+              isDefinedStackSeriesIndex(point.datum, point.index, series, layerIndex)),
         }));
         const readValue = normalizeAccessor(series[layerIndex]?.value ?? (() => 0));
         const markerPoints = drawnLayer.flatMap((point, pointIndex) => {
@@ -136,7 +137,10 @@ const AnimatedStackedAreaSeries = <TDatum,>({
           if (typeof value !== "number" || !Number.isFinite(value)) {
             return [];
           }
-          if (stackMissing === "gap" && !isCompleteStackIndex(point.datum, point.index, series)) {
+          if (
+            stackMissing === "gap" &&
+            !isDefinedStackSeriesIndex(point.datum, point.index, series, layerIndex)
+          ) {
             return [];
           }
 
@@ -224,7 +228,7 @@ const AnimatedStackLayer = <TDatum,>({
   enabled: boolean;
   reducedMotion: boolean;
 }) => {
-  const targetKey = `${layoutKey}::${points.map((point) => `${point.key}:${point.x}:${point.y0}:${point.y1}`).join("|")}`;
+  const targetKey = `${layoutKey}::${points.map((point) => `${point.key}:${point.x}:${point.y0}:${point.y1}:${point.defined}`).join("|")}`;
   const displayed = useKeyedTransition(points, {
     enabled,
     reducedMotion,
@@ -232,12 +236,17 @@ const AnimatedStackLayer = <TDatum,>({
     ease: easingFn(easing),
     targetKey,
     skipEnter: true,
-    interpolate: (from, to, t) => ({
-      ...to,
-      x: lerp(from.x, to.x, t),
-      y0: lerp(from.y0, to.y0, t),
-      y1: lerp(from.y1, to.y1, t),
-    }),
+    interpolate: (from, to, t) => {
+      if (!from.defined || !to.defined) {
+        return to;
+      }
+      return {
+        ...to,
+        x: lerp(from.x, to.x, t),
+        y0: lerp(from.y0, to.y0, t),
+        y1: lerp(from.y1, to.y1, t),
+      };
+    },
   });
   const path =
     area<MotionStackPoint<TDatum>>()

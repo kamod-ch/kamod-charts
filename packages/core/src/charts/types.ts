@@ -374,8 +374,8 @@ export interface LineChartProps<TDatum> extends CommonCartesianChartProps<TDatum
   stacked?: boolean;
   /**
    * Default `zero` keeps the historical stack baseline: missing values count as 0
-   * and are not confirmed measurements. `gap` breaks the stack where any visible
-   * series is missing, including an incomplete sum.
+   * and are not confirmed measurements. `gap` breaks a missing series and any
+   * series stacked above it. A fully measured lower series stays visible.
    */
   stackMissing?: StackMissingMode;
   /**
@@ -394,6 +394,8 @@ export interface LineChartProps<TDatum> extends CommonCartesianChartProps<TDatum
   strokeDasharray?: string;
   showPoints?: boolean | "auto";
   pointRadius?: number;
+  /** When false, omit axis ticks and spines. Sparklines use this for compact chrome. */
+  showAxes?: boolean;
   referenceLines?: readonly CartesianReferenceLine<TDatum>[];
   referenceAreas?: readonly CartesianReferenceArea<TDatum>[];
   referencePoints?: readonly CartesianReferencePoint<TDatum>[];

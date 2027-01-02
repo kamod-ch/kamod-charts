@@ -10,6 +10,7 @@ const rows = journalismRows as ScrollyRow[];
 export function ScrollyChargingStory({
   instanceId = "scrolly",
   rows: rowsProp,
+  compact = false,
 }: ScrollyChargingStoryProps) {
-  return <ScrollyStory instanceId={instanceId} rows={rowsProp ?? rows} />;
+  return <ScrollyStory instanceId={instanceId} rows={rowsProp ?? rows} compact={compact} />;
 }

@@ -12,6 +12,8 @@ export interface SparklineProps<TDatum> {
   xDomain?: ChartXViewportDomain;
   width?: number;
   height?: number;
+  initialWidth?: number;
+  responsive?: boolean;
   /** Accessible name for the sparkline chart surface. */
   label: string;
   /** Short trend description (e.g. “Up 3% in the last hour”). */
@@ -31,6 +33,8 @@ export const Sparkline = <TDatum,>({
   xDomain,
   width = 160,
   height = 36,
+  initialWidth,
+  responsive = false,
   label,
   trendSummary,
   connectNulls = true,
@@ -45,11 +49,14 @@ export const Sparkline = <TDatum,>({
         xKey={xKey}
         xScale={xScale}
         xDomain={xDomain}
-        width={width}
+        width={responsive ? undefined : width}
         height={height}
+        initialWidth={initialWidth ?? width}
+        responsive={responsive}
         margin={{ top: 2, right: 2, bottom: 2, left: 2 }}
         showGrid={false}
         showLegend={false}
+        showAxes={false}
         tooltip={false}
         connectNulls={connectNulls}
         curve={curve}

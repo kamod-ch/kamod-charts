@@ -69,4 +69,4 @@ Each output row has its own original source-index list in `grouped.sourceIndices
 
 ## Stacked missing values
 
-Stacked areas and lines treat a missing value as `0` by default so the historical baseline stays compatible. That placeholder is not a confirmed measurement. Set `stackMissing="gap"` to break the stack where any visible series is missing. A true zero stays defined.
+Stacked areas and lines treat a missing value as `0` by default so the historical baseline stays compatible. That placeholder is not a confirmed measurement. Set `stackMissing="gap"` to break a missing series and any series stacked above it. A fully measured lower series stays visible. A true zero stays defined.

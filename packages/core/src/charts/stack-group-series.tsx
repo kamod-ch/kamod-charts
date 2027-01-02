@@ -2,7 +2,11 @@ import { useMemo } from "preact/hooks";
 import { getScalePosition } from "../axes";
 import { normalizeAccessor, useChartContext, type DataAccessor } from "../core";
 import type { ScaleKind } from "../scales";
-import { getSignedStackValues, isCompleteStackIndex, type StackMissingMode } from "../series/stack";
+import {
+  getSignedStackValues,
+  isDefinedStackSeriesIndex,
+  type StackMissingMode,
+} from "../series/stack";
 import { useCartesianScales } from "../series/cartesian";
 
 export interface StackGroupMember<TDatum> {
@@ -55,7 +59,7 @@ export const StackGroupSeries = <TDatum,>({
             }
             if (
               stackMissing === "gap" &&
-              !isCompleteStackIndex(data[index] as TDatum, index, stackSeries)
+              !isDefinedStackSeriesIndex(data[index] as TDatum, index, stackSeries, memberIndex)
             ) {
               return null;
             }

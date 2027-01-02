@@ -7,7 +7,7 @@ import { FunnelChart } from "@kamod-ch/charts/funnel";
 
 # Funnel chart
 
-Import `FunnelChart` from `@kamod-ch/charts/funnel`. Input order is preserved. Widths are relative to the largest non-negative value. The last stage is a rectangle of its own width. A later stage may become wider. `null` rates stay empty when the denominator is 0. Negative values are marked invalid and are not used as a width.
+Import `FunnelChart` from `@kamod-ch/charts/funnel`. Input order is preserved. Widths are relative to the largest non-negative value. The last stage is a rectangle of its own width. A later stage may become wider. Each stage shows its label, value, and previous-step share. `null` rates stay empty when the denominator is 0. Negative values are marked invalid and are not used as a width. Set `responsive` to fill the host width.
 
 <FunnelChart
   data={[
@@ -17,8 +17,9 @@ Import `FunnelChart` from `@kamod-ch/charts/funnel`. Input order is preserved. W
   ]}
   labelKey="label"
   valueKey="value"
-  width={640}
-  height={320}
+  height={240}
+  initialWidth={640}
+  responsive
   title="Hiring funnel"
 />
 

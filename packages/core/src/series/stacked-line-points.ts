@@ -4,7 +4,7 @@ import type { AxisScale } from "../axes";
 import type { CartesianPoint } from "./cartesian";
 import {
   getStackedValues,
-  isCompleteStackIndex,
+  isDefinedStackBaselineIndex,
   type StackMissingMode,
   type StackSeries,
   type StackedValue,
@@ -28,10 +28,12 @@ export const stackedLayerToCartesianPoints = <TDatum>(
   return layer.map((stackPoint) => {
     const rawValue = readValue(stackPoint.datum, stackPoint.index);
     const hasFiniteValue = typeof rawValue === "number" && Number.isFinite(rawValue);
+    const seriesIndex = stackSeries.findIndex((entry) => entry.id === stackPoint.seriesId);
     const stackComplete =
       stackMissing !== "gap" ||
       stackSeries.length === 0 ||
-      isCompleteStackIndex(stackPoint.datum, stackPoint.index, stackSeries);
+      (seriesIndex >= 0 &&
+        isDefinedStackBaselineIndex(stackPoint.datum, stackPoint.index, stackSeries, seriesIndex));
     const xValue = readX(stackPoint.datum, stackPoint.index);
     const x = xValue == null ? null : (xScale(xValue as never) ?? null);
     const y = yScale(stackPoint.y1 as never) ?? null;

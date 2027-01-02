@@ -21,6 +21,36 @@ describe("FunnelChart", () => {
     expect(stages[2]?.getAttribute("data-previous-share")).toBe("0.25");
     expect(stages[2]?.getAttribute("data-start-share")).toBe("0.05");
     expect(stages[2]?.querySelector("path")?.getAttribute("d")).toContain("Z");
+    expect(stages[0]?.querySelector("[data-kamod-chart-funnel-value]")?.textContent).toBe("1000");
+    expect(stages[1]?.querySelector("[data-kamod-chart-funnel-value]")?.textContent).toBe(
+      "200 · 20%",
+    );
+    expect(stages[2]?.querySelector("[data-kamod-chart-funnel-value]")?.textContent).toBe(
+      "50 · 25%",
+    );
+    const surface = container.querySelector("[data-kamod-chart-surface]");
+    expect(surface?.getAttribute("data-kamod-plot-x")).toBe("4");
+    const plotWidth = Number(surface?.getAttribute("data-kamod-plot-width"));
+    const plotHeight = Number(surface?.getAttribute("data-kamod-plot-height"));
+    const firstPath = stages[0]?.querySelector("path")?.getAttribute("d") ?? "";
+    const xs: number[] = [];
+    const ys: number[] = [];
+    for (const command of firstPath.match(/[MLHVZ][^MLHVZ]*/g) ?? []) {
+      const kind = command[0];
+      const values = [...command.slice(1).matchAll(/-?[0-9.]+/g)].map((match) => Number(match[0]));
+      if (kind === "H") {
+        xs.push(...values);
+      } else if (kind === "M" || kind === "L") {
+        for (let index = 0; index < values.length; index += 2) {
+          xs.push(values[index] ?? 0);
+          ys.push(values[index + 1] ?? 0);
+        }
+      }
+    }
+    expect(Math.min(...xs)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...xs)).toBeLessThanOrEqual(plotWidth);
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...ys)).toBeLessThanOrEqual(plotHeight);
   });
 
   it("keeps a zero step from inventing a rate and distinguishes labels", () => {

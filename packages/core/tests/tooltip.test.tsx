@@ -207,6 +207,34 @@ describe("tooltip placement", () => {
     );
   });
 
+  it("keeps the previous auto placement while that side still fits", () => {
+    const base = {
+      tooltipWidth: 80,
+      tooltipHeight: 40,
+      boundaryWidth: 320,
+      boundaryHeight: 200,
+      offset: 8,
+      padding: 8,
+    };
+
+    expect(
+      calculateTooltipPlacement({
+        ...base,
+        anchorX: 160,
+        anchorY: 100,
+        preferredPlacement: "right",
+      }).placement,
+    ).toBe("right");
+    expect(
+      calculateTooltipPlacement({
+        ...base,
+        anchorX: 300,
+        anchorY: 100,
+        preferredPlacement: "right",
+      }).placement,
+    ).toBe("left");
+  });
+
   it("keeps auto placement inside every edge and corner of a 320px container", () => {
     const corners = [
       { anchorX: 8, anchorY: 8 },
@@ -522,6 +550,13 @@ describe("tooltip API and accessibility", () => {
     expect(container.querySelector("[data-kamod-chart-tooltip]")).toBeNull();
 
     fireEvent.pointerMove(surface, { clientX: 120, clientY: 80 });
+    expect(container.querySelector("[data-kamod-chart-tooltip]")).not.toBeNull();
+    const capture = container.querySelector("[data-kamod-chart-plot-capture]");
+    const series = container.querySelector("[data-kamod-chart-line-series]");
+    if (!capture || !series) {
+      throw new Error("expected plot capture and line series");
+    }
+    fireEvent.pointerLeave(capture, { relatedTarget: series });
     expect(container.querySelector("[data-kamod-chart-tooltip]")).not.toBeNull();
     fireEvent.pointerLeave(surface);
     expect(container.querySelector("[data-kamod-chart-tooltip]")).toBeNull();

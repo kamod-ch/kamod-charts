@@ -7,20 +7,48 @@ import { HeatmapChart } from "@kamod-ch/charts/heatmap";
 
 # Heatmap
 
-Import `HeatmapChart` from `@kamod-ch/charts/heatmap`. Pass `xOrder` and `yOrder` explicitly. Duplicate x/y pairs keep the last value. A missing pair is not the same as a valid zero. The chart has one tab stop; arrow keys move the active cell. The table lists the same cells, including gaps.
+Import `HeatmapChart` from `@kamod-ch/charts/heatmap`. Pass `xOrder` and `yOrder` explicitly. Duplicate x/y pairs keep the last value. A missing pair is not the same as a valid zero. The chart has one tab stop; arrow keys move the active cell. The table lists the same cells, including gaps. Set `responsive` to fill the host width.
 
-<HeatmapChart
-  data={[
-    { day: "Mon", hour: "9", latency: 20 },
-    { day: "Mon", hour: "10", latency: 80 },
-    { day: "Tue", hour: "9", latency: 0 },
-  ]}
-  xKey="hour"
-  yKey="day"
-  valueKey="latency"
-  xOrder={["9", "10", "11"]}
-  yOrder={["Mon", "Tue"]}
-  width={640}
-  height={240}
-  title="API latency"
-/>
+```tsx
+import { HeatmapChart } from "@kamod-ch/charts/heatmap";
+
+export function LatencyHeatmap() {
+  return (
+    <HeatmapChart
+      data={[
+        { day: "Mon", hour: "9", latency: 20 },
+        { day: "Mon", hour: "10", latency: 80 },
+        { day: "Tue", hour: "9", latency: 0 },
+      ]}
+      xKey="hour"
+      yKey="day"
+      valueKey="latency"
+      xOrder={["9", "10", "11"]}
+      yOrder={["Mon", "Tue"]}
+      title="API latency"
+    />
+  );
+}
+```
+
+<div class="not-prose my-6 overflow-visible rounded-xl border border-border bg-card p-4">
+  <HeatmapChart
+    data={[
+      { day: "Mon", hour: "9", latency: 20 },
+      { day: "Mon", hour: "10", latency: 80 },
+      { day: "Tue", hour: "9", latency: 0 },
+    ]}
+    xKey="hour"
+    yKey="day"
+    valueKey="latency"
+    xOrder={["9", "10", "11"]}
+    yOrder={["Mon", "Tue"]}
+    height={240}
+    initialWidth={640}
+    responsive
+    title="API latency"
+  />
+  <p class="mt-3 mb-0 text-sm text-muted-foreground">
+    Synthetic API latency. Monday 10 is 80, Tuesday 9 is 0, and hour 11 is missing.
+  </p>
+</div>
