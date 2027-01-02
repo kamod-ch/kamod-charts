@@ -2,10 +2,17 @@
 
 All notable changes to `@kamod-ch/charts` are documented here.
 
-## Unreleased
+## 0.3.0 — 2027-01-02
+
+### Changed
+
+- **Peer dependencies:** upgrade to Preact 11. The optional animation integrations now require `@kamod-ch/motion` 0.2 or `motion` 14, respectively.
 
 ### Added
 
+- New chart types include composed, funnel, gauge, treemap, waterfall, comparison, small multiples, survey, canton map, candlestick, Sankey, sunburst, box plot, calendar heatmap, heatmap, radar, radial bar, and multi-pane charts.
+- Optional chart runtime, JSON chart and dashboard specs, dataset aggregation, dashboard cross-filtering, and an OpenUI host bridge.
+- Browser-side PNG export via `@kamod-ch/charts/export/png`.
 - SVG surface: `svgRef` and `svgProps` on `Chart` and all high-level charts (composed event handlers; Kamod-controlled attributes protected). See `docs/development/svg-surface-api.md`.
 - Cartesian charts: root `defs` slot, layered plot rendering (`plotLayers`), and opt-in `clipPlotArea`.
 - `@kamod-ch/charts/export`: `serializeChartSvg`, `downloadChartSvg`, and `normalizeChartSvgFilename` (browser-safe download; SSR-safe import).
